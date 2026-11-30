@@ -9,13 +9,13 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
-| 2026-12-01 07:56 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。home のフレームが5:1544（402×874）へ移行し、展開状態5:1278を確認。T08用に色・文字スタイルも読み取り |
+| 2026-12-01 08:08 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。Components/navigation（1:3748）をT09用に確認。detailに5:2739（detail_week）と5:2395（detail_day_scroll-up）を確認し、既存の誤記を修正 |
 
 ## ページとフレームの構成（今回の同期）
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
 - `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。旧home（5:689）とhome_slideup（1:5281）はページ上に見つからない。
-- `detail` セクション（1:5541）：`detail_week`（1:5542、402×1148）、`detail_day`（1:6268、402×1890）。新たに同名の `detail_day`（5:1806、402×874 と 5:2395、402×874）があるが、画面対応は未確定。
+- `detail` セクション（1:5541）：既存 `detail_week`（1:5542、402×1148）と `detail_day`（1:6268、402×1890）に加えて、`detail_day`（5:1806、402×874）、`detail_week`（5:2739、402×874）、`detail_day_scroll-up`（5:2395、402×874）がある。5:2739はT17/T18の週画面候補。5:2395は日画面のscroll-up状態候補。
 - `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
 - `Components` セクション（1:3569）に `header`（1:3686）、`navigation`（1:3748）、`icon-btn`（5:1268）。
@@ -38,8 +38,8 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 |---|---|---|---|---|---|---|---|---|---|
 | home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | CHANGED | 2026-12-01 07:56 JST | T11,T12 | 402×874。74%表示。`get_screenshot` で確認。ローカル比較PNGはT11着手時に新フレームで取得。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 07:56 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
-| records | 記録（週表示） | records | AGENTS | 1:5542 | detail_week | CHANGED | 2026-12-01 07:56 JST | T17,T18 | 週タブが選択状態。新フレーム5:1806/5:2395（detail_day, 402×874）の用途は未確定 |
-| records-day | 記録（日表示） | records | AGENTS | 1:6268 | detail_day | CHANGED | 2026-12-01 07:56 JST | T17,T18 | 日表示の既存フレーム。追加のdetail_day 5:1806/5:2395（402×874）との対応は未確定 |
+| records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | CHANGED | 2026-12-01 08:08 JST | T17,T18 | 最新候補、402×874。既存1:5542（402×1148）も残る |
+| records-day | 記録（日表示） | records | AGENTS | 5:1806 | detail_day | CHANGED | 2026-12-01 08:08 JST | T17,T18 | 最新候補、402×874。別状態detail_day_scroll-up（5:2395）との画面遷移はT17/T18で確認 |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
 | medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |
