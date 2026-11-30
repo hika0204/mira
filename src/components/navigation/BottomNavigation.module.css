@@ -1,0 +1,55 @@
+.navigation {
+  position: absolute;
+  z-index: 2;
+  right: 50%;
+  bottom: 34px;
+  display: flex;
+  width: 276px;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  transform: translateX(50%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(1 0 53 / 10%);
+}
+
+.tab {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(1 0 53 / 25%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.selected {
+  background: #fff;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 599px) {
+  .navigation {
+    bottom: max(34px, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.tab:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

@@ -15,7 +15,7 @@
 | T02 | Vite+React+TS+Zustand 雛形 | `npm run build` 成功、`base:'/mira/'` | P0 | DONE | React/TS/Vite 8.4.0・Zustand、typecheck/build 成功（Node 26） |
 | T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DONE | Run 46516950690 build/deploy success、URL HTTP 200、ブラウザconsole error/warn 0 |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | DONE | Desktop 402×874、iPhone 390×844。横overflowなし、console error/warn 0 |
-| T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | TODO | |
+| T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | DONE | store smoke check・ローカル表示 |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | TODO | |
 | T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | TODO | |
@@ -98,4 +98,15 @@
 6. データの矛盾：なし。
 7. 残っている問題：Safe AreaはCSS `env()` を設定。iOS実機Safariでの値は未確認。
 8. 次にやるタスク：T05「nav状態による画面遷移（tab＋stack）」。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 07:04
+1. 実装した機能：T05のZustandナビ状態（初期ホーム、4タブ切替、サブ画面push/pop、タブ切替時のstackクリア）とFigmaの下部ピル型ナビを実装。
+2. 動作確認済み：Node 26で `npm run typecheck` と `npm run build` 成功。store smoke checkで4タブ切替・push/pop・stackクリアを確認。ローカル画面を開き、4タブ操作部品が表示されることを確認。
+3. 未実装：各タブ画面とサブ画面の内容・遷移元ボタンは後続タスクで実装。
+4. Figmaとの差異：タブバーはFigma navigation（1:3748）に合わせた。各タブの画面本体は後続タスクで追加するため、現在は背景のみ。
+5. 使用アセット：Figmaから取得したナビ用SVG 8点（選択・未選択の4アイコン）。比較画像 `docs/figma-shots/navigation.png`。
+6. データの矛盾：なし。
+7. 残っている問題：画面スタックは実装済みだが、実画面との接続は画面タスクで行う。
+8. 次にやるタスク：T06「型・seed・ストア・persist・reset」。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。

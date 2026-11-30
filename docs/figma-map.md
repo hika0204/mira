@@ -9,7 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
-| 2026-12-01 06:37 JST | Codex | ページ `AGENTS`（0:1）を再取得。detail_day（1:6268）とhospital（1:6965）を追加確認。detail_week（1:5542）のフレーム名変更を記録 |
+| 2026-12-01 07:04 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。追加・削除なし。navigation（1:3748）の4状態とアイコンを確認し、比較用画像を保存 |
 
 ## ページとフレームの構成（今回の同期）
 
@@ -96,7 +96,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | 名前 | Figma Node ID | 実装ファイル | 備考 |
 |---|---|---|---|
 | header | 1:3686 | | ゆき／プロフィール切替、共通ヘッダー |
-| navigation | 1:3748 | | 4タブ、幅276×高さ72 |
+| navigation | 1:3748 | `src/components/navigation/BottomNavigation.tsx` | 4タブ、幅276×高さ72。比較画像 `docs/figma-shots/navigation.png` |
 
 ## アセット対応
 
@@ -104,6 +104,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 |---|---|---|---|
 | Figma `bg` | `public/assets/backgrounds/home-background.webp` | ホーム背景／アプリ枠 | 1:4844 |
 | Figma `user-icon_matsushita` | 未コピー | プロフィールアイコン候補 | 1:7163 |
+| Figma navigation icons (8 SVG variants) | `public/assets/icons/nav-*.svg` | 下部ナビの4アイコン（選択／未選択） | 1:3748 |
 
 ## 未移行の候補（旧ファイル 9AE2zyceyqWyfGdOfHOfKk）
 
