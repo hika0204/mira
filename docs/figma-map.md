@@ -9,12 +9,12 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
-| 2026-12-01 07:04 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。追加・削除なし。navigation（1:3748）の4状態とアイコンを確認し、比較用画像を保存 |
+| 2026-12-01 07:27 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。home に同名フレーム（5:689）が追加されていたため最新として記録。home（5:689）・hospital（1:6965）の比較画像を保存 |
 
 ## ページとフレームの構成（今回の同期）
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
-- `home` セクション（1:5539）：画面 `home`（1:5018、402×1421）、展開状態 `home_slideup`（1:5281、402×949）。
+- `home` セクション（1:5539）：最新の画面 `home`（5:689、402×1421）。従来の `home`（1:5018、402×1421）と見た目・数値は同じ。展開状態 `home_slideup`（1:5281、402×949）。
 - `detail` セクション（1:5541）：`detail_week`（1:5542、402×1148）、`detail_day`（1:6268、402×1890）。
 - `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
@@ -36,7 +36,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | AGENTS | 1:5018 | home | READY | 2026-12-01 06:37 JST | T11,T12 | 展開状態は home-slideup として別行に記録 |
+| home | ホーム | home | AGENTS | 5:689 | home | READY | 2026-12-01 07:27 JST | T11,T12 | 従来の1:5018と見た目・数値は同じ。74%表示。比較画像 `docs/figma-shots/home.png`。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 1:5281 | home_slideup | READY | 2026-12-01 06:37 JST | T81 | ホームのボトムシート展開状態 |
 | records | 記録（週表示） | records | AGENTS | 1:5542 | detail_week | CHANGED | 2026-12-01 06:37 JST | T17,T18 | 旧名 `02_detail_day` から変更。週タブが選択状態 |
 | records-day | 記録（日表示） | records | AGENTS | 1:6268 | detail_day | READY | 2026-12-01 06:37 JST | T17,T18 | 日表示の最新フレーム |
@@ -44,7 +44,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 06:37 JST | T19–T21 | 新Figmaに追加。402×1480 |
+| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 07:16 JST | T19–T21 | 402×1480。比較画像 `docs/figma-shots/consultation.png` |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
 | vision-history | 視力の推移 | consultation | PF候補未特定 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。PF列4・列2を実装前に確認 |
@@ -103,8 +103,10 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | assets/ の元ファイル | 配置先 public/assets/... | 使用箇所 | Figma Node ID |
 |---|---|---|---|
 | Figma `bg` | `public/assets/backgrounds/home-background.webp` | ホーム背景／アプリ枠 | 1:4844 |
-| Figma `user-icon_matsushita` | 未コピー | プロフィールアイコン候補 | 1:7163 |
+| Figma `user-icon_matsushita`（assets/提供） | `public/assets/profiles/yuki-family-avatar.png` | ホームのゆきプロフィール画像 | 1:7163 / 1:5023 |
 | Figma navigation icons (8 SVG variants) | `public/assets/icons/nav-*.svg` | 下部ナビの4アイコン（選択／未選択） | 1:3748 |
+| Figma device icons（lamp-desk / smartphone / tablet） | `public/assets/icons/device-*.svg` | ホームのデバイス一覧 | 1:5180 / 1:5214 / 1:5197 |
+| 仮枠（SVG） | `public/assets/profiles/profile-placeholder.svg`、`public/assets/medications/medication-placeholder.svg` | 素材未提供時のプロフィール／目薬画像 | — |
 
 ## 未移行の候補（旧ファイル 9AE2zyceyqWyfGdOfHOfKk）
 

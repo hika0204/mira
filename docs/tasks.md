@@ -16,7 +16,8 @@
 | T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DONE | Run 46516950690 build/deploy success、URL HTTP 200、ブラウザconsole error/warn 0 |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | DONE | Desktop 402×874、iPhone 390×844。横overflowなし、console error/warn 0 |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | DONE | store smoke check・ローカル表示 |
-| T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
+| T04b | 【PMレビュー指摘】PCで画面の高さが874px未満のとき枠を縮小して全体を収める（`scale = min(1, (innerHeight - 32) / 874)`、中央寄せ、resize追従） | 高さ768pxのノートPCでページスクロール無しに下部ナビまで見える | P0 | TODO | 2026-12-01 Claude Code：公開版を768px高で確認し、ナビが画面外（top=768）だった |
+| T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | DONE | typecheck/build・seed/localStorage smoke check |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | TODO | |
 | T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | TODO | |
 | T08 | デザイントークン（tokens.css）とフォント | Figmaの変数・色・文字スタイルを `--mira-*` に転記 | P0 | TODO | |
@@ -110,3 +111,14 @@
 7. 残っている問題：画面スタックは実装済みだが、実画面との接続は画面タスクで行う。
 8. 次にやるタスク：T06「型・seed・ストア・persist・reset」。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 07:27
+1. 実装した機能：T06の全データ型、1年分の固定seed、距離・目薬・診察データ、Zustand persist、プロフィール切替、点眼・診察記録・予約・質問メモ・todo・resetアクションを実装。
+2. 動作確認済み：Node 26で `npm run typecheck` と `npm run build` 成功。localStorage mock のスモーク確認で、seed比率74%、17:42以降の記録なし、点眼の重複防止／未来日無視、navを保存せずプロフィールを復元、resetでseedへ戻ることを確認。
+3. 未実装：集計セレクタとデータ検証（T07）、各画面からのアクション接続。
+4. Figmaとの差異：最新homeは5:689（以前の1:5018と視覚上同一）。Figma status bar 18:03は共通demoDateTime 17:42に置換。homeの74%とFigma内デバイス別のgood時間が不整合のため、共通レコードで74%になるようgood時間を調整。hospitalの視力値はAGENTS §9を採用。詳細をimplementation-notes.mdに記録。
+5. 使用アセット：`assets/user-icon_matsushita.png`をプロフィール画像へコピー。Figmaのmira／スマホ／タブレットSVG 3点。あきプロフィールと目薬画像はSVG仮枠。
+6. データの矛盾：homeのデバイス別good時間合計351/413分（約85%）と74%表示、hospital画面の視力（0.8/0.5・1.2/1.0・1.2/1.0）とAGENTS §9（0.80/0.70・1.2/1.2・―/―）が不一致。後者はAGENTS値を採用。
+7. 残っている問題：ゆきの薬名・1回量・開始日は仮値。あきのプロフィール画像と目薬製品画像は未提供。実際の処方を表す値ではない。
+8. 次にやるタスク：T07「セレクタと validateDemoData」。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：あきのプロフィール画像、目薬製品画像があれば `assets/` に追加をお願いします（docs/asset-requests.md に記録）。

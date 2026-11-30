@@ -1,0 +1,337 @@
+import type {
+  DistanceRecord,
+  DoseSlot,
+  MiraState,
+  MedicationLog,
+  MedicationSchedule,
+  ProfileId,
+} from '../types'
+
+export const DEMO_DATE_TIME = '2026-10-29T17:42:00+09:00'
+export const DEMO_DATE = DEMO_DATE_TIME.slice(0, 10)
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const FIRST_DAY = Date.parse('2025-10-30T00:00:00.000Z')
+const LAST_DAY = Date.parse(`${DEMO_DATE}T00:00:00.000Z`)
+
+function seededRandom(seed: number) {
+  let state = seed >>> 0
+
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    return state / 0x1_0000_0000
+  }
+}
+
+function makeDate(day: number) {
+  return new Date(day).toISOString().slice(0, 10)
+}
+
+function activityHours(profileId: ProfileId, weekday: number, deviceId: 'mira' | 'smartphone' | 'tablet') {
+  const isWeekday = weekday >= 1 && weekday <= 5
+
+  if (profileId === 'yuki') {
+    if (isWeekday) {
+      if (deviceId === 'mira') return [9, 10, 11, 13, 14, 15]
+      if (deviceId === 'smartphone') return [16, 17, 19, 20]
+      return []
+    }
+
+    if (deviceId === 'tablet') return [10, 11, 12, 13]
+    if (deviceId === 'smartphone') return [15, 16, 19]
+    return []
+  }
+
+  if (isWeekday) {
+    if (deviceId === 'mira') return [9, 10, 11, 12, 13, 14, 15, 16, 17]
+    if (deviceId === 'smartphone') return [20, 21, 22]
+    return []
+  }
+
+  if (deviceId === 'smartphone') return [10, 11, 15, 16, 20]
+  if (deviceId === 'tablet') return [13, 14]
+  return []
+}
+
+function goodDistanceRate(profileId: ProfileId, deviceId: 'mira' | 'smartphone' | 'tablet') {
+  if (profileId === 'yuki') {
+    if (deviceId === 'mira') return 0.78
+    if (deviceId === 'tablet') return 0.8
+    return 0.64
+  }
+
+  return deviceId === 'smartphone' ? 0.66 : 0.74
+}
+
+function createDistanceRecord(
+  profileId: ProfileId,
+  deviceId: 'mira' | 'smartphone' | 'tablet',
+  date: string,
+  hour: number,
+  usedMin: number,
+  random: () => number,
+  rate = goodDistanceRate(profileId, deviceId),
+): DistanceRecord {
+  const unmeasuredMin = random() < 0.08 ? Math.min(usedMin, 2 + Math.floor(random() * 5)) : 0
+  const measuredMin = usedMin - unmeasuredMin
+  const adjustedRate = Math.min(0.96, Math.max(0.35, rate + (random() - 0.5) * 0.22))
+  const goodMin = Math.round(measuredMin * adjustedRate)
+
+  return {
+    profileId,
+    deviceId,
+    date,
+    hour,
+    goodMin,
+    tooCloseMin: measuredMin - goodMin,
+    unmeasuredMin,
+  }
+}
+
+function createYukiDemoDayRecords(): DistanceRecord[] {
+  const records: DistanceRecord[] = []
+  const mira = [58, 60, 60, 60, 60]
+  const miraGood = [48, 48, 48, 48, 48]
+  const miraHours = [9, 10, 11, 13, 14]
+
+  miraHours.forEach((hour, index) => {
+    records.push({
+      profileId: 'yuki',
+      deviceId: 'mira',
+      date: DEMO_DATE,
+      hour,
+      goodMin: miraGood[index],
+      tooCloseMin: mira[index] - miraGood[index],
+      unmeasuredMin: 0,
+    })
+  })
+
+  records.push({
+    profileId: 'yuki',
+    deviceId: 'tablet',
+    date: DEMO_DATE,
+    hour: 16,
+    goodMin: 25,
+    tooCloseMin: 7,
+    unmeasuredMin: 0,
+  })
+
+  ;[30, 35, 18].forEach((usedMin, index) => {
+    const goodMin = [15, 18, 8][index]
+    records.push({
+      profileId: 'yuki',
+      deviceId: 'smartphone',
+      date: DEMO_DATE,
+      hour: 15 + index,
+      goodMin,
+      tooCloseMin: usedMin - goodMin,
+      unmeasuredMin: 0,
+    })
+  })
+
+  return records
+}
+
+function createDistanceRecords() {
+  const records: DistanceRecord[] = []
+  const random = seededRandom(0x4d495241)
+  const profiles: ProfileId[] = ['yuki', 'aki']
+  const devices = ['mira', 'smartphone', 'tablet'] as const
+
+  for (let day = FIRST_DAY; day <= LAST_DAY; day += DAY_MS) {
+    const date = makeDate(day)
+    const weekday = new Date(day).getUTCDay()
+
+    if (date === DEMO_DATE) {
+      records.push(...createYukiDemoDayRecords())
+    }
+
+    for (const profileId of profiles) {
+      for (const deviceId of devices) {
+        if (date === DEMO_DATE && profileId === 'yuki') continue
+
+        for (const hour of activityHours(profileId, weekday, deviceId)) {
+          if (date === DEMO_DATE && hour > 17) continue
+
+          const maxMinutes = date === DEMO_DATE && hour === 17 ? 42 : 60
+          const minMinutes = Math.min(34, maxMinutes)
+          const usedMin = minMinutes + Math.floor(random() * (maxMinutes - minMinutes + 1))
+          records.push(createDistanceRecord(profileId, deviceId, date, hour, usedMin, random))
+        }
+      }
+    }
+  }
+
+  return records.sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    a.profileId.localeCompare(b.profileId) ||
+    a.deviceId.localeCompare(b.deviceId) ||
+    a.hour - b.hour,
+  )
+}
+
+function createMedicationLogs(schedules: MedicationSchedule[]): MedicationLog[] {
+  const logs: MedicationLog[] = []
+  const times: Record<DoseSlot, string> = {
+    morning: '08:00',
+    noon: '12:00',
+    night: '21:00',
+  }
+
+  schedules.forEach((schedule, scheduleIndex) => {
+    const random = seededRandom(0x20261001 + scheduleIndex * 79)
+    const firstDay = Date.parse(`${schedule.startDate}T00:00:00.000Z`)
+
+    for (let day = firstDay; day <= LAST_DAY; day += DAY_MS) {
+      const date = makeDate(day)
+
+      schedule.slots.forEach((slot) => {
+        const completed = date === DEMO_DATE
+          ? slot === 'morning' || slot === 'noon'
+          : random() < 0.9
+        if (!completed) return
+
+        logs.push({
+          id: `${schedule.id}_${date}_${slot}`,
+          profileId: schedule.profileId,
+          scheduleId: schedule.id,
+          date,
+          slot,
+          takenAt: `${date}T${times[slot]}:00+09:00`,
+        })
+      })
+    }
+  })
+
+  return logs
+}
+
+const medicationSchedules: MedicationSchedule[] = [
+  {
+    id: 'yuki-eye-drops',
+    profileId: 'yuki',
+    medicationId: 'yuki-demo-drops',
+    timesPerDay: 3,
+    slots: ['morning', 'noon', 'night'],
+    dropsPerDose: 1,
+    startDate: '2026-10-01',
+  },
+  {
+    id: 'aki-diquas-lx',
+    profileId: 'aki',
+    medicationId: 'aki-diquas-lx',
+    timesPerDay: 3,
+    slots: ['morning', 'noon', 'night'],
+    dropsPerDose: 1,
+    startDate: '2026-10-01',
+  },
+]
+
+export function createSeedData(): MiraState {
+  return {
+    schemaVersion: 1,
+    demoDateTime: DEMO_DATE_TIME,
+    activeProfileId: 'yuki',
+    profiles: [
+      {
+        id: 'yuki',
+        fullName: '鈴木 雪',
+        displayName: 'ゆき',
+        birthDate: '2017-04-02',
+        grade: '小学4年生',
+        avatar: 'profiles/yuki-family-avatar.png',
+        managedByGuardian: true,
+      },
+      {
+        id: 'aki',
+        fullName: '佐藤 あき',
+        displayName: 'あき',
+        avatar: 'profiles/profile-placeholder.svg',
+        managedByGuardian: false,
+      },
+    ],
+    devices: [
+      { id: 'mira', name: 'Mira', icon: 'icons/device-mira.svg' },
+      { id: 'smartphone', name: 'スマホ', icon: 'icons/device-smartphone.svg' },
+      { id: 'tablet', name: 'タブレット', icon: 'icons/device-tablet.svg' },
+    ],
+    distanceRecords: createDistanceRecords(),
+    distanceEvents: [
+      { id: 'event-yuki-1-alert', profileId: 'yuki', deviceId: 'mira', at: '2026-10-29T16:10:00+09:00', type: 'alert' },
+      { id: 'event-yuki-1-returned', profileId: 'yuki', deviceId: 'mira', at: '2026-10-29T16:12:00+09:00', type: 'returned' },
+      { id: 'event-yuki-2-alert', profileId: 'yuki', deviceId: 'smartphone', at: '2026-10-29T16:25:00+09:00', type: 'alert' },
+      { id: 'event-yuki-2-returned', profileId: 'yuki', deviceId: 'smartphone', at: '2026-10-29T16:28:00+09:00', type: 'returned' },
+      { id: 'event-aki-1-alert', profileId: 'aki', deviceId: 'mira', at: '2026-10-29T15:20:00+09:00', type: 'alert' },
+      { id: 'event-aki-1-returned', profileId: 'aki', deviceId: 'mira', at: '2026-10-29T15:22:00+09:00', type: 'returned' },
+    ],
+    medications: [
+      {
+        id: 'yuki-demo-drops',
+        name: '目薬',
+        image: 'medications/medication-placeholder.svg',
+        bottleVolumeMl: 5,
+        dropsPerBottle: 100,
+      },
+      {
+        id: 'aki-diquas-lx',
+        name: 'ジクアスLX点眼液3%',
+        image: 'medications/medication-placeholder.svg',
+        bottleVolumeMl: 5,
+        dropsPerBottle: 100,
+      },
+    ],
+    medicationSchedules,
+    medicationLogs: createMedicationLogs(medicationSchedules),
+    visionRecords: [
+      {
+        id: 'yuki_2026-10-27_clinic',
+        profileId: 'yuki',
+        examDate: '2026-10-27',
+        source: 'clinic',
+        clinicName: 'さくら眼科',
+        uncorrected: { right: 0.8, left: 0.7 },
+        corrected: { right: 1.2, left: 1.2 },
+        glasses: { right: null, left: null },
+        registeredVia: 'seed',
+      },
+    ],
+    appointments: [
+      {
+        id: 'yuki-sakura-2027-01-27',
+        profileId: 'yuki',
+        clinicName: 'さくら眼科',
+        type: 'inPerson',
+        at: '2027-01-27T10:30:00+09:00',
+        status: 'scheduled',
+      },
+    ],
+    consultationNotes: [
+      {
+        id: 'yuki-note-2026-10-28',
+        profileId: 'yuki',
+        question: '右目と左目で視力の下がり方が違う',
+        createdAt: '2026-10-28T12:00:00+09:00',
+        updatedAt: '2026-10-28T12:00:00+09:00',
+      },
+      {
+        id: 'yuki-note-2025-10-27',
+        profileId: 'yuki',
+        question: '点眼のあと、眩しそうにしている',
+        answer: '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。',
+        createdAt: '2025-10-27T10:00:00+09:00',
+        updatedAt: '2025-10-27T10:15:00+09:00',
+      },
+    ],
+    todos: [
+      {
+        id: 'yuki-scan-follow-up',
+        profileId: 'yuki',
+        kind: 'scanFollowUp',
+        title: '眼科検診の結果を登録',
+        date: DEMO_DATE,
+        done: false,
+      },
+    ],
+    nav: { tab: 'home', stack: [] },
+  }
+}
