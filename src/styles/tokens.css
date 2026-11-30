@@ -1,0 +1,41 @@
+:root {
+  /* Colors sampled from solid fills on Figma frame 5:1544. */
+  --mira-color-ink: #010035;
+  --mira-color-ink-50: rgb(1 0 53 / 50%);
+  --mira-color-ink-25: rgb(1 0 53 / 25%);
+  --mira-color-ink-20: rgb(1 0 53 / 20%);
+  --mira-color-ink-10: rgb(1 0 53 / 10%);
+  --mira-color-violet: #7565fb;
+  --mira-color-violet-10: rgb(117 101 251 / 10%);
+  --mira-color-orange: #ffa100;
+  --mira-color-green: #35c759;
+  --mira-color-white: #fff;
+  --mira-color-surface: #f6f7fb;
+  --mira-color-glass: rgb(255 255 255 / 25%);
+  --mira-color-glass-strong: rgb(255 255 255 / 80%);
+
+  /* Figma text layers use A P-OTF UD Shin Go Pr6N, Inter, and DIN 2014. */
+  --mira-font-family-japanese: "A P-OTF UD Shin Go Pr6N", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --mira-font-family-latin: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mira-font-family-display: "DIN 2014", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mira-font-weight-regular: 400;
+  --mira-font-weight-medium: 500;
+  --mira-font-weight-demi: 600;
+  --mira-font-weight-bold: 700;
+
+  /* Pixel sizes and spacing observed in home frame 5:1544. */
+  --mira-font-size-10: 10px;
+  --mira-font-size-11: 11px;
+  --mira-font-size-12: 12px;
+  --mira-font-size-13: 13px;
+  --mira-font-size-16: 16px;
+  --mira-font-size-17: 17px;
+  --mira-font-size-20: 20px;
+  --mira-font-size-24: 24px;
+  --mira-font-size-32: 32px;
+  --mira-line-height-tight: 1;
+  --mira-line-height-copy: 1.5;
+  --mira-letter-spacing-tight: -0.03em;
+  --mira-letter-spacing-heading: 0.03em;
+  --mira-letter-spacing-wide: 0.05em;
+}

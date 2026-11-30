@@ -9,16 +9,16 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
-| 2026-12-01 07:27 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。home に同名フレーム（5:689）が追加されていたため最新として記録。home（5:689）・hospital（1:6965）の比較画像を保存 |
+| 2026-12-01 07:56 JST | Codex | `AGENTS`（0:1）のページ一覧とフレームを再取得。home のフレームが5:1544（402×874）へ移行し、展開状態5:1278を確認。T08用に色・文字スタイルも読み取り |
 
 ## ページとフレームの構成（今回の同期）
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
-- `home` セクション（1:5539）：最新の画面 `home`（5:689、402×1421）。従来の `home`（1:5018、402×1421）と見た目・数値は同じ。展開状態 `home_slideup`（1:5281、402×949）。
-- `detail` セクション（1:5541）：`detail_week`（1:5542、402×1148）、`detail_day`（1:6268、402×1890）。
+- `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。旧home（5:689）とhome_slideup（1:5281）はページ上に見つからない。
+- `detail` セクション（1:5541）：`detail_week`（1:5542、402×1148）、`detail_day`（1:6268、402×1890）。新たに同名の `detail_day`（5:1806、402×874 と 5:2395、402×874）があるが、画面対応は未確定。
 - `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
-- `Components` セクション（1:3569）に `header`（1:3686）と `navigation`（1:3748）。
+- `Components` セクション（1:3569）に `header`（1:3686）、`navigation`（1:3748）、`icon-btn`（5:1268）。
 - 名前に `WIP` を含む画面フレームは見つからなかった。
 
 ## 状態の意味
@@ -36,15 +36,15 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | AGENTS | 5:689 | home | READY | 2026-12-01 07:27 JST | T11,T12 | 従来の1:5018と見た目・数値は同じ。74%表示。比較画像 `docs/figma-shots/home.png`。status barは18:03 |
-| home-slideup | ホーム（記録シート展開） | home | AGENTS | 1:5281 | home_slideup | READY | 2026-12-01 06:37 JST | T81 | ホームのボトムシート展開状態 |
-| records | 記録（週表示） | records | AGENTS | 1:5542 | detail_week | CHANGED | 2026-12-01 06:37 JST | T17,T18 | 旧名 `02_detail_day` から変更。週タブが選択状態 |
-| records-day | 記録（日表示） | records | AGENTS | 1:6268 | detail_day | READY | 2026-12-01 06:37 JST | T17,T18 | 日表示の最新フレーム |
+| home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | CHANGED | 2026-12-01 07:56 JST | T11,T12 | 402×874。74%表示。`get_screenshot` で確認。ローカル比較PNGはT11着手時に新フレームで取得。status barは18:03 |
+| home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 07:56 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
+| records | 記録（週表示） | records | AGENTS | 1:5542 | detail_week | CHANGED | 2026-12-01 07:56 JST | T17,T18 | 週タブが選択状態。新フレーム5:1806/5:2395（detail_day, 402×874）の用途は未確定 |
+| records-day | 記録（日表示） | records | AGENTS | 1:6268 | detail_day | CHANGED | 2026-12-01 07:56 JST | T17,T18 | 日表示の既存フレーム。追加のdetail_day 5:1806/5:2395（402×874）との対応は未確定 |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
 | medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 07:16 JST | T19–T21 | 402×1480。比較画像 `docs/figma-shots/consultation.png` |
+| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 07:56 JST | T19–T21 | 402×1480。比較画像 `docs/figma-shots/consultation.png` |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
 | vision-history | 視力の推移 | consultation | PF候補未特定 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。PF列4・列2を実装前に確認 |
@@ -53,6 +53,13 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | scan-result | 読み取り結果の確認 | consultation | 旧PF (33459:22) | 35436:71443 | 01_top_scan02 | PF_REF | 2026-12-01 06:37 JST | T24 | 新Figmaに画面なし。PFの結果画面を参照 |
 
 タブの正式名称はFigmaに従う（上の「ホーム・記録・目薬・診察」は仮）。
+
+## T08 トークン参照（2026-12-01 07:56 JST）
+
+- Figmaローカル変数コレクション：なし。ローカルテキストスタイル：なし。色・タイポグラフィはレイヤーに直接設定されているため、ホーム `5:1544` の実値をCSSトークンへ写す。
+- 色：`#010035`（文字・濃色）、`#7565FB`（紫）、`#FFA100`（橙）、`#35C759`（緑）、`#FFFFFF`、`#F6F7FB` とFigma上の各透明度。
+- フォント：`A P-OTF UD Shin Go Pr6N`（R/M/DB）、`Inter`（Regular/Medium/Semi Bold/Bold）、`DIN 2014`（Demi）。観測したサイズは10/11/12/13/16/17/20/24/32px。行高100%/150%、letter spacing 0/-3%/3%/5%。
+- `get_screenshot`でホーム（5:1544）と展開状態（5:1278）を確認。ローカル比較PNGは各画面実装時に現行フレームから再取得する。
 
 ## PF参照フレーム（旧ファイル `9AE2zyceyqWyfGdOfHOfKk`）
 

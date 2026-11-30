@@ -1,3 +1,5 @@
+@import './styles/tokens.css';
+
 .appViewport {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
@@ -7,6 +9,11 @@
   overflow: hidden;
   place-items: center;
   background: #f3f2f7;
+}
+
+body {
+  color: var(--mira-color-ink);
+  font-family: var(--mira-font-family-japanese);
 }
 
 .appShell {
@@ -20,7 +27,7 @@
   position: relative;
   padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
   border-radius: 24px;
-  background-color: #fff;
+  background-color: var(--mira-color-white);
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;

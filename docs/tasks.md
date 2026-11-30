@@ -20,7 +20,7 @@
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | DONE | typecheck/build・seed/localStorage smoke check |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | DONE | Node 26 typecheck/build・seed smoke check、validator issues 0 |
 | T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | DONE | Node 26 typecheck/build、motion-specの値、reduced-motion共通CSS |
-| T08 | デザイントークン（tokens.css）とフォント | Figmaの変数・色・文字スタイルを `--mira-*` に転記 | P0 | DOING | Figma同期・最新homeフレーム5:1544確認中 |
+| T08 | デザイントークン（tokens.css）とフォント | Figmaの変数・色・文字スタイルを `--mira-*` に転記 | P0 | DONE | Figma map同期・home 5:1544実値をtoken化・Node 26 typecheck/build |
 
 ## フェーズ1：共通部品・ナビゲーション
 
@@ -154,4 +154,15 @@
 6. データの矛盾：なし。
 7. 残っている問題：reduced-motionの共通抑制は実装済み。個別アニメーションは後続画面で追加する。
 8. 次にやるタスク：T08「デザイントークンとフォント」。Figma同期の結果、最新home frameは5:1544。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 08:01
+1. 実装した機能：T08の色・文字・タイポグラフィトークンを追加し、アプリの基本文字色・日本語フォント・白背景に適用。
+2. 動作確認済み：Figma `home` 5:1544・展開状態5:1278のスクリーンショットとレイヤー値を確認。Node 26で `npm run typecheck` と `npm run build` 成功（担当worktree・main統合後）。
+3. 未実装：個々の画面コンポーネントへの細かなトークン適用は各画面タスクで行う。
+4. Figmaとの差異：ローカル変数コレクション・テキストスタイルが無いため、フレームレイヤーの実値を採取してトークン化。Figma mapを更新し、home初期5:1544・展開5:1278と記録。
+5. 使用アセット：なし。
+6. データの矛盾：なし。
+7. 残っている問題：Figmaのフォントファイルは `assets/` に無く、ライセンスを確認できないため同梱していない。CSSにFigmaのfamily名とOS fallbackを指定。
+8. 次にやるタスク：T09「下部タブバー（タブ名・アイコンはFigma通り）」。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
