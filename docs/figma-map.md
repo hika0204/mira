@@ -114,6 +114,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | assets/ の元ファイル | 配置先 public/assets/... | 使用箇所 | Figma Node ID |
 |---|---|---|---|
 | Figma `bg` | `public/assets/backgrounds/home-background.webp` | ホーム背景／アプリ枠 | 1:4844 |
+| `assets/hospital_bg.jpg`（ユーザー提供） | `public/assets/backgrounds/hospital-background.jpg` | 診察画面の背景候補（T19/T20） | 1:6965 |
 | Figma `user-icon_matsushita`（assets/提供） | `public/assets/profiles/yuki-family-avatar.png` | ホームのゆきプロフィール画像 | 1:7163 / 1:5023 |
 | Figma navigation icons (8 SVG variants) | `public/assets/icons/nav-*.svg` | 下部ナビの4アイコン（選択／未選択） | 1:3748 |
 | Figma device icons（lamp-desk / smartphone / tablet） | `public/assets/icons/device-*.svg` | ホームのデバイス一覧 | 1:5180 / 1:5214 / 1:5197 |
