@@ -9,14 +9,15 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
-| 2026-12-01 05:51 JST | Codex | ページ `AGENTS`（0:1）を再取得。ホーム、ホーム展開状態、週表示の記録画面を確認 |
+| 2026-12-01 06:37 JST | Codex | ページ `AGENTS`（0:1）を再取得。detail_day（1:6268）とhospital（1:6965）を追加確認。detail_week（1:5542）のフレーム名変更を記録 |
 
 ## ページとフレームの構成（今回の同期）
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
-- ページ直下：背景用フレーム `home`（1:4844、402×874）。
 - `home` セクション（1:5539）：画面 `home`（1:5018、402×1421）、展開状態 `home_slideup`（1:5281、402×949）。
-- `detail` セクション（1:5541）：`02_detail_day`（1:5542、402×1148）。
+- `detail` セクション（1:5541）：`detail_week`（1:5542、402×1148）、`detail_day`（1:6268、402×1890）。
+- `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
+- `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
 - `Components` セクション（1:3569）に `header`（1:3686）と `navigation`（1:3748）。
 - 名前に `WIP` を含む画面フレームは見つからなかった。
 
@@ -35,20 +36,21 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | AGENTS | 1:5018 | home | READY | 2026-12-01 05:51 JST | T11,T12 | 展開状態は home-slideup として別行に記録 |
-| home-slideup | ホーム（記録シート展開） | home | AGENTS | 1:5281 | home_slideup | READY | 2026-12-01 05:51 JST | T81 | ホームのボトムシート展開状態 |
-| records | 記録（週表示） | records | AGENTS | 1:5542 | 02_detail_day | READY | 2026-12-01 05:51 JST | T17,T18 | フレーム名は day だが、画面の選択状態とコード名は週（detail_week） |
-| records-device | デバイス別の詳細記録 | records | | | | | | T18 | Figmaに該当フレームなし（今回の同期） |
-| medication | 目薬 | medication | | | | | | T13–T16 | Figmaに該当フレームなし（今回の同期） |
-| medication-year | 目薬 年カレンダー | medication | | | | | | T15 | Figmaに該当フレームなし（今回の同期） |
-| medication-settings | 点眼設定 | medication | | | | | | T26 | Figmaに該当フレームなし（今回の同期） |
-| consultation | 診察 | consultation | | | | | | T19–T21 | Figmaに該当フレームなし（今回の同期） |
-| consultation-notes | 聞きたいことの追加・編集 | consultation | | | | | | T21 | Figmaに該当フレームなし（今回の同期） |
-| appointment | 診察予約・確認・変更 | consultation | | | | | | T25 | Figmaに該当フレームなし（今回の同期） |
-| vision-history | 視力の推移 | consultation | | | | | | T22 | Figmaに該当フレームなし（今回の同期） |
-| vision-detail | 検査結果の詳細 | consultation | | | | | | T22 | Figmaに該当フレームなし（今回の同期） |
-| scan-camera | 受診報告書スキャン | consultation | | | | | | T23 | Figmaに該当フレームなし（今回の同期） |
-| scan-result | 読み取り結果の確認 | consultation | | | | | | T24 | Figmaに該当フレームなし（今回の同期） |
+| home | ホーム | home | AGENTS | 1:5018 | home | READY | 2026-12-01 06:37 JST | T11,T12 | 展開状態は home-slideup として別行に記録 |
+| home-slideup | ホーム（記録シート展開） | home | AGENTS | 1:5281 | home_slideup | READY | 2026-12-01 06:37 JST | T81 | ホームのボトムシート展開状態 |
+| records | 記録（週表示） | records | AGENTS | 1:5542 | detail_week | CHANGED | 2026-12-01 06:37 JST | T17,T18 | 旧名 `02_detail_day` から変更。週タブが選択状態 |
+| records-day | 記録（日表示） | records | AGENTS | 1:6268 | detail_day | READY | 2026-12-01 06:37 JST | T17,T18 | 日表示の最新フレーム |
+| records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
+| medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
+| medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |
+| medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
+| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 06:37 JST | T19–T21 | 新Figmaに追加。402×1480 |
+| consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
+| appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
+| vision-history | 視力の推移 | consultation | PF候補未特定 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。PF列4・列2を実装前に確認 |
+| vision-detail | 検査結果の詳細 | consultation | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。AGENTS §8から推定 |
+| scan-camera | 受診報告書スキャン | consultation | 旧PF (33459:22) | 35436:71212 | 01_top_scan01 | PF_REF | 2026-12-01 06:37 JST | T23 | 新Figmaに画面なし。PFのスキャン画面を参照 |
+| scan-result | 読み取り結果の確認 | consultation | 旧PF (33459:22) | 35436:71443 | 01_top_scan02 | PF_REF | 2026-12-01 06:37 JST | T24 | 新Figmaに画面なし。PFの結果画面を参照 |
 
 タブの正式名称はFigmaに従う（上の「ホーム・記録・目薬・診察」は仮）。
 
@@ -100,11 +102,12 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | assets/ の元ファイル | 配置先 public/assets/... | 使用箇所 | Figma Node ID |
 |---|---|---|---|
-| | | | |
+| Figma `bg` | `public/assets/backgrounds/home-background.webp` | ホーム背景／アプリ枠 | 1:4844 |
+| Figma `user-icon_matsushita` | 未コピー | プロフィールアイコン候補 | 1:7163 |
 
 ## 未移行の候補（旧ファイル 9AE2zyceyqWyfGdOfHOfKk）
 
-旧ファイルにあって新ファイルに無い、必要そうな画面をここに書く。ユーザーが移行するまで実装しない。
+新ファイルに無く、PF参照フレームも未特定の画面を実装前に調査する。PF候補から実装する場合は上表にFrame IDと `PF_REF` を記録する。
 
 | 旧Frame ID | 内容 | 必要な理由 |
 |---|---|---|

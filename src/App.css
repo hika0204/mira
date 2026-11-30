@@ -1,12 +1,42 @@
-#root {
-  min-height: 100dvh;
+.appViewport {
+  display: grid;
+  width: 100%;
+  min-height: max(100dvh, 874px);
+  overflow: hidden;
+  place-items: center;
+  background: #f3f2f7;
 }
 
 .appShell {
-  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  width: min(402px, 100vw);
+  height: 874px;
+  min-height: 0;
   overflow: hidden;
-  background-color: #7565fb;
+  position: relative;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  border-radius: 24px;
+  background-color: #fff;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
+  box-shadow: 0 8px 30px rgb(23 19 52 / 12%);
+}
+
+@media (max-width: 599px) {
+  .appViewport {
+    place-items: stretch;
+    min-height: 100dvh;
+    background: transparent;
+  }
+
+  .appShell {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

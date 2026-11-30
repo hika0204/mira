@@ -14,7 +14,7 @@
 | T01 | git初期化・.gitignore・remote設定 | runbook §4 T01 の通り | P0 | DONE | origin設定済み。GitHub側は空で main なし |
 | T02 | Vite+React+TS+Zustand 雛形 | `npm run build` 成功、`base:'/mira/'` | P0 | DONE | React/TS/Vite 8.4.0・Zustand、typecheck/build 成功（Node 26） |
 | T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DONE | Run 46516950690 build/deploy success、URL HTTP 200、ブラウザconsole error/warn 0 |
-| T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | TODO | |
+| T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | DONE | Desktop 402×874、iPhone 390×844。横overflowなし、console error/warn 0 |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | TODO | |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | TODO | |
@@ -87,4 +87,15 @@
 6. データの矛盾：なし。
 7. 残っている問題：T03のブロッカーは解消。画面UIの未実装は後続タスク。
 8. 次にやるタスク：T04「アプリ枠（PC中央402×874／スマホ全面・Safe Area）」。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 06:48
+1. 実装した機能：T04のアプリ枠。PCでは402×874を中央配置、スマートフォンでは全画面表示し、Safe Area用paddingと横スクロール抑止を追加。
+2. 動作確認済み：`npm run typecheck` と `npm run build` 成功。ブラウザPC幅で枠402×874、iPhone相当390×844で全画面、両方とも横overflowなし・console error/warn 0。
+3. 未実装：ホームなど各タブのUIとナビゲーション（T05以降）。
+4. Figmaとの差異：アプリ背景はFigma 1:4844。PC用の外側背景・角丸・影は専用Figmaがないためrunbook §5.2 に従い設定し、値をimplementation-notes.mdに記録。
+5. 使用アセット：Figma背景1:4844を `public/assets/backgrounds/home-background.webp` に変換（708KB→22KB）。比較用スクリーンショットは `docs/figma-shots/app-shell.png`。
+6. データの矛盾：なし。
+7. 残っている問題：Safe AreaはCSS `env()` を設定。iOS実機Safariでの値は未確認。
+8. 次にやるタスク：T05「nav状態による画面遷移（tab＋stack）」。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
