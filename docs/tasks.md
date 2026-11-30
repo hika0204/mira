@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | T01 | git初期化・.gitignore・remote設定 | runbook §4 T01 の通り | P0 | DONE | origin設定済み。GitHub側は空で main なし |
 | T02 | Vite+React+TS+Zustand 雛形 | `npm run build` 成功、`base:'/mira/'` | P0 | DONE | React/TS/Vite 8.4.0・Zustand、typecheck/build 成功（Node 26） |
-| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | BLOCKED | Pages 未有効。Settings → Pages → Source = GitHub Actions 後に再実行 |
+| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DONE | Run 46516950690 build/deploy success、URL HTTP 200、ブラウザconsole error/warn 0 |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | TODO | |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | TODO | |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
@@ -77,3 +77,14 @@
 7. 残っている問題：GitHub Pagesが未設定。GitHub設定画面はログアウト状態で、ローカルGitHub CLIの保存トークンも無効だったため設定できず。Actionsと公開URLの結果は run `46513482953` で確認。
 8. 次にやるタスク：ユーザーが GitHub の Settings → Pages → Build and deployment → Source を `GitHub Actions` に設定した後、workflowを再実行してT03を完了する。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：上記PagesのSource設定をお願いします。設定後のpushで自動deployされる。
+
+## 2026-12-01 06:36
+1. 実装した機能：GitHub PagesのSettings → Pages → SourceをGitHub Actionsに設定後、失敗していたdeploy jobを再実行。
+2. 動作確認済み：Actions run `46516950690` のbuild/deploy成功。`https://hika0204.github.io/mira/` がHTTP 200で開き、ブラウザに紫の背景が表示、consoleのerror/warnは0。
+3. 未実装：ホーム画面などのUI。次タスクT04以降で実装する。
+4. Figmaとの差異：現時点では背景だけの起動用スキャフォールド。T04以降でアプリ枠と画面を実装する。
+5. 使用アセット：`public/assets/backgrounds/home-background.png`（Figma 1:4844）。
+6. データの矛盾：なし。
+7. 残っている問題：T03のブロッカーは解消。画面UIの未実装は後続タスク。
+8. 次にやるタスク：T04「アプリ枠（PC中央402×874／スマホ全面・Safe Area）」。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
