@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | T01 | git初期化・.gitignore・remote設定 | runbook §4 T01 の通り | P0 | DONE | origin設定済み。GitHub側は空で main なし |
 | T02 | Vite+React+TS+Zustand 雛形 | `npm run build` 成功、`base:'/mira/'` | P0 | DONE | React/TS/Vite 8.4.0・Zustand、typecheck/build 成功（Node 26） |
-| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | TODO | |
+| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DOING | |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | TODO | |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | TODO | |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
