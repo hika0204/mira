@@ -1,0 +1,56 @@
+.switcher {
+  position: absolute;
+  z-index: 1;
+  top: 340px;
+  left: 16px;
+  display: flex;
+  width: calc(100% - 32px);
+  max-width: 370px;
+  height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 16px;
+}
+
+.arrowButton {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--mira-color-glass);
+  border-radius: 32px;
+  background: var(--mira-color-glass);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.leftArrow,
+.rightArrow {
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  user-select: none;
+}
+
+.rightArrow {
+  transform: scaleX(-1);
+}
+
+.profileName {
+  color: var(--mira-color-white);
+  font-family: var(--mira-font-family-japanese);
+  font-size: var(--mira-font-size-20);
+  font-weight: var(--mira-font-weight-medium);
+  line-height: var(--mira-line-height-tight);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.arrowButton:focus-visible {
+  outline: 2px solid var(--mira-color-white);
+  outline-offset: 2px;
+}
