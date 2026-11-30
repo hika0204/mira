@@ -1,0 +1,352 @@
+.homeHero {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 18.286px;
+  padding: 48px 16px 32px;
+  color: var(--mira-color-white);
+  font-family: var(--mira-font-family-japanese);
+}
+
+.visual {
+  position: relative;
+  flex: 0 0 auto;
+  width: 200px;
+  height: 200px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ringTrack,
+.ringProgress {
+  fill: none;
+  stroke-width: 8px;
+}
+
+.ringTrack {
+  stroke: rgb(255 255 255 / 25%);
+}
+
+.ringProgress {
+  stroke: var(--mira-color-white);
+  stroke-dasharray: 100;
+  stroke-dashoffset: var(--ring-offset, 100);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.portalPrimary,
+.portalSecondary {
+  position: absolute;
+  display: block;
+  height: auto;
+  pointer-events: none;
+}
+
+.portalPrimary {
+  top: 55.98px;
+  left: 22.84px;
+  width: 23.807px;
+}
+
+.portalSecondary {
+  top: 46.46px;
+  left: 41.47px;
+  width: 14.656px;
+}
+
+.character {
+  position: absolute;
+  top: 71.43px;
+  left: 42.86px;
+  display: flex;
+  width: 112.5px;
+  height: 57.143px;
+  align-items: center;
+  justify-content: center;
+  --profile-offset: 0px;
+  animation: character-in var(--mira-dur-base) var(--mira-ease-out) both;
+}
+
+.slideFromRight {
+  --profile-offset: 24px;
+}
+
+.slideFromLeft {
+  --profile-offset: -24px;
+}
+
+.eyes {
+  display: flex;
+  width: 112.5px;
+  height: 57.143px;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+}
+
+.blinking {
+  animation: eye-blink 120ms linear;
+}
+
+.eye,
+.openEye,
+.eyeAsset {
+  position: relative;
+  display: block;
+  flex: 0 0 57.143px;
+  width: 57.143px;
+  height: 57.143px;
+}
+
+.eye,
+.openEye {
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--mira-color-white);
+}
+
+.eye + .eye,
+.openEye + .openEye {
+  margin-left: -1.786px;
+}
+
+.eyeAsset + .openEye,
+.openEye + .eyeAsset,
+.eyeAsset + .eyeAsset {
+  margin-left: -1.786px;
+}
+
+.eyeAsset {
+  object-fit: fill;
+}
+
+.openEye {
+  overflow: visible;
+}
+
+.pupil {
+  position: absolute;
+  top: 17.857px;
+  left: 17.857px;
+  width: 21.429px;
+  height: 21.429px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #5b72ff;
+}
+
+.pupilHighlight {
+  position: absolute;
+  top: 3.571px;
+  left: 3.571px;
+  width: 7.143px;
+  height: 7.143px;
+  border-radius: 50%;
+  background: var(--mira-color-white);
+}
+
+.eyeGlintPrimary,
+.eyeGlintSecondary {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--mira-color-white);
+}
+
+.eyeGlintPrimary {
+  top: 30.45px;
+  left: 30.3px;
+  width: 3.571px;
+  height: 3.571px;
+}
+
+.eyeGlintSecondary {
+  top: 33.125px;
+  left: 25px;
+  width: 1.786px;
+  height: 1.786px;
+}
+
+.smileLine {
+  position: absolute;
+  top: 22.27px;
+  left: 17.86px;
+  display: block;
+  width: 21.43px;
+  height: 12.59px;
+}
+
+.message {
+  width: 100%;
+  max-width: 330px;
+  margin: 0;
+  color: var(--mira-color-white);
+  font-size: var(--mira-font-size-20);
+  font-weight: var(--mira-font-weight-medium);
+  line-height: var(--mira-line-height-copy);
+  letter-spacing: 1px;
+  text-align: center;
+  animation: message-in var(--mira-dur-base) var(--mira-ease-out) both;
+}
+
+.badge {
+  position: absolute;
+  top: -32px;
+  left: 144.98px;
+  display: flex;
+  min-width: 116px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 20px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 16px;
+  border-bottom-left-radius: 2px;
+  background: var(--mira-color-glass);
+  color: var(--mira-color-white);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.badgeValue {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+.badgeNumber {
+  font-family: var(--mira-font-family-latin);
+  font-size: var(--mira-font-size-32);
+  font-weight: var(--mira-font-weight-demi);
+  line-height: var(--mira-line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.badgePercent {
+  font-family: var(--mira-font-family-latin);
+  font-size: var(--mira-font-size-20);
+  font-weight: var(--mira-font-weight-medium);
+  line-height: var(--mira-line-height-tight);
+}
+
+.badgeCaption {
+  font-size: var(--mira-font-size-12);
+  font-weight: var(--mira-font-weight-medium);
+  letter-spacing: 0.6px;
+  line-height: var(--mira-line-height-tight);
+  white-space: nowrap;
+}
+
+.hintReveal {
+  display: grid;
+  width: 100%;
+  max-width: 370px;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--mira-dur-base) var(--mira-ease-out),
+    opacity var(--mira-dur-base) var(--mira-ease-out);
+}
+
+.hintVisible {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.hintCard {
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 16%);
+  color: var(--mira-color-white);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hintTitle,
+.hintBody,
+.hintAction {
+  margin: 0;
+}
+
+.hintTitle {
+  font-size: var(--mira-font-size-16);
+  font-weight: var(--mira-font-weight-medium);
+  line-height: var(--mira-line-height-copy);
+}
+
+.hintBody {
+  margin-top: 8px;
+  font-size: var(--mira-font-size-13);
+  line-height: var(--mira-line-height-copy);
+}
+
+.hintAction {
+  margin-top: 12px;
+  font-size: var(--mira-font-size-12);
+  font-weight: var(--mira-font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes character-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--profile-offset)) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--profile-offset, 0));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes eye-blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (max-width: 350px) {
+  .badge {
+    left: 139px;
+  }
+
+  .message {
+    font-size: var(--mira-font-size-17);
+  }
+
+  .hintCard {
+    padding: 14px;
+  }
+}
