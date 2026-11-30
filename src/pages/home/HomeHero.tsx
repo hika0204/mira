@@ -39,7 +39,7 @@ function messageFor(percent: number | null): string | null {
   if (percent === null || percent < 70) return null
   if (percent >= 90) return '今日はほとんど目にやさしい距離で過ごせました！'
   if (percent >= 80) return '今日はしっかり目にやさしい距離で過ごせました！'
-  return '今日は目にやさしい距離で過ごせました！'
+  return '今日はおおむね目にやさしい距離で過ごせました！'
 }
 
 function useReducedMotion() {

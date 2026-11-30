@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 08:42 JST | Codex | home 5:1544（402×874）をT11・T12の実装時に再確認。距離リング5:1556、表情set 1:3600、詳細sheet 5:1309、ToDo 5:1406、端末別5:1429。静止74%にはヒント無し。 |
 | 2026-12-01 08:17 JST | Codex | `AGENTS`（0:1）のページ一覧とトップレベルフレームを再同期。home 5:1544 / 展開状態5:1278、記録5:1806・5:2739・5:2395、hospital 1:6965 を確認。header 5:1546 とプロフィール切替行5:1570の構造・寸法・スクリーンショットを取得 |
 
 ## ページとフレームの構成（今回の同期）
@@ -36,7 +37,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T11,T12 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（x=16, y=340, 370×48）。Figma screenshot `docs/figma-shots/home.png`。status barは18:03 |
+| home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | DONE | 2026-12-01 08:42 JST | T11,T12 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。Figma screenshot `docs/figma-shots/home.png`。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
 | records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | CHANGED | 2026-12-01 08:17 JST | T17,T18 | 最新候補、402×874。既存1:5542（402×1148）も残る |
 | records-day | 記録（日表示） | records | AGENTS | 5:1806 | detail_day | CHANGED | 2026-12-01 08:17 JST | T17,T18 | 最新候補、402×874。別状態detail_day_scroll-up（5:2395）との画面遷移はT17/T18で確認 |
@@ -104,6 +105,8 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 |---|---|---|---|
 | header | 1:3686 / 5:1546 | `src/components/common/Header.tsx` | 画面上部の共通コンポーネントとhome用インスタンス。home行は402×80、avatar 48×48、ロゴ56.1554×16、scan 48×48（内部アイコン24×24）。 |
 | profile-switcher | 5:1570 | `src/components/common/ProfileSwitcher.tsx` | home 5:1544内の独立行。x=16, y=340, 370×48。矢印＋名前で前後のプロフィールを切り替える。headerのavatarは切替ボタンではない。 |
+| home-hero | 5:1556 / 1:3600 | `src/pages/home/HomeHero.tsx` | 日比率リング・バッジ・表情セット・メッセージ。動きは `docs/motion-spec.md` H01–H06。 |
+| home-details | 5:1309 / 5:1406 / 5:1429 | `src/pages/home/HomeDetails.tsx` | 今日の距離記録・ToDo・端末別。homeの5:1278展開画面を参照。 |
 | navigation | 1:3748 | `src/components/navigation/BottomNavigation.tsx` | 4タブ、幅276×高さ72。比較画像 `docs/figma-shots/navigation.png` |
 
 ## アセット対応
@@ -118,6 +121,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | Figma `lucide/scan-line` | `public/assets/icons/scan-line.svg` | home header右側のスキャンアイコン | 5:1554 |
 | Figma `icon-btn` chevron | `public/assets/icons/profile-chevron-left.svg` | homeプロフィール切替の左右ボタン（右は左右反転して表示） | 5:1571 / 5:1574 |
 | 仮枠（SVG） | `public/assets/profiles/profile-placeholder.svg`、`public/assets/medications/medication-placeholder.svg` | 素材未提供時のプロフィール／目薬画像 | — |
+| Figma character expressions | `public/assets/characters/eye-*.svg`（9点） | ホーム表情・瞳・きらめき | 1:3600 |
 
 ## 未移行の候補（旧ファイル 9AE2zyceyqWyfGdOfHOfKk）
 

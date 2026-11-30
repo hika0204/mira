@@ -35,6 +35,26 @@ body {
   transform: scale(var(--app-scale, 1));
 }
 
+.homeScroll {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: 142px;
+  padding-bottom: 128px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.homeScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.homeScroll > section:first-child {
+  margin-top: 0;
+}
+
 @media (max-width: 599px) {
   .appViewport {
     place-items: stretch;

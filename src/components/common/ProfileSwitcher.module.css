@@ -1,12 +1,13 @@
 .switcher {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  top: 340px;
-  left: 16px;
+  top: auto;
+  left: auto;
   display: flex;
   width: calc(100% - 32px);
   max-width: 370px;
   height: 48px;
+  margin: 0 auto 26px;
   align-items: center;
   justify-content: space-between;
   padding-inline: 16px;

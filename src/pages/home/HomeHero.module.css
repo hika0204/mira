@@ -201,7 +201,7 @@
 .badge {
   position: absolute;
   top: -32px;
-  left: 144.98px;
+  left: min(144.98px, calc(50vw - 56px));
   display: flex;
   min-width: 116px;
   flex-direction: column;
@@ -338,10 +338,6 @@
 }
 
 @media (max-width: 350px) {
-  .badge {
-    left: 139px;
-  }
-
   .message {
     font-size: var(--mira-font-size-17);
   }

@@ -3,6 +3,8 @@ import './App.css'
 import Header from './components/common/Header'
 import ProfileSwitcher from './components/common/ProfileSwitcher'
 import BottomNavigation from './components/navigation/BottomNavigation'
+import HomeDetails from './pages/home/HomeDetails'
+import HomeHero from './pages/home/HomeHero'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/home-background.webp`
@@ -39,7 +41,11 @@ function App() {
         {tab === 'home' && stack.length === 0 && activeProfile && (
           <>
             <Header avatar={activeProfile.avatar} profileName={activeProfile.displayName} />
-            <ProfileSwitcher />
+            <div className="homeScroll" data-node-id="5:1544">
+              <HomeHero />
+              <ProfileSwitcher />
+              <HomeDetails />
+            </div>
           </>
         )}
         <BottomNavigation activeTab={tab} onChange={switchTab} />

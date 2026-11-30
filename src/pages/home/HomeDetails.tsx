@@ -83,6 +83,7 @@ export default function HomeDetails() {
 
   return (
     <section className={styles.details} data-node-id="5:1309" aria-label="ホームの詳細">
+      <div className={styles.sheetHandle} aria-hidden="true" />
       <section className={styles.section} aria-labelledby="home-today-record-title">
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} id="home-today-record-title">今日の記録</h2>
