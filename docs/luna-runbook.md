@@ -48,8 +48,13 @@
 MCPが返すコードは参考。Tailwindやabsolute配置のまま貼らず、§5の構成に直す。
 ただし値（色・px・角丸・余白・フォント）はそのまま使う。
 
-**Figmaに画面がまだ無い場合**：そのタスクは `WAIT_FIGMA` にして次のタスクへ。
-データ層・ロジック・共通部品は Figma を待たずに進めてよい。
+**新Figmaに画面がまだ無い場合**：待たない。`docs/figma-map.md`「PF参照フレーム」の旧ファイルのフレームで
+`get_design_context` と `get_screenshot` を取り（fileKey は `9AE2zyceyqWyfGdOfHOfKk`）、それを元に実装する。
+- 表の状態欄は `PF_REF`、参照したFrame IDを書く。
+- PFに描かれた数値・日付はそのまま使わず、`data-schema.md` のシードとセレクタの値を表示する。
+- PFにも無い画面（候補欄が空）は、AGENTS.md §8 の仕様と同じタブのPF画面の部品・トークンを組み合わせて最小限で作り、
+  notes の「Figmaとの差異」に「PFに無いため推定」と書く。
+- 後で新Figmaに画面が追加されたら `CHANGED` にして新Figmaに合わせる。
 
 ## 3. アセットの扱い
 
@@ -228,7 +233,7 @@ nav: {
 
 1タスク＝1画面（または1つのまとまった部品）。以下を毎回同じ順で行う。
 
-1. `docs/figma-map.md` で対象フレームが `READY` か確認。違えば `WAIT_FIGMA` にして次へ。
+1. `docs/figma-map.md` で対象フレームを決める。新Figmaに `READY` があればそれ、無ければ「PF参照フレーム」（§2 の手順）。
 2. `get_design_context` と `get_screenshot` を取得。screenshotを `docs/figma-shots/` に保存。
 3. 必要なアセットを §3 の手順で用意（無ければ依頼して仮枠）。
 4. 部品を `src/components/common/` から探す。あれば再利用、無ければ作る。
@@ -300,7 +305,7 @@ nav: {
 
 | 状況 | やること |
 |---|---|
-| Figmaに画面が無い | タスクを `WAIT_FIGMA`、次のタスクへ |
+| 新Figmaに画面が無い | PF参照フレームから推定して実装（§2）。待たない |
 | 素材が無い | 仮枠＋`asset-requests.md` に追記、続行 |
 | Figmaとデータが矛盾 | AGENTS.md §9 を正とし、notes の「データの矛盾」に記録 |
 | 仕様が読み取れない | notes の「ユーザーへの質問」に書き、その部分だけ保留 |

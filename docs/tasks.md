@@ -3,7 +3,7 @@
 担当：codex_luna（実装） / Claude Code（PM・レビュー） / ユーザー（Figma・素材）
 進め方：docs/luna-runbook.md §0 と §6
 
-状態：`TODO` → `DOING` → `DONE` ／ 例外：`WAIT_FIGMA`（画面待ち）`WAIT_ASSET`（素材待ち・仮枠で先に進めた場合は DONE(仮)）`BLOCKED`（ユーザー判断待ち）
+状態：`TODO` → `DOING` → `DONE` ／ 例外：`WAIT_FIGMA`（使わない：新Figmaに無い画面はPF参照フレームから作る）`WAIT_ASSET`（素材待ち・仮枠で先に進めた場合は DONE(仮)）`BLOCKED`（ユーザー判断待ち）
 
 上から順に実行する。`WAIT_*` のタスクは飛ばして次へ。各セッションの最初に `WAIT_*` が解消していないか確認する。
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|---|
 | T01 | git初期化・.gitignore・remote設定 | runbook §4 T01 の通り | P0 | DONE | origin設定済み。GitHub側は空で main なし |
 | T02 | Vite+React+TS+Zustand 雛形 | `npm run build` 成功、`base:'/mira/'` | P0 | DONE | React/TS/Vite 8.4.0・Zustand、typecheck/build 成功（Node 26） |
-| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DOING | |
+| T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | BLOCKED | Pages 未有効。Settings → Pages → Source = GitHub Actions 後に再実行 |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | TODO | |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | TODO | |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | TODO | |
@@ -34,25 +34,25 @@
 |---|---|---|---|---|---|
 | T11 | ホーム：キャラクター・リングメーター・割合 | 割合がdistanceRecordsから算出、表情が閾値で変わる | P0 | TODO | |
 | T12 | ホーム：今日の記録・やることリスト・デバイス別 | やることのチェックが目薬タブと連動 | P0 | TODO | |
-| T13 | 目薬：今日の目薬・点眼チェック・当日リング | チェックでリング分割が埋まる（分割数=timesPerDay） | P0 | WAIT_FIGMA | |
-| T14 | 目薬：月カレンダー（リング） | 未来日／過去未実施／当日の見た目が別 | P0 | WAIT_FIGMA | |
-| T15 | 目薬：年カレンダー・ヒートマップ | T13のチェックが即反映 | P1 | WAIT_FIGMA | |
-| T16 | 目薬：使用中の目薬・残量の目安・オンライン診療導線 | 残量がログから再計算、「目安」表記 | P0 | WAIT_FIGMA | |
+| T13 | 目薬：今日の目薬・点眼チェック・当日リング | チェックでリング分割が埋まる（分割数=timesPerDay） | P0 | TODO | |
+| T14 | 目薬：月カレンダー（リング） | 未来日／過去未実施／当日の見た目が別 | P0 | TODO | |
+| T15 | 目薬：年カレンダー・ヒートマップ | T13のチェックが即反映 | P1 | TODO | |
+| T16 | 目薬：使用中の目薬・残量の目安・オンライン診療導線 | 残量がログから再計算、「目安」表記 | P0 | TODO | |
 | T17 | 記録：日/週/月/年切替・積み上げ棒グラフ | 4状態を区別、未経過に値なし | P1 | TODO | |
 | T18 | 記録：比較・アドバイス・デバイス別・今日のログ | グラフ合計＝デバイス別合計 | P0 | TODO | |
-| T19 | 診察：デジタル診察券・家族切替・QR受付 | 模擬操作のみ、通信なし | P0 | WAIT_FIGMA | |
-| T20 | 診察：かかりつけ眼科・予約表示・現在の視力 | 値は visionRecords / appointments から | P0 | WAIT_FIGMA | |
-| T21 | 診察：聞きたいこと（追加・編集・削除）・過去の質問と回答 | リロード後も残る | P1 | WAIT_FIGMA | |
+| T19 | 診察：デジタル診察券・家族切替・QR受付 | 模擬操作のみ、通信なし | P0 | TODO | |
+| T20 | 診察：かかりつけ眼科・予約表示・現在の視力 | 値は visionRecords / appointments から | P0 | TODO | |
+| T21 | 診察：聞きたいこと（追加・編集・削除）・過去の質問と回答 | リロード後も残る | P1 | TODO | |
 
 ## フェーズ3：サブ画面
 
 | ID | 内容 | 完了条件 | 優先 | 状態 | 確認 |
 |---|---|---|---|---|---|
-| T22 | 視力の推移（右・左の折れ線、平均線、検査一覧、詳細） | 補完なし・未来なし・A〜D判定と数値を混同しない | P1 | WAIT_FIGMA | |
-| T23 | スキャン：カメラ風画面・読み取りアニメ・デモ表記 | 「サンプル読み取り」と分かる | P1 | WAIT_FIGMA | |
-| T24 | スキャン：結果確認・修正・やること追加・登録 | 登録でT20/T22/検査履歴/ホームに反映、重複なし | P1 | WAIT_FIGMA | |
-| T25 | 予約・予約内容の確認／変更 | 変更が診察タブとホームに反映 | P2 | WAIT_FIGMA | |
-| T26 | 点眼設定 | timesPerDay変更でリング分割が変わる | P2 | WAIT_FIGMA | |
+| T22 | 視力の推移（右・左の折れ線、平均線、検査一覧、詳細） | 補完なし・未来なし・A〜D判定と数値を混同しない | P1 | TODO | |
+| T23 | スキャン：カメラ風画面・読み取りアニメ・デモ表記 | 「サンプル読み取り」と分かる | P1 | TODO | |
+| T24 | スキャン：結果確認・修正・やること追加・登録 | 登録でT20/T22/検査履歴/ホームに反映、重複なし | P1 | TODO | |
+| T25 | 予約・予約内容の確認／変更 | 変更が診察タブとホームに反映 | P2 | TODO | |
+| T26 | 点眼設定 | timesPerDay変更でリング分割が変わる | P2 | TODO | |
 
 ## フェーズ4：仕上げ
 
@@ -66,3 +66,14 @@
 ## 作業ログ
 
 （runbook §10 の形式で追記）
+
+## 2026-12-01 06:26
+1. 実装した機能：T01〜T03の基盤。T02でReact/TypeScript/Vite/Zustandをセットアップし、T03でGitHub Pages用Actions workflowを追加。
+2. 動作確認済み：Node 26で `npm run typecheck` と `npm run build` が成功。GitHub Actions run `46513482953` のbuild・artifact uploadは成功。
+3. 未実装：Pagesの初回有効化と公開URLの確認。deploy jobはPages未有効のため404で失敗。
+4. Figmaとの差異：現在の画面は起動用の暫定スキャフォールドで、ホームUI未実装。画面タスクは次工程。
+5. 使用アセット：`public/assets/backgrounds/home-background.png`（Figma 1:4844）。
+6. データの矛盾：なし。
+7. 残っている問題：GitHub Pagesが未設定。GitHub設定画面はログアウト状態で、ローカルGitHub CLIの保存トークンも無効だったため設定できず。Actionsと公開URLの結果は run `46513482953` で確認。
+8. 次にやるタスク：ユーザーが GitHub の Settings → Pages → Build and deployment → Source を `GitHub Actions` に設定した後、workflowを再実行してT03を完了する。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：上記PagesのSource設定をお願いします。設定後のpushで自動deployされる。
