@@ -16,7 +16,7 @@
 | T03 | GitHub Pages 自動デプロイ | 公開URLで白画面でなく表示、コンソールエラー0 | P0 | DONE | Run 46516950690 build/deploy success、URL HTTP 200、ブラウザconsole error/warn 0 |
 | T04 | アプリ枠（PC中央402×874／スマホ全面・Safe Area） | PC・iPhoneサイズ両方で横スクロール無し | P0 | DONE | Desktop 402×874、iPhone 390×844。横overflowなし、console error/warn 0 |
 | T05 | nav状態による画面遷移（tab＋stack） | 4タブ切替、サブ画面push/pop | P0 | DONE | store smoke check・ローカル表示 |
-| T04b | 【PMレビュー指摘】PCで画面の高さが874px未満のとき枠を縮小して全体を収める（`scale = min(1, (innerHeight - 32) / 874)`、中央寄せ、resize追従） | 高さ768pxのノートPCでページスクロール無しに下部ナビまで見える | P0 | TODO | 2026-12-01 Claude Code：公開版を768px高で確認し、ナビが画面外（top=768）だった |
+| T04b | 【PMレビュー指摘】PCで画面の高さが874px未満のとき枠を縮小して全体を収める（`scale = min(1, (innerHeight - 32) / 874)`、中央寄せ、resize追従） | 高さ768pxのノートPCでページスクロール無しに下部ナビまで見える | P0 | DONE | 1024×768・1024×874・390×844、ナビ表示・ページscrollなし・console error/warn 0 |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | DONE | typecheck/build・seed/localStorage smoke check |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | DONE | Node 26 typecheck/build・seed smoke check、validator issues 0 |
 | T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | TODO | |
@@ -132,4 +132,15 @@
 6. データの矛盾：新たな矛盾なし。ゆきの点眼回数はユーザー指定の1日3回。薬名・1回量・開始日は引き続きデモ用仮値。
 7. 残っている問題：画面から各セレクタを使うのは後続タスク。inline Vite SSR smoke harnessはsandbox内でWebSocket listen EPERMを出すが、検証処理・assertionは成功。
 8. 次にやるタスク：T04b「PC画面の高さに合わせた縮小」。タスクボードでT06より前に追加された未完了のP0項目。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 07:46
+1. 実装した機能：T04bのPC画面高さ追従縮小とresize対応。CSS Gridの行をビューポート高に固定し、中央配置を維持。
+2. 動作確認済み：Node 26で `npm run typecheck` と `npm run build` 成功。ブラウザ1024×768でscale 0.842、アプリ枠top=16/bottom=752、ナビbottom=723、document scrollHeight=768。1024×874ではscale 0.963、390×844ではモバイル全面表示・transformなし。console error/warn 0。
+3. 未実装：タブ画面本体と後続画面タスク。
+4. Figmaとの差異：新たな差異なし。低いPC画面でFigma基準フレームを全体表示するため均等縮小。
+5. 使用アセット：なし。
+6. データの矛盾：なし。
+7. 残っている問題：高さ32px未満の極端に小さいviewportでは縮小率を0にクランプ。
+8. 次にやるタスク：T08b「動きのトークンとreduced-motion対応」。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。

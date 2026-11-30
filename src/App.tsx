@@ -1,3 +1,4 @@
+import { useLayoutEffect, useState, type CSSProperties } from 'react'
 import './App.css'
 import BottomNavigation from './components/navigation/BottomNavigation'
 import { useMiraStore } from './store/useMiraStore'
@@ -8,9 +9,21 @@ function App() {
   const tab = useMiraStore((state) => state.nav.tab)
   const stack = useMiraStore((state) => state.nav.stack)
   const switchTab = useMiraStore((state) => state.switchTab)
+  const [appScale, setAppScale] = useState(1)
+
+  useLayoutEffect(() => {
+    const updateScale = () => {
+      const scale = Math.min(1, (window.innerHeight - 32) / 874)
+      setAppScale(Math.max(0, scale))
+    }
+
+    updateScale()
+    window.addEventListener('resize', updateScale)
+    return () => window.removeEventListener('resize', updateScale)
+  }, [])
 
   return (
-    <div className="appViewport">
+    <div className="appViewport" style={{ '--app-scale': appScale } as CSSProperties}>
       <main
         className="appShell"
         aria-label="mira interactive prototype"
