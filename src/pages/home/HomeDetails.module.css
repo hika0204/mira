@@ -1,0 +1,604 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  padding: 32px 16px 128px;
+  overflow: hidden;
+  border-radius: 32px 32px 0 0;
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.sectionHeader,
+.deviceSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 24px;
+  padding-inline: 8px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--mira-color-ink, #010035);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.headerAction {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgb(1 0 53 / 25%);
+  cursor: pointer;
+}
+
+.headerAction svg {
+  width: 24px;
+  height: 24px;
+}
+
+.recordCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--mira-color-white, #fff);
+}
+
+.recordSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 26px;
+  gap: 8px;
+}
+
+.scoreGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.score {
+  margin: 0;
+  color: var(--mira-color-ink, #010035);
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.weekComparison {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--mira-color-ink, #010035);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.weekComparison > span:first-child {
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: 13px;
+  letter-spacing: -0.03em;
+}
+
+.changePositive {
+  color: var(--mira-color-green, #35c759);
+}
+
+.changeNegative {
+  color: var(--mira-color-orange, #ffa100);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legendItem i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+}
+
+.goodMarker {
+  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%);
+}
+
+.legendItem:first-child {
+  color: var(--mira-color-violet, #7565fb);
+}
+
+.closeMarker {
+  background: var(--mira-color-orange, #ffa100);
+}
+
+.legendItem:last-child {
+  color: var(--mira-color-orange, #ffa100);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.timelineTrack {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  height: 24px;
+}
+
+.timelineHour {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(1 0 53 / 20%);
+}
+
+.timelineHour i {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+
+.timelineGood {
+  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%);
+}
+
+.timelineClose {
+  background: var(--mira-color-orange, #ffa100);
+}
+
+.timelineUnmeasured {
+  background: rgb(1 0 53 / 24%);
+}
+
+.timelineFuture {
+  background: repeating-linear-gradient(90deg, rgb(1 0 53 / 24%) 0 2px, rgb(255 255 255 / 86%) 2px 6px);
+}
+
+.timelineLabels {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: rgb(1 0 53 / 50%);
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: 10px;
+  line-height: 10px;
+}
+
+.todoCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-inline: 16px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--mira-color-white, #fff);
+}
+
+.todoRow,
+.todoNavigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 80px;
+  padding: 16px 0;
+  color: var(--mira-color-ink, #010035);
+  text-align: left;
+}
+
+.todoRowBorder {
+  border-bottom: 0.5px solid rgb(1 0 53 / 10%);
+}
+
+.todoNavigation {
+  border-top: 0;
+  border-inline: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.todoIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--mira-color-violet-10, rgb(117 101 251 / 10%));
+}
+
+.iconPlaceholder {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.todoCopy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.todoTitle {
+  display: block;
+  overflow: hidden;
+  color: var(--mira-color-ink, #010035);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todoSubtitle {
+  display: block;
+  overflow: hidden;
+  color: rgb(1 0 53 / 50%);
+  font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
+  font-size: 13px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todoHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.newBadge {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--mira-color-orange, #ffa100);
+  color: #fff;
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.todoCheckbox {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(1 0 53 / 25%);
+  border-radius: 16px;
+  background: var(--mira-color-surface, #f6f7fb);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.todoCheckbox:active {
+  transform: scale(0.94);
+}
+
+.todoCheckbox:focus-visible,
+.headerAction:focus-visible,
+.addDevice:focus-visible,
+.todoNavigation:focus-visible,
+.deviceRow:focus-visible {
+  outline: 2px solid var(--mira-color-violet, #7565fb);
+  outline-offset: 2px;
+}
+
+.todoChevron {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: rgb(1 0 53 / 25%);
+}
+
+.deviceSectionHeader {
+  min-height: 20px;
+}
+
+.addDevice {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mira-color-violet, #7565fb);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.addIcon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.addIcon::before,
+.addIcon::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.addIcon::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.deviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--mira-color-white, #fff);
+}
+
+.deviceItem {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.deviceRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 53px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deviceIconCircle {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mira-color-violet-10, rgb(117 101 251 / 10%));
+}
+
+.deviceIconCircle[data-device='smartphone'] {
+  background: rgb(255 161 0 / 12%);
+}
+
+.deviceIconCircle img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.deviceDetails {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.deviceHeader,
+.deviceNameGroup {
+  display: flex;
+  align-items: center;
+}
+
+.deviceHeader {
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 16px;
+}
+
+.deviceNameGroup {
+  gap: 4px;
+  min-width: 0;
+}
+
+.deviceName {
+  overflow: hidden;
+  color: var(--mira-color-ink, #010035);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alertIcon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--mira-color-orange, #ffa100);
+}
+
+.deviceChevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: rgb(1 0 53 / 25%);
+}
+
+.deviceGoodTime {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  color: var(--mira-color-violet, #7565fb);
+  font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.deviceGoodTime small {
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.deviceUsageBar {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 100px;
+  background: var(--mira-color-surface, #f6f7fb);
+}
+
+.deviceUsageBar i {
+  display: block;
+  min-width: 0;
+  height: 8px;
+  border-radius: 100px;
+}
+
+.deviceGoodSegment {
+  background: linear-gradient(270deg, rgb(117 101 251 / 50%) 0%, #7565fb 100%);
+}
+
+.deviceCloseSegment {
+  background: var(--mira-color-orange, #ffa100);
+}
+
+.deviceUnmeasuredSegment {
+  background: rgb(1 0 53 / 25%);
+}
+
+.deviceSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  color: rgb(1 0 53 / 50%);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.goodDistanceLabel {
+  color: var(--mira-color-violet, #7565fb);
+  text-align: right;
+}
+
+.deviceDivider {
+  display: block;
+  width: 100%;
+  height: 0;
+  border-bottom: 0.5px solid rgb(1 0 53 / 10%);
+}
+
+.alertIcon,
+.deviceIconCircle,
+.todoIcon {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .todoCheckbox {
+    transition: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .score {
+    font-size: 28px;
+  }
+
+  .legend {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .todoRow,
+  .todoNavigation,
+  .deviceRow {
+    gap: 12px;
+  }
+}
