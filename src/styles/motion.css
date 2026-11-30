@@ -1,0 +1,30 @@
+:root {
+  --mira-dur-fast: 150ms;
+  --mira-dur-base: 250ms;
+  --mira-dur-slow: 400ms;
+  --mira-dur-draw: 900ms;
+
+  --mira-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mira-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --mira-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mira-dur-fast: 0ms;
+    --mira-dur-base: 0ms;
+    --mira-dur-slow: 0ms;
+    --mira-dur-draw: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -19,8 +19,8 @@
 | T04b | 【PMレビュー指摘】PCで画面の高さが874px未満のとき枠を縮小して全体を収める（`scale = min(1, (innerHeight - 32) / 874)`、中央寄せ、resize追従） | 高さ768pxのノートPCでページスクロール無しに下部ナビまで見える | P0 | DONE | 1024×768・1024×874・390×844、ナビ表示・ページscrollなし・console error/warn 0 |
 | T06 | 型・seed・ストア・persist・reset | data-schema.md と一致、リロードで状態維持、リセットで初期化 | P0 | DONE | typecheck/build・seed/localStorage smoke check |
 | T07 | セレクタと validateDemoData | runbook §8 データ検証が開発時に自動実行 | P0 | DONE | Node 26 typecheck/build・seed smoke check、validator issues 0 |
-| T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | TODO | |
-| T08 | デザイントークン（tokens.css）とフォント | Figmaの変数・色・文字スタイルを `--mira-*` に転記 | P0 | TODO | |
+| T08b | 動きのトークン（motion.ts・`--mira-dur-*` `--mira-ease-*`）と reduced-motion 対応 | motion-spec.md「基本ルール」の表どおり | P0 | DONE | Node 26 typecheck/build、motion-specの値、reduced-motion共通CSS |
+| T08 | デザイントークン（tokens.css）とフォント | Figmaの変数・色・文字スタイルを `--mira-*` に転記 | P0 | DOING | Figma同期・最新homeフレーム5:1544確認中 |
 
 ## フェーズ1：共通部品・ナビゲーション
 
@@ -143,4 +143,15 @@
 6. データの矛盾：なし。
 7. 残っている問題：高さ32px未満の極端に小さいviewportでは縮小率を0にクランプ。
 8. 次にやるタスク：T08b「動きのトークンとreduced-motion対応」。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 07:52
+1. 実装した機能：T08bの動きトークン（150/250/400/900ms、3種のeasing）とJavaScript定数、reduced-motion時の遷移・アニメーション・スクロール抑制を実装。
+2. 動作確認済み：Node 26で `npm run typecheck` と `npm run build` 成功（担当worktree・main統合後の両方）。
+3. 未実装：画面ごとのアニメーション適用は各画面タスクで行う。
+4. Figmaとの差異：共通モーション仕様は `docs/motion-spec.md` に従い、今回の変更にFigma固有の差異なし。
+5. 使用アセット：なし。
+6. データの矛盾：なし。
+7. 残っている問題：reduced-motionの共通抑制は実装済み。個別アニメーションは後続画面で追加する。
+8. 次にやるタスク：T08「デザイントークンとフォント」。Figma同期の結果、最新home frameは5:1544。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
