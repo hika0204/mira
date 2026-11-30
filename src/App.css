@@ -1,0 +1,12 @@
+#root {
+  min-height: 100dvh;
+}
+
+.appShell {
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: #7565fb;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
