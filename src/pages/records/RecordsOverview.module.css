@@ -58,6 +58,12 @@
   letter-spacing: -0.05em;
 }
 
+.percentageSymbol {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
 .comparison {
   display: flex;
   flex-direction: row;

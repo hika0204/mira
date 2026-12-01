@@ -7,6 +7,7 @@ import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/me
 import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
 import GlassButton from '../../components/common/GlassButton'
+import { Icon } from '../../components/icons/Icon'
 
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
@@ -293,7 +294,7 @@ export function MedicationPage() {
                   disabled={!canEdit}
                   onClick={() => toggleDose(schedule.id, slot)}
                 >
-                  <span className={styles.doseIcon}><DropIcon /></span>
+                  <span className={styles.doseIcon}><Icon name="eye-drop" className={styles.doseDropIcon} /></span>
                   <span className={styles.doseCopy}>
                     <strong>{DOSE_SLOT_LABEL[slot]}</strong>
                     <small>{DOSE_SLOT_TIME[slot]}</small>
@@ -408,10 +409,6 @@ export function MedicationSettingsScreen({ onBack }: { onBack?: () => void } = {
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return <svg className={direction === 'left' ? styles.chevronLeft : styles.chevronRight} width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6.4 3.5 11.8 9l-5.4 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-}
-
-function DropIcon() {
-  return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M16.2 4.2 5.4 15c-2.1 2.1-2.1 5.4 0 7.5s5.4 2.1 7.5 0L23.7 11.7a2.2 2.2 0 0 0-3.1-3.1l-5.4 5.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="m17.4 6.8 3.8 3.8M4.9 20.2l3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
 }
 
 function CheckIcon() {

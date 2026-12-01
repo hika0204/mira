@@ -119,7 +119,9 @@ function AnimatedDuration({ minutes }: { minutes: number }) {
 
 function AnimatedPercent({ ratio }: { ratio: number | null }) {
   const value = useCountUp(ratio === null ? 0 : ratio * 100)
-  return <>{ratio === null ? '—' : `${Math.round(value)}%`}</>
+  return ratio === null
+    ? <>—</>
+    : <><span>{Math.round(value)}</span><span className={styles.percentageSymbol}>%</span></>
 }
 
 function AnimatedChange({ change }: { change: number }) {

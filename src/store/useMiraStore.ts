@@ -14,7 +14,16 @@ import type {
   VisionRecord,
 } from '../types'
 
-type PersistedMiraState = Omit<MiraState, 'nav' | 'distanceRecords'>
+type PersistedMiraState = Pick<
+  MiraState,
+  | 'activeProfileId'
+  | 'medicationSchedules'
+  | 'medicationLogs'
+  | 'visionRecords'
+  | 'appointments'
+  | 'consultationNotes'
+  | 'todos'
+>
 const LEGACY_DEMO_PAST_NOTE = '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。'
 
 export interface MiraActions {
@@ -169,16 +178,10 @@ export const useMiraStore = create<MiraStore>()(
     }),
     {
       name: 'mira-demo-v1',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (state): PersistedMiraState => ({
-        schemaVersion: state.schemaVersion,
-        demoDateTime: state.demoDateTime,
         activeProfileId: state.activeProfileId,
-        profiles: state.profiles,
-        devices: state.devices,
-        distanceEvents: state.distanceEvents,
-        medications: state.medications,
         medicationSchedules: state.medicationSchedules,
         medicationLogs: state.medicationLogs,
         visionRecords: state.visionRecords,
@@ -186,12 +189,31 @@ export const useMiraStore = create<MiraStore>()(
         consultationNotes: state.consultationNotes,
         todos: state.todos,
       }),
+      migrate: (persistedState) => {
+        const saved = persistedState as Partial<PersistedMiraState> | undefined
+        const seed = createSeedData()
+        return {
+          activeProfileId: saved?.activeProfileId ?? seed.activeProfileId,
+          medicationSchedules: saved?.medicationSchedules ?? seed.medicationSchedules,
+          medicationLogs: saved?.medicationLogs ?? seed.medicationLogs,
+          visionRecords: mergeVisionRecords(seed.visionRecords, saved?.visionRecords),
+          appointments: saved?.appointments ?? seed.appointments,
+          consultationNotes: saved?.consultationNotes ?? seed.consultationNotes,
+          todos: saved?.todos ?? seed.todos,
+        }
+      },
       merge: (persistedState, currentState) => {
         const saved = persistedState as Partial<PersistedMiraState> | undefined
         return {
           ...currentState,
           ...saved,
+          schemaVersion: currentState.schemaVersion,
+          demoDateTime: currentState.demoDateTime,
+          profiles: currentState.profiles,
+          devices: currentState.devices,
+          distanceEvents: currentState.distanceEvents,
           distanceRecords: currentState.distanceRecords,
+          medications: currentState.medications,
           visionRecords: mergeVisionRecords(currentState.visionRecords, saved?.visionRecords),
           consultationNotes: (saved?.consultationNotes ?? currentState.consultationNotes).map((note) =>
             note.id === DEMO_PAST_NOTE_ID && note.answer === LEGACY_DEMO_PAST_NOTE

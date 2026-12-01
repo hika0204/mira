@@ -439,9 +439,16 @@
   flex: none;
   place-items: center;
   border-radius: 50%;
-  background: #f0eeff;
+  background: #f1f0ff;
   color: #7565fb;
   transition: background-color var(--mira-dur-fast) ease, color var(--mira-dur-fast) ease;
+}
+
+.doseDropIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: currentColor;
 }
 
 .doseCopy {
@@ -486,6 +493,10 @@
 .doseTaken .doseCopy,
 .doseTaken .doseIcon {
   color: rgb(1 0 53 / 24%);
+}
+
+.doseTaken .doseIcon {
+  background: #f6f7fb;
 }
 
 .doseTaken .doseCopy small {
