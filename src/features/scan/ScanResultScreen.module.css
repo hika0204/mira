@@ -42,14 +42,18 @@
 .error { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: #e5484d; }
 
 .list { background: #fff; border-radius: 16px; padding: 0 16px; }
-.item { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 0.5px solid var(--mira-color-ink-10); }
+.item { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; box-shadow: inset 0 -0.5px var(--mira-color-ink-10); }
 .itemMain { display: flex; align-items: center; gap: 16px; }
 .itemIcon { width: 48px; height: 48px; border-radius: 108px; background: var(--mira-color-violet-10); display: flex; align-items: center; justify-content: center; flex: none; }
 .itemText { display: flex; flex-direction: column; gap: 8px; line-height: 1; white-space: nowrap; }
 .itemTitle { margin: 0; font-size: 16px; font-weight: var(--mira-weight-strong); letter-spacing: 0.03em; }
 .itemNote { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 13px; color: var(--mira-color-ink-50); }
 
-.toggle { flex: none; --lg-on: var(--mira-color-violet); }
+.toggle { flex: none; position: relative; width: 62px; height: 33px; padding: 2px; border: 0; border-radius: 16px; background: #808080; cursor: pointer; }
+.toggleOn { background: linear-gradient(0deg, #7565fb, rgb(117 101 251 / 75%)), #fff; box-shadow: inset 0 0 2px rgb(255 255 255 / 50%); }
+.toggle span { display: block; width: 29px; height: 29px; border-radius: 99px; background: #fff; transition: transform 160ms ease; }
+.toggleOn span { transform: translateX(29px); }
+@supports (corner-shape: squircle) { .toggle, .list, .dateCard, .submit { corner-shape: squircle; } }
 
 .submit { height: 64px; border: 0; border-radius: 16px; background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff; color: #fff; font-family: var(--mira-font-family-japanese); font-size: 20px; font-weight: var(--mira-weight-body); cursor: pointer; box-shadow: inset 0 0 5px rgb(255 255 255 / 50%); }
 .submit:disabled { opacity: 0.4; cursor: not-allowed; }

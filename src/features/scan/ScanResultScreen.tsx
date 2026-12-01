@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Switch } from 'glisse'
 import { SCAN_FOLLOW_UPS, SCAN_SAMPLE } from '../../data/scanSample'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
@@ -25,7 +24,7 @@ const toJaDate = (iso: string) => {
 }
 
 function Toggle({ checked, onCheckedChange, label }: { checked: boolean; onCheckedChange: (checked: boolean) => void; label: string }) {
-  return <Switch className={styles.toggle} checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
+  return <button type="button" role="switch" aria-checked={checked} aria-label={label} className={`${styles.toggle} ${checked ? styles.toggleOn : ''}`} onClick={() => onCheckedChange(!checked)}><span /></button>
 }
 
 function ValueInput({ value, onChange, label, invalid }: { value: string; onChange: (v: string) => void; label: string; invalid: boolean }) {

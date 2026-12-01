@@ -47,7 +47,7 @@ export function ScanCameraScreen() {
             fillOpacity="0.75"
           />
           <g className={styles.corners}>
-            <rect x="17" y="182.973" width="368.773" height="523.137" rx="28" stroke="#FFA200" strokeWidth="8" />
+            <rect x="19" y="184.973" width="364.773" height="519.137" rx="30" stroke="#FFA200" strokeWidth="4" />
           </g>
           <rect x="83.875" y="182.973" width="235.267" height="4.10329" fill="#131313" />
           <rect x="83.875" y="702.007" width="235.267" height="4.10329" fill="#131313" />
