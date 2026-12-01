@@ -102,8 +102,8 @@
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
-  -webkit-backdrop-filter: blur(15px);
-  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   color: var(--mira-color-ink, #010035);
   transition: height var(--mira-dur-slow, 400ms) var(--mira-ease-sheet, cubic-bezier(.32, .72, 0, 1));
 }
@@ -223,7 +223,7 @@
   font-family: var(--mira-font-family-display, var(--mira-font-family-latin, sans-serif));
   font-size: 16px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.1;
+  line-height: 1;
   letter-spacing: .03em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -234,7 +234,7 @@
   color: rgb(1 0 53 / 50%);
   font-size: 13px;
   font-weight: var(--mira-weight-body);
-  line-height: 1.1;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -286,4 +286,8 @@
   .historySheet {
     transition: none;
   }
+}
+
+@supports (corner-shape: squircle) {
+  .historySheet, .recordCard { corner-shape: squircle; }
 }
