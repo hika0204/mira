@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { SegmentedControl } from 'glisse'
 import { selectDistanceBuckets, selectGoodRatio } from '../../store/selectors'
 import type { DistancePeriod } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
@@ -123,7 +124,6 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
   const [selection, setSelection] = useState<{ scope: string; key: string } | null>(null)
   const selectedKey = selection?.scope === scope ? selection.key : null
   const toggleBar = (key: string) => setSelection(selectedKey === key ? null : { scope, key })
-  const periodIndex = Math.max(0, PERIODS.findIndex((item) => item.value === period))
   const axisLabels = getAxisLabels(scaleMaximum, period)
   const xLabels = getXLabels(visibleBuckets, period)
   const unitLabel = period === 'day' ? '分' : '時間'
@@ -135,20 +135,18 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
         <p className={styles.metricValue}>{formatPercent(selectedRatio)}</p>
       </div>}
 
-      <div className={styles.periodSelector} role="group" aria-label="記録期間" style={{ '--period-index': periodIndex } as CSSProperties}>
-        <span className={styles.periodIndicator} aria-hidden="true" />
-        {PERIODS.map(({ value, label }) => (
-          <button
-            key={value}
-            className={`${styles.periodButton} ${period === value ? styles.periodButtonSelected : ''}`}
-            type="button"
-            aria-pressed={period === value}
-            onClick={() => onPeriodChange(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        className={styles.periodSelector}
+        aria-label="記録期間"
+        data-theme="light"
+        size="lg"
+        items={PERIODS.map(({ value, label }) => ({
+          value,
+          label: <span style={{ color: period === value ? 'var(--mira-color-violet, #7565fb)' : 'var(--mira-color-white, #fff)' }}>{label}</span>,
+        }))}
+        value={period}
+        onValueChange={(value) => onPeriodChange(value as DistancePeriod)}
+      />
 
       <div className={styles.chart}>
         <p className={styles.unitLabel}>{unitLabel}</p>

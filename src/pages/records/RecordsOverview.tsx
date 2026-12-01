@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Glass } from 'glisse'
 import { useSheetDrag } from '../../components/common/useSheetDrag'
 import {
   selectDeviceTotals,
@@ -191,9 +192,11 @@ export function RecordsAdvice({ period }: { period: DistancePeriod }) {
   return <section className={styles.insight} aria-label="記録からのアドバイス" data-period={period} data-node-id="5:2181">
     <div className={styles.insightHeader}>
       <EyePair />
-      <div className={styles.insightMessage} data-node-id="5:2184">
-        {isWeekly ? 'スマホの距離も意識してみて！' : '椅子の高さを見直すとイイかも？'}
-      </div>
+      <Glass className={styles.insightMessage} data-node-id="5:2184" tint="rgba(255, 255, 255, 0.25)">
+        <span style={{ color: 'var(--mira-color-white, #fff)' }}>
+          {isWeekly ? 'スマホの距離も意識してみて！' : '椅子の高さを見直すとイイかも？'}
+        </span>
+      </Glass>
       <span className={styles.sparkles} aria-hidden="true"><i /><i /><i /></span>
     </div>
     {isWeekly
