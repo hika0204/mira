@@ -312,13 +312,17 @@ export function MedicationPage() {
             </div>
             {activeSchedules.map((schedule) => {
               const medication = medicationsById.get(schedule.medicationId)
+              const isPlaceholderImage = medication?.image == null || medication.image === 'medications/medication-placeholder.svg'
               const remaining = selectRemaining(schedule.id, state)
               const percent = medication && remaining ? Math.max(0, Math.round((remaining.dropsLeft / medication.dropsPerBottle) * 100)) : 0
               return (
                 <article className={styles.medicineCard} key={schedule.id}>
                   <div className={styles.productImageWrap}>
-                    <img src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`} alt="目薬の商品画像（仮）" />
-                    <span>画像は仮素材</span>
+                    <img
+                      src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`}
+                      alt={isPlaceholderImage ? '目薬の商品画像（仮）' : `${medication.name}の商品画像`}
+                    />
+                    {isPlaceholderImage && <span>画像は仮素材</span>}
                   </div>
                   <div className={styles.medicineInfo}>
                     <h3>{medication?.name ?? '目薬'}</h3>
