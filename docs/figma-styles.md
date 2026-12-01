@@ -1,6 +1,6 @@
 # T105 Figmaと実装のスタイル比較
 
-2026-12-02、Figma file `STTSMwmHfhNuZGFCThajV8` をMCPで測定。値はopacity 100%・stroke/effectなしと明記されない限り別途記載。実装値は公開版`36534c1`と、統合後のproduction build（`0c31ac1`まで）をPlaywright WebKit 390×844 DPR3とChrome 1280×900で測定し、行ごとに記載。最終T105のcommit/pushと公開版再確認はこの記録時点では未完了。サイズはFigma 402幅に対しWeb 390幅で可変。角のsmoothingはCSS未対応環境では通常のborder-radiusで代用。Figmaに対応する月／年記録フレームが無い項目、専用画面が無い予約フロー、未測定のstyleは一致と扱わない。
+2026-12-02、Figma file `STTSMwmHfhNuZGFCThajV8` をMCPで測定。値はopacity 100%・stroke/effectなしと明記されない限り別途記載。実装値は公開版`b7e88a4`と、統合後のproduction buildをPlaywright WebKit 390×844 DPR3とChrome 1280×900で測定し、行ごとに記載。サイズはFigma 402幅に対しWeb 390幅で可変。角のsmoothingはCSS未対応環境では通常のborder-radiusで代用。Figmaに対応する月／年記録フレームが無い項目、専用画面が無い予約フロー、未測定のstyleは一致と扱わない。
 
 | 対象／Figma ID | Figma Fill・Stroke・角／smoothing・Effects | Figma layout／clip | 実装 computed | 判定・残差 |
 |---|---|---|---|---|

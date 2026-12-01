@@ -71,7 +71,7 @@
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
-| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DOING | Home `fbe7903`、Medication/scan `58db18b`/`16ba6c6`、appointment `0664a4e`、vision `8ac0ba2`、scan padding `0c31ac1` をmainへ統合。全画面の公開WebKit/Chrome計測・残差を`docs/figma-styles.md`へ反映中。typecheck/build後に一括push・公開確認する |
+| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | TODO | T105完了後に着手 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
@@ -91,9 +91,10 @@
 - scan lane `0fcc72b`・`4031e45`・`5a7967a` は結果表358×189・入力40px・カメラ枠内側4px・progress・toggle62×33・送信padding16/0をFigma値へ修正。WebKit/Chrome確認済み。登録後の他画面伝播とリロード保持は未再検証。
 - appointment `e5ccf36` はclinicPhoto 128×128、角16へ修正。予約専用Figmaがないため予約変更・日付選択・キャンセルsheetはPFから推定。Chromium/WebKitで予約変更保存・取消・キャンセルを確認、エラーなし。
 - vision `fa26da3` はgraph grid/line/points/area、selection summary、history sheet/cardをFigma MCP値へ調整。WebKit 390×844、Chrome 1440×900で4タブ、点選択と履歴操作を確認、エラーなし。平均線は参考デモ値なのでFigma仮値と形状が異なり、検査詳細専用frameは未特定。
-- homeの共通icon buttonは公開版`36534c1`でgap8がFigma gap0と判明したためroot CSSを0へ修正。ProfileSwitcherの寸法・fill・stroke・角丸とheader寸法をFigma MCP実測と照合。scan paddingとicon gapの更新を含めて次の公開確認待ち。
+- homeの共通icon buttonは公開版`36534c1`でgap8がFigma gap0と判明したためroot CSSを0へ修正。ProfileSwitcherの寸法・fill・stroke・角丸とheader寸法をFigma MCP実測と照合。scan paddingとicon gapの更新を`b7e88a4`に含めて公開版で確認。
 - 2026-12-02最新 main 統合後、typecheck/build成功（500kB超chunk警告あり）。公開版`36534c1`のWebKit/Chromeで全4タブ、home→scan→result、recordsのday/week/month/year、vision detail/history操作を確認。WebKit pageerror/console error 0。Chromeで出る`/favicon.ico` 404はアプリ素材ではない。
 - 新Figmaには記録の月／年グラフ用独立frameがなく、描画のFigma一致は判定不可。予約変更／キャンセル画面も専用frameなし。未検証内容は`docs/figma-styles.md`末尾に記録。
+- T105完了：`b7e88a4`・Pages run `46704841519` success。公開版をWebKit iPhone相当390×844とChrome PCで検証。4タブをすべて選択し、各選択SVGと非選択SVGの組み合わせを確認。Safariのナビcomputedは#010035 10%、白25% border1px、blur20pxで白飛びなし。共通icon buttonは48×48、白25% fill・border、radius32、gap0。scan camera→resultと送信ボタン358×64、padding16px 0を確認。アプリのpageerror/console errorは両エンジン0件。Chromeのナビ／ボタン矩形は親app transformのためCSS値より約0.7%小さい。
 
 ### T101 Figma MCP 実測・項目別結果
 
