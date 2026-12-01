@@ -67,7 +67,6 @@
 .qrOpenButton:focus-visible,
 .appointmentButton:focus-visible,
 .sectionHeading button:focus-visible,
-.carouselDots button:focus-visible,
 .noteActions button:focus-visible,
 .closeButton:focus-visible,
 .primaryButton:focus-visible {
@@ -85,18 +84,8 @@
   stroke-linejoin: round;
 }
 
-.carousel {
-  position: relative;
-  box-sizing: border-box;
-  height: 244px;
-  padding-top: 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, #292275 0%, #e3e1ff 214px, #f6f6fb 244px);
-  touch-action: pan-y;
-}
 
-.insuranceCard,
-.peekCard {
+.insuranceCard {
   box-sizing: border-box;
   position: relative;
   width: min(344px, calc(100% - 58px));
@@ -224,48 +213,6 @@
   stroke-linejoin: round;
 }
 
-.peekCard {
-  position: absolute;
-  top: 0;
-  left: -326px;
-  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
-}
-
-.peekCard::after {
-  position: absolute;
-  top: 0;
-  right: -707px;
-  width: 344px;
-  height: 214px;
-  border-radius: 16px;
-  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
-  content: '';
-}
-
-.carouselDots {
-  display: flex;
-  height: 8px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.carouselDots button {
-  width: 6px;
-  height: 6px;
-  padding: 0;
-  border: 0;
-  border-radius: 99px;
-  background: rgb(1 0 53 / 24%);
-  cursor: pointer;
-  transition: width var(--mira-dur-base) var(--mira-ease-inout), background var(--mira-dur-base) var(--mira-ease-inout);
-}
-
-.carouselDots .activeDot {
-  width: 18px;
-  background: var(--mira-color-violet);
-}
 
 .content {
   display: flex;
@@ -715,8 +662,7 @@
 }
 
 @media (max-width: 380px) {
-  .insuranceCard,
-  .peekCard {
+  .insuranceCard {
     width: calc(100% - 32px);
   }
 
@@ -769,11 +715,6 @@
   outline-offset: 2px;
 }
 
-/* motion-spec C01: 診察券の切替（ease-sheet で横から入る） */
-.slideNext { animation: card-in-next var(--mira-dur-slow) var(--mira-ease-sheet) both; }
-.slidePrev { animation: card-in-prev var(--mira-dur-slow) var(--mira-ease-sheet) both; }
-@keyframes card-in-next { from { opacity: 0.4; transform: translateX(64px); } to { opacity: 1; transform: none; } }
-@keyframes card-in-prev { from { opacity: 0.4; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
 
 /* motion-spec C02: 受付完了表示 */
 .checkedInMessage { animation: fade-in var(--mira-dur-base) var(--mira-ease-out) both; }

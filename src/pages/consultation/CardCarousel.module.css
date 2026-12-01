@@ -1,0 +1,56 @@
+.carousel {
+  position: relative;
+  box-sizing: border-box;
+  height: 244px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #292275 0%, #e3e1ff 214px, #f6f6fb 244px);
+  container-type: inline-size;
+  --card-w: min(344px, calc(100cqw - 58px));
+  /* 隣の券（0.75倍）が左右に少し見えるよう、slide 幅を券より狭くする */
+  --slide-w: calc(var(--card-w) * 0.9);
+}
+
+.viewport {
+  overflow: hidden;
+  /* 縦スクロールはブラウザに任せ、横の動きだけ Embla が扱う */
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.container {
+  display: flex;
+  /* 縦は上端揃えで全カードの中心を揃える */
+  align-items: flex-start;
+}
+
+.slide {
+  flex: 0 0 var(--slide-w);
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cardScale {
+  flex: none;
+  width: var(--card-w);
+  transform-origin: center center;
+  /* ドラッグ中の遅延を避けるため transition は付けない */
+  will-change: transform;
+}
+
+.cardScale > article {
+  width: 100%;
+}
+
+@media (max-width: 380px) {
+  .carousel {
+    --card-w: calc(100cqw - 32px);
+  }
+}
