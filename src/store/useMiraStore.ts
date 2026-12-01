@@ -17,6 +17,7 @@ type PersistedMiraState = Omit<MiraState, 'nav'>
 export interface MiraActions {
   setActiveProfile: (id: ProfileId) => void
   toggleDose: (scheduleId: string, date: string, slot: DoseSlot) => void
+  updateMedicationSchedule: (scheduleId: string, timesPerDay: 1 | 2 | 3) => void
   addVisionRecordFromScan: (record: VisionRecord) => void
   upsertAppointment: (appointment: Appointment) => void
   cancelAppointment: (id: string) => void
@@ -40,6 +41,14 @@ export const useMiraStore = create<MiraStore>()(
     (set, get) => ({
       ...createSeedData(),
       setActiveProfile: (id) => set({ activeProfileId: id }),
+      updateMedicationSchedule: (scheduleId, timesPerDay) => {
+        const slots: DoseSlot[] = timesPerDay === 1 ? ['morning'] : timesPerDay === 2 ? ['morning', 'night'] : ['morning', 'noon', 'night']
+        set((state) => ({
+          medicationSchedules: state.medicationSchedules.map((schedule) =>
+            schedule.id === scheduleId ? { ...schedule, timesPerDay, slots } : schedule,
+          ),
+        }))
+      },
       toggleDose: (scheduleId, date, slot) => {
         const state = get()
         if (date > state.demoDateTime.slice(0, 10)) return
