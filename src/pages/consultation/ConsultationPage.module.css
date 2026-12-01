@@ -462,9 +462,9 @@
 .visionHeader,
 .visionRow {
   display: grid;
-  grid-template-columns: minmax(112px, 1fr) 1fr 1fr;
+  grid-template-columns: 119px minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .visionHeader {
@@ -529,16 +529,18 @@
 }
 
 .noteLabel {
+  display: block;
   color: var(--mira-color-violet);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: var(--mira-weight-strong);
+  line-height: 13px;
 }
 
 .noteCard > p {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: 4px 0 0;
+  font-size: 16px;
   font-weight: var(--mira-weight-body);
-  line-height: 1.55;
+  line-height: 20px;
 }
 
 .answerBlock {
