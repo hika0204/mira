@@ -1,0 +1,37 @@
+# T105 Figmaと実装のスタイル比較
+
+2026-12-02、Figma file `STTSMwmHfhNuZGFCThajV8` をMCPで測定。値はopacity 100%・stroke/effectなしと明記されない限り別途記載。実装値はPlaywright WebKit 390×844でのcomputed style（同サイズのChromiumでも同様）。サイズはFigma 402幅に対しWeb 390幅で可変。角のsmoothingはCSS未対応環境では通常のborder-radiusで代用。以下は進行中の監査であり、未測定は一致と扱わない。
+
+| 対象／Figma ID | Figma Fill・Stroke・角／smoothing・Effects | Figma layout／clip | 実装 computed | 判定・残差 |
+|---|---|---|---|---|
+| ナビ 1:3749 | #010035 10%、白25% inside 1px、角999/smoothing0、Glass Frost20、Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 276×72 gap4 padding0 clip | 276×72、同fill/stroke、radius36、blur20 | 色・形は一致、Glisseの角36は72px高の半円として代替、追加rimは要確認 |
+| 選択・非選択ナビ | 白100%・紫icon／#010035 25%・白icon、各64×64角99 | gap4 | 64×64、同色 | 選択色・非選択色を確認 |
+| icon-btn 5:1267 | 白25%、白25% inside 1px、角32/smoothing0、Glass Frost15 Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 48×48 gap0 padding0 clip off | 48×48 同fill/stroke、radius32、blur15、overflow visible、gap8 | 色・寸法一致、Glisseのハイライト／外周0.5pxは近似、gap差あり |
+| ホームバッジ 20:14931 | 白25%、白25% inside1、角16/16/16/2 smoothing60%、Glass Frost15他icon-btn同 | 141×71 gap8 padding14/20 clip off | 141×71、同色・角、blur15、gap8 padding13/19 clip | inside strokeの寸法分をpaddingから減算。clip差あり |
+| ホームsheet 5:1575 | 白80%、strokeなし、角32/32/0/0 smoothing60%、blur30 | 402×312 gap32 padding32/16/128/16 clip | 390幅 白80% blur30 同角、overflow hidden | 色・blur一致、寸法は可変、smoothing代替 |
+| 記録sheet 5:2211 | ホームsheet同、clip off | 可変 | 白80%、blur15、同角、overflow hidden | blur・clip差あり、要修正 |
+| 目薬sheet 18:5168 | ホームsheet同、clip off | 可変 | 未取得 | 要確認 |
+| ハンドル 5:1749 | #000135 25%、54×4 角2 | clip true | 未取得 | 要確認 |
+| ホーム記録カード 5:1581 | 白、角16 smoothing60%、stroke/effectなし | 370×108 gap12 padding16 clip | 358×108、白、角16 gap12 padding16 clip | 可変幅・smoothing代替 |
+| ToDoカード 5:1676 | 白、角16 smoothing60% | 370×160 gap0 padding0/16 clip off | 358×161、角16 padding0/16 clip | 高さ・clip差あり |
+| ToDo未チェック I5:1677;35297:53828 | #F6F7FB、#010035 25% inside1、角16 | 32×32 clip | 32×32、同fill/stroke/角 | 一致 |
+| デバイスカード 5:1695 | 白、角24 smoothing60% | 370×263 gap16 padding20/16 clip | 358×277、白、角24 gap16 padding20/16 clip | 高さ差あり。内容・データ数を要照合 |
+| デバイスバー 5:1706 | 高8 gap4、紫50%→100%と#FFA100、角32 smoothing60% | 幅274 clip | 幅262×8 gap4、角100、背景#F6F7FB | 可変幅。色・gradient追加比較待ち |
+| 記録selector 5:2080 | 白25%、角20 smoothing60%、Glass Frost15 Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 370×40 gap0 padding4 clip | 358×40、白25%、白25% border、角16 blur15 padding4 clip off | radius・stroke・clip差あり |
+| 記録棒／凡例 5:2110/2173 | 白／#FFA100、棒角3.965 smoothing60%；凡例8×8角2 | 棒幅13.667 | 390幅で棒14.3、白／橙、角4；凡例8×8角2 | 色・凡例一致、棒幅は可変 |
+| 記録吹き出し 5:2184 | 白25%・白25% inside1・角32 smoothing0、Glass Frost15他icon-btn同 | 290×40 padding0 clip off | 未取得 | 要確認 |
+| 目薬selector I20:9254;20:8134 | 白25%、角20 smoothing60%、Glass Frost15他icon-btn同 | 162×37 gap0 padding4 clip | 162×36、白#FCFCFC 50%、blur3、角20 | fill・blur・高さ差、担当レーン修正中 |
+| 点眼リング 1:4567 | 3弧、基底黒10%、完了#7565FB、不透明度0〜100%、厚4 | 40×40 | 未取得 | 要確認 |
+| 目薬予定カード 18:5176 | 白、角16 smoothing60% | 370×240 padding0/16 clip off | 未取得 | 要確認 |
+| 目薬商品カード 18:5187 | 白、角24 smoothing60% | 370×256 gap16 padding16 clip | 未取得 | 要確認 |
+| 診察券 20:11963 | #7565FB 50%、白25% inside1、角16 smoothing60%、Glass Frost50 Refraction80 Depth20 Dispersion50 Light−45°100% Splay100、影0/4/30 黒25% | 345×214 gap24 padding20/16/16/16 clip | 333×214、同fill/stroke/角・blur50・影0/4/30黒25% | 可変幅、smoothing代替。padding詳細要確認 |
+| 受付QR 20:11977 | 白、紫10% inside1、角8 smoothing60% | 313×50 gap8 padding12/12/12/0 clip | 未取得 | 要確認 |
+| 診察予約カード 20:11368 | 白、角24 smoothing60% | 370×224 gap16 padding16 clip | 未取得 | 要確認 |
+| 視力表 20:11399 | 白、角24 smoothing60% | 370×189 gap8 padding16 clip | 未取得 | 要確認 |
+| 質問カード 20:11434 | 白、角24 smoothing60% | 370×359 gap16 padding16 clip | 未取得 | 要確認 |
+| 予約変更／オンライン診療 20:11391 / 18:5205 | 白地に紫100%→75% linear gradient、角16 smoothing60%、inner shadow 0/0/5 白50% | 338×48 padding16/0 clip | 未取得 | 要確認 |
+| 視力履歴 20:10316 | 白、角24 smoothing60% | 342×65 gap8 padding16/12/16/20 clip | 未取得 | 要確認 |
+| スキャン確認表 20:14750 | 白、角24 smoothing60% | 370×189 gap8 padding16 clip | 未取得 | 要確認 |
+| 旧PF年間heatmap 35448:116743 | セル9.833×9.833、角1.639 smoothing60%、黒25%／白33・66・100% | 4か月 gap13.111、セルgap1.639 | 未取得 | 要確認 |
+
+未収集：記録週の棒個別値、旧PF記録月・年、チェック済み、視力グラフの各パス、スキャンの全子要素、予約専用画面。専用フレームが新Figmaに無い画面はPF参照元を確認する。
