@@ -62,7 +62,7 @@
 | T80 | motion-spec.md の M01〜M06 を共通部品に入れる（各画面タスクでも該当IDを実装） | 操作を妨げない、Figma定義があれば優先 | P1 | DONE(仮) | 押下、選択ピル移動、タブのフェード、予約画面の出入りと確認シート、ホームの数値変化を確認。全サブ画面へのM03、残量・時間のカウント、ToDoの段階表示は残る |
 | T81 | ホーム「直近の記録」シートの2段階ドラッグ（motion-spec H07） | Figma 5:1544 ⇔ 5:1278 の2位置に吸着 | P1 | DONE | 390×844のブラウザでドラッグし、展開位置99pxを測定。ハンドルの開閉を確認。実機タッチは未確認 |
 | T95 | 【ユーザー指摘】下部ナビのアイコンの不具合：非選択時のアイコンが入れ替わっている（`public/assets/icons/nav-home.svg` の中身がグラフ、`nav-records.svg` の中身が家。selected 側は正しい）。Figma navigation 1:3748 と照合して差し替え、4タブ全部を選択／非選択の両方で確認 | 4タブを順に何度押しても、各タブのアイコンが常に正しい（記録＝グラフ） | P0 | DONE | 2026-12-01 Codex：Figma `1:3748` の Default/Variant2 の順序に合わせて非選択SVGを修正。ブラウザで4タブの選択／非選択を確認 |
-| T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：home、records、scanに加えconsultation Patient Card Glassとvision historyの戻るButtonを実装・main統合。Chromeで4タブ・scan・records各期間・診察券のプロフィール切替・視力履歴からの戻りを確認。medicationのSegmentedControlとSafari/実機確認は継続 |
+| T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：Figma map上のGlisse対象（Button／TabBar／SegmentedControl／Switch／Glass）を実装・main統合。Chromeでhome/records/medication/consultation/scanと視力履歴の操作を確認。Safari・実機タッチ・ピクセル比較は未確認 |
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
 | T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | TODO | `assets/icon/` の7素材を確認済み。`vite-plugin-svgr` 追加承認済み。仕様書参照 |
@@ -399,3 +399,15 @@
 7. 残っている問題：JS chunk 538.93 kBのVite警告。Safari実機をこの環境で確認できていない。
 8. 次にやるタスク：目薬のSelector統合後にT96全体をChromeで再確認し、公開版へpushする。
 9. ユーザーへの依頼：なし。
+
+
+## 2026-12-01 17:12 JST
+1. 実装した機能：T96のFigma glassEffect対象をGlisseへ移行。共通Button／TabBar、records・medicationのSegmentedControl、scanのSwitch、home/records/consultationのGlass面、vision-history戻るButtonを統合。公式Glisse Skillを導入し、`liquid-glass-react`は依存から除外。
+2. 動作確認済み：mainで`npm run typecheck`・`npm run build`成功。Chromeで4タブ、scan camera→result→Switch、recordsの日/週/月/年、medicationの月→年→月、診察券プロフィール切替、vision history→戻るを確認。ブラウザerror/warn 0件。公開URLは最新mainのアセットを配信し、診察券・視力遷移も動作。
+3. 未実装：T96のコード対象は完了。Safari・実機タッチ・全画面のピクセル比較は未確認。T98〜T100はタスク行・仕様書の追加のみで未実装。
+4. Figmaとの差異：`docs/figma-map.md` にglassEffectのマスター／インスタンスを記録。レイアウトはFigma値を保持。Safariの実表示とピクセル単位比較が残る。
+5. 使用アセット：新規なし。既存のFigma由来SVGを維持。Glisse公式Agent Skillを追加。
+6. データの矛盾：なし。
+7. 残っている問題：Safariがこの環境に無いためSafari/iPhone検証はできていない。Vite buildのJS chunkは約539 kBで500 kB警告（gzip約160 kB）。
+8. 次にやるタスク：Safari/iPhoneでの表示・タッチ確認後、T98（診察券カルーセル）へ進む。
+9. ユーザーへの依頼：Safari実機での確認が可能になったら表示・タッチを確認してください。
