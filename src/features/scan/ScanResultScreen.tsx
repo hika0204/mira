@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { SCAN_FOLLOW_UPS, SCAN_SAMPLE } from '../../data/scanSample'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
-import { SCAN_FOLLOW_UPS, SCAN_SAMPLE, scanAsset } from './scanSample'
-import { applyScanTodos } from './applyScanTodos'
+import { scanAsset } from './scanAssets'
 import styles from './ScanResultScreen.module.css'
 
 type EyeValues = { right: string; left: string }
@@ -49,6 +49,8 @@ export function ScanResultScreen() {
   const s = SCAN_SAMPLE
   const profile = useMiraStore((state) => state.profiles.find((x) => x.id === state.activeProfileId))
   const profileId = profile?.id ?? 'yuki'
+  const today = useMiraStore((state) => state.demoDateTime.slice(0, 10))
+  const back = useMiraStore((state) => state.popScreen)
   const [examDate, setExamDate] = useState<string>(s.examDate)
   const [uncorrected, setUncorrected] = useState<EyeValues>({ right: fmt(s.uncorrected.right), left: fmt(s.uncorrected.left) })
   const [corrected, setCorrected] = useState<EyeValues>({ right: fmt(s.corrected.right), left: fmt(s.corrected.left) })
@@ -62,15 +64,16 @@ export function ScanResultScreen() {
     glasses: { right: parse(glasses.right), left: parse(glasses.left) },
   }
   const invalid = (Object.values(parsed) as { right: number | null | undefined; left: number | null | undefined }[]).some((g) => g.right === undefined || g.left === undefined)
-  const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(examDate)
+  const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(examDate) || examDate > today
   const disabled = invalid || dateInvalid || registered
 
-  const goMedication = () => {
-    const { switchTab, pushScreen } = useMiraStore.getState()
-    switchTab('medication')
-    pushScreen('medication-settings')
-  }
-  const back = () => useMiraStore.getState().popScreen()
+  const goMedication = () => useMiraStore.getState().pushScreen('medication-settings')
+
+  useEffect(() => {
+    if (!registered) return
+    const timer = window.setTimeout(back, 900)
+    return () => window.clearTimeout(timer)
+  }, [back, registered])
 
   const register = () => {
     if (disabled) return
@@ -92,14 +95,12 @@ export function ScanResultScreen() {
       profileId,
       kind: 'scanFollowUp',
       title: t.title,
-      date: useMiraStore.getState().demoDateTime.slice(0, 10),
+      date: today,
       done: false,
     }))
-    useMiraStore.getState().addVisionRecordFromScan(record)
-    applyScanTodos(profileId, todos)
+    useMiraStore.getState().addVisionRecordFromScan(record, { todos })
 
     setRegistered(true)
-    window.setTimeout(back, 900)
   }
 
   const row = (label: string, v: EyeValues, set: (v: EyeValues) => void, key: string, narrow = false) => (
@@ -142,7 +143,7 @@ export function ScanResultScreen() {
             <label className={styles.dateCard}>
               <span className={styles.dateText}>{dateInvalid ? '日付を入力' : toJaDate(examDate)}</span>
               <img src={scanAsset('icon-calendar.svg')} alt="" width={24} height={24} />
-              <input className={styles.dateInput} type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} aria-label="診察日" />
+              <input className={styles.dateInput} type="date" value={examDate} max={today} onChange={(e) => setExamDate(e.target.value)} aria-label="診察日" />
             </label>
           </div>
 
@@ -183,7 +184,7 @@ export function ScanResultScreen() {
 
           <div className={styles.medNote}>
             <p>点眼の予定は目薬タブで確認・設定してください（報告書には処方が書かれていないため、ここでは追加しません）。</p>
-            <button type="button" onClick={goMedication}>点眼の設定を開く</button>
+            <button type="button" onClick={goMedication} disabled={registered}>点眼の設定を開く</button>
           </div>
 
           <button className={`${styles.submit} ${registered ? styles.submitDone : ''}`} type="button" disabled={disabled && !registered} onClick={register}>

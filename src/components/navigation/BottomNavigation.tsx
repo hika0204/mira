@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { TabId } from '../../types'
 import styles from './BottomNavigation.module.css'
 
@@ -20,7 +21,7 @@ function iconPath(tab: TabId, selected: boolean) {
 
 function BottomNavigation({ activeTab, onChange }: BottomNavigationProps) {
   return (
-    <nav className={styles.navigation} aria-label="メインナビゲーション">
+    <nav className={styles.navigation} aria-label="メインナビゲーション" style={{ '--selected-tab': tabs.findIndex(({ id }) => id === activeTab) } as CSSProperties}>
       {tabs.map(({ id, label, size }) => {
         const selected = id === activeTab
 

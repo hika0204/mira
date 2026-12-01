@@ -16,6 +16,8 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 ## ページとフレームの構成（今回の同期）
 
+- 2026-12-01 スキャン統合時に再取得。ページ `0:1` の現名称は `main`。ホーム通常 `5:1544`、展開 `5:1278`、スキャン `20:14226` / `20:14251` のIDは維持。背景 `bg_main2` は `40:14969`。
+
 - ページ一覧：`AGENTS`（0:1）の1ページ。
 - `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。
 - `detail` セクション（1:5541）：日（5:1806）・週（5:2739）・日展開（5:2395）・週展開（18:3751）、全402×874。
@@ -58,8 +60,8 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
 | vision-history-expanded | 視力の推移（履歴展開） | consultation | AGENTS | 20:10406 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。過去4件の検査履歴を表示 |
 | vision-detail | 検査結果の詳細 | consultation | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。AGENTS §8から推定 |
-| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | READY | 2026-12-01 09:44 JST | T23 | 402×874。サンプル報告書を含むFigma画像あり。デモ読み取りを明示 |
-| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | READY | 2026-12-01 09:44 JST | T24 | 402×874。裸眼・矯正・CL値はAGENTS §9を使う |
+| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | DONE | 2026-12-01 | T23 | 402×874。Figmaの背景・サンプル報告書素材を使用し、デモ読み取りを明示 |
+| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | DONE | 2026-12-01 | T24 | 402×874。報告書に基づくToDo 2件を選択。点眼設定案内を追加 |
 
 タブの正式名称はFigmaに従う（上の「ホーム・記録・目薬・診察」は仮）。
 

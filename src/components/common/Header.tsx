@@ -3,9 +3,10 @@ import styles from './Header.module.css'
 interface HeaderProps {
   avatar: string
   profileName: string
+  onScan: () => void
 }
 
-function Header({ avatar, profileName }: HeaderProps) {
+function Header({ avatar, profileName, onScan }: HeaderProps) {
   const avatarSrc = `${import.meta.env.BASE_URL}assets/${avatar}`
   const logoSrc = `${import.meta.env.BASE_URL}assets/logos/mira.svg`
   const scanIconSrc = `${import.meta.env.BASE_URL}assets/icons/scan-line.svg`
@@ -30,7 +31,7 @@ function Header({ avatar, profileName }: HeaderProps) {
         draggable={false}
         data-node-id="5:1548"
       />
-      <div className={styles.scanButton} aria-hidden="true" data-node-id="5:1553">
+      <button className={styles.scanButton} type="button" onClick={onScan} aria-label="受診報告書をスキャン" data-node-id="5:1553">
         <img
           className={styles.scanIcon}
           src={scanIconSrc}
@@ -40,7 +41,7 @@ function Header({ avatar, profileName }: HeaderProps) {
           draggable={false}
           data-node-id="5:1554"
         />
-      </div>
+      </button>
     </header>
   )
 }

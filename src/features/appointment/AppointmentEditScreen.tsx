@@ -19,7 +19,7 @@ function shiftMonth(first: ISODate, delta: number): ISODate {
  * 予約内容の確認・変更 (screen id: `appointment-edit`).
  * Mock only: nothing is sent to any clinic. Uses upsertAppointment / cancelAppointment.
  */
-export function AppointmentEditScreen() {
+export function AppointmentEditScreen({ online = false }: { online?: boolean }) {
   const profileId = useMiraStore((s) => s.activeProfileId)
   const demoDateTime = useMiraStore((s) => s.demoDateTime)
   const appointments = useMiraStore((s) => s.appointments)
@@ -30,16 +30,16 @@ export function AppointmentEditScreen() {
   const current = useMemo(
     () =>
       appointments
-        .filter((a) => a.profileId === profileId && a.status !== 'cancelled' && a.status !== 'done')
+        .filter((a) => a.profileId === profileId && a.status !== 'cancelled' && a.status !== 'done' && (!online || a.type === 'online'))
         .sort((a, b) => a.at.localeCompare(b.at))[0],
-    [appointments, profileId],
+    [appointments, online, profileId],
   )
   const today = dateFromDateTime(demoDateTime)
   const initial = current ? splitDateTime(current.at) : null
 
   const [date, setDate] = useState<ISODate | null>(initial?.date ?? null)
   const [time, setTime] = useState<string | null>(initial?.time ?? null)
-  const [type, setType] = useState<Appointment['type']>(current?.type ?? 'inPerson')
+  const [type, setType] = useState<Appointment['type']>(current?.type ?? (online ? 'online' : 'inPerson'))
   const [month, setMonth] = useState<ISODate>(startOfMonth(initial?.date ?? today))
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [done, setDone] = useState<null | 'saved' | 'cancelled'>(null)
@@ -61,7 +61,7 @@ export function AppointmentEditScreen() {
   const save = () => {
     if (!date || !time) return
     upsertAppointment({
-      id: current?.id ?? `${profileId}-sakura-${date}`,
+      id: current?.id ?? `${profileId}-sakura-${type}-${date}`,
       profileId,
       clinicName: current?.clinicName ?? 'さくら眼科',
       type,

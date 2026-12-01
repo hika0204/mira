@@ -11,6 +11,7 @@ import { ConsultationPage } from './pages/consultation/ConsultationPage'
 import { AppointmentEditScreen } from './features/appointment'
 import { VisionHistoryScreen } from './features/vision/VisionHistoryScreen'
 import { VisionDetailScreen } from './features/vision/VisionDetailScreen'
+import { ScanCameraScreen, ScanResultScreen } from './features/scan'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
@@ -18,9 +19,11 @@ const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.j
 function App() {
   const tab = useMiraStore((state) => state.nav.tab)
   const stack = useMiraStore((state) => state.nav.stack)
+  const screen = stack.at(-1)
   const activeProfileId = useMiraStore((state) => state.activeProfileId)
   const activeProfile = useMiraStore((state) => state.profiles.find((profile) => profile.id === activeProfileId))
   const switchTab = useMiraStore((state) => state.switchTab)
+  const pushScreen = useMiraStore((state) => state.pushScreen)
   const [appScale, setAppScale] = useState(1)
 
   useLayoutEffect(() => {
@@ -46,7 +49,7 @@ function App() {
       >
         {tab === 'home' && stack.length === 0 && activeProfile && (
           <>
-            <Header avatar={activeProfile.avatar} profileName={activeProfile.displayName} />
+            <Header avatar={activeProfile.avatar} profileName={activeProfile.displayName} onScan={() => pushScreen('scan-camera')} />
             <div className="homeScroll" data-node-id="5:1544">
               <HomeHero />
               <ProfileSwitcher />
@@ -59,8 +62,11 @@ function App() {
         {tab === 'consultation' && stack.length === 0 && <ConsultationPage />}
         {stack.at(-1) === 'medication-settings' && <MedicationSettingsScreen />}
         {stack.at(-1) === 'appointment-edit' && <AppointmentEditScreen />}
+        {screen === 'appointment-online' && <AppointmentEditScreen online />}
         {stack.at(-1) === 'vision-history' && <VisionHistoryScreen />}
         {stack.at(-1) === 'vision-detail' && <VisionDetailScreen />}
+        {(screen === 'scan-camera' || screen === 'scan') && <ScanCameraScreen />}
+        {stack.includes('scan-result') && <div hidden={screen !== 'scan-result'}><ScanResultScreen /></div>}
         {stack.length === 0 && <BottomNavigation activeTab={tab} onChange={switchTab} />}
       </main>
     </div>

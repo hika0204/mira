@@ -1,4 +1,3 @@
-// TODO(root): data-schema の `src/data/scanSample.ts` ができたらそちらに移す。
 // デモスキャン用に「読み取ったことにする」結果。受診報告書に記載のある項目だけを持つ（処方情報は含めない）。
 export const SCAN_SAMPLE = {
   examDate: '2026-10-27',
@@ -20,5 +19,3 @@ export const SCAN_FOLLOW_UPS: ScanFollowUpTemplate[] = [
   { key: 'submit', title: '受診報告書を担任に提出', note: '用紙をゆきに持たせる' },
   { key: 'reserve', title: '次の診断を予約', note: '医師の目安は3か月後' },
 ]
-
-export const scanAsset = (name: string) => `${import.meta.env.BASE_URL}assets/documents/scan/${name}`

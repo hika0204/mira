@@ -283,7 +283,7 @@ export function MedicationPage() {
                 </article>
               )
             })}
-            <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-edit')}>
+            <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-online')}>
               <span aria-hidden="true">♧</span> オンライン診療を予約する <Chevron direction="right" />
             </button>
           </div>

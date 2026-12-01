@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import Pressable from '../../components/common/Pressable'
+import Sheet from '../../components/common/Sheet'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
-import { addDays, dateFromDateTime, startOfWeek } from '../../utils/date'
+import { addDays, dateFromDateTime, dayOfWeek, startOfWeek } from '../../utils/date'
 import styles from './HomeDetails.module.css'
 
 const DAY_START_HOUR = 6
@@ -56,7 +58,7 @@ function getTodoCopy(kind: TodoKind, refId: string | undefined, title: string) {
     if (slot === 'noon') return { title: '昼の点眼', subtitle: '昼の点眼' }
     if (slot === 'morning') return { title: '朝の点眼', subtitle: '朝の点眼' }
   }
-  if (kind === 'scanFollowUp') return { title, subtitle: 'カメラでスキャンする' }
+  if (kind === 'scanFollowUp' && title === '眼科検診の結果を登録') return { title, subtitle: 'カメラでスキャンする' }
   if (kind === 'appointment') return { title, subtitle: '予約を確認する' }
   return { title, subtitle: '' }
 }
@@ -69,6 +71,7 @@ function pageScale(el: HTMLElement) {
 type SheetStage = 'normal' | 'raised'
 const DRAG_THRESHOLD = 6
 const FLICK_VELOCITY = 0.45 // px/ms
+const RAISED_SHEET_TOP = 99 // Figma 5:1278
 
 /**
  * H07 「直近の記録」シートの2段階吸着（通常 ⇔ 引き上げ）。
@@ -90,24 +93,21 @@ function useSheetStages() {
     const sheet = sheetRef.current
     const parent = sheet?.offsetParent as HTMLElement | null
     if (!sheet || !parent) return
-    const raisedTop = parseFloat(getComputedStyle(parent).paddingTop) || 0
+    const raisedTop = RAISED_SHEET_TOP
     setTravel(Math.max(0, sheet.offsetTop - raisedTop))
     setSheetHeight(Math.max(0, parent.clientHeight - raisedTop))
   }, [])
 
-  // 親のスクロールを止め、サイズ変化を追う（共通ファイルは触らず、自レーンから親の overflow を預かる）
+  // 上部コンテンツやビューポートのサイズ変化を追う。
   useLayoutEffect(() => {
     const sheet = sheetRef.current
     const parent = sheet?.offsetParent as HTMLElement | null
     if (!sheet || !parent) return
-    const previous = parent.style.overflowY
-    parent.scrollTop = 0
-    parent.style.overflowY = 'hidden'
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(parent)
     Array.from(parent.children).forEach((child) => { if (child !== sheet) observer.observe(child) })
-    return () => { observer.disconnect(); parent.style.overflowY = previous }
+    return () => observer.disconnect()
   }, [measure])
 
   useEffect(() => {
@@ -122,6 +122,7 @@ function useSheetStages() {
   const beginDrag = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType === 'mouse' && event.button > 0) return
     drag.current = { id: event.pointerId, startY: event.clientY, startOffset: targetOffset, moved: false, samples: [{ t: event.timeStamp, y: event.clientY }] }
+    if (event.target instanceof Element) event.target.setPointerCapture(event.pointerId)
   }
 
   const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
@@ -131,7 +132,6 @@ function useSheetStages() {
     if (!d.moved) {
       if (Math.abs(delta) < DRAG_THRESHOLD) return
       d.moved = true
-      try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* 合成イベントなど。ドラッグ自体は続ける */ }
     }
     d.samples.push({ t: event.timeStamp, y: event.clientY })
     if (d.samples.length > 6) d.samples.shift()
@@ -181,7 +181,7 @@ function useSheetStages() {
 
 export default function HomeDetails() {
   const state = useMiraStore()
-  const { activeProfileId, demoDateTime, toggleTodo, switchTab, pushScreen } = state
+  const { activeProfileId, demoDateTime, toggleTodo, switchTab, pushScreen, resetDemo } = state
   const today = dateFromDateTime(demoDateTime)
   const dailyBuckets = selectDistanceBuckets(activeProfileId, 'day', state)
   const dailyRatio = selectGoodRatio(activeProfileId, 'day', state)
@@ -193,6 +193,10 @@ export default function HomeDetails() {
   }, state)
   const weekChange = currentWeekRatio === null || previousWeekRatio === null ? null : currentWeekRatio - previousWeekRatio
   const todos = selectTodayTodos(activeProfileId, state).filter((todo) => !todo.done)
+  const nextAppointment = state.appointments
+    .filter((appointment) => appointment.profileId === activeProfileId && appointment.status === 'scheduled' && appointment.at > demoDateTime)
+    .sort((a, b) => a.at.localeCompare(b.at))[0]
+  const nextAppointmentDate = nextAppointment && dateFromDateTime(nextAppointment.at)
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
   const bucketByHour = new Map(dailyBuckets.map((bucket) => [Number(bucket.key), bucket]))
@@ -200,6 +204,7 @@ export default function HomeDetails() {
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
   const sheet = useSheetStages()
+  const [confirmReset, setConfirmReset] = useState(false)
 
   return (
     <section
@@ -273,14 +278,15 @@ export default function HomeDetails() {
           <h2 className={styles.sectionTitle} id="home-todo-title">やることリスト</h2>
           <button className={styles.headerAction} type="button" onClick={openRecords} aria-label="記録タブを開く"><ChevronIcon /></button>
         </div>
-        {todos.length > 0 && <div className={styles.todoCard}>
+        {(todos.length > 0 || nextAppointment) && <div className={styles.todoCard}>
           {todos.map((todo, index) => {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
             const iconLabel = todo.kind === 'medication' ? '点眼' : 'スキャン'
             const icon = <span className={styles.todoIcon}><IconPlaceholder label={iconLabel} /></span>
-            const rowClass = `${styles.todoRow} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
+            const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
+            const rowClass = `${styles.todoRow} ${index < todos.length - 1 || nextAppointment ? styles.todoRowBorder : ''}`
 
-            if (todo.kind === 'medication') {
+            if (todo.kind === 'medication' || todo.kind === 'custom' || (todo.kind === 'scanFollowUp' && !scanPrompt)) {
               return <div className={rowClass} key={todo.id}>
                 {icon}
                 <span className={styles.todoCopy}><span className={styles.todoTitle}>{copy.title}</span><span className={styles.todoSubtitle}>{copy.subtitle}</span></span>
@@ -288,7 +294,7 @@ export default function HomeDetails() {
               </div>
             }
 
-            return <button className={`${styles.todoNavigation} ${rowClass}`} key={todo.id} type="button" onClick={() => todo.kind === 'scanFollowUp' ? pushScreen('scan') : switchTab('consultation')} aria-label={`${copy.title}を開く`}>
+            return <button className={`${styles.todoNavigation} ${rowClass}`} key={todo.id} type="button" onClick={() => scanPrompt ? pushScreen('scan-camera') : switchTab('consultation')} aria-label={`${copy.title}を開く`}>
               {icon}
               <span className={styles.todoCopy}>
                 <span className={styles.todoHeading}><span className={styles.todoTitle}>{copy.title}</span>{todo.kind === 'scanFollowUp' && <span className={styles.newBadge}>NEW</span>}</span>
@@ -297,6 +303,17 @@ export default function HomeDetails() {
               <ChevronIcon className={styles.todoChevron} />
             </button>
           })}
+          {nextAppointment && nextAppointmentDate && nextAppointmentDate !== today && (
+            <button className={`${styles.todoNavigation} ${styles.todoRow}`} type="button" onClick={() => switchTab('consultation')}>
+              <span className={styles.todoCopy}>
+                <span className={styles.todoTitle}>{nextAppointment.clinicName}の予約</span>
+                <span className={styles.todoSubtitle}>
+                  {Number(nextAppointmentDate.slice(5, 7))}/{Number(nextAppointmentDate.slice(8, 10))}（{'日月火水木金土'[dayOfWeek(nextAppointmentDate)]}） {nextAppointment.at.slice(11, 16)}
+                </span>
+              </span>
+              <ChevronIcon className={styles.todoChevron} />
+            </button>
+          )}
         </div>}
       </section>
 
@@ -330,7 +347,17 @@ export default function HomeDetails() {
           })}
         </div>
       </section>
+        <Pressable className={styles.resetDemo} onClick={() => setConfirmReset(true)}>デモデータをリセット</Pressable>
       </div>
+      <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="デモデータをリセット">
+        <p>点眼記録・予約・メモなどを初期状態に戻しますか？</p>
+        <Pressable className={styles.resetDemo} onClick={() => {
+          resetDemo()
+          setConfirmReset(false)
+          if (sheet.stage === 'raised') sheet.toggle()
+        }}>初期状態に戻す</Pressable>
+        <Pressable className={styles.resetDemo} onClick={() => setConfirmReset(false)}>キャンセル</Pressable>
+      </Sheet>
     </section>
   )
 }

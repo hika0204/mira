@@ -318,6 +318,10 @@
   cursor: pointer;
 }
 
+.todoNavigation:not(.todoRowBorder) {
+  border-bottom: 0;
+}
+
 .todoIcon {
   display: grid;
   width: 48px;
@@ -669,4 +673,15 @@
   .deviceRow {
     gap: 12px;
   }
+}
+.resetDemo {
+  display: block;
+  margin: 24px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--mira-color-ink);
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: underline;
 }

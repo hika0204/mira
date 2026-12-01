@@ -163,7 +163,7 @@ export interface MiraState {
 |---|---|
 | `setActiveProfile(id)` | プロフィール切替 |
 | `toggleDose(scheduleId, date, slot)` | ログがあれば削除、無ければ追加（`takenAt` は demoDateTime）。未来日は無視 |
-| `addVisionRecordFromScan(record)` | `id` が同じなら上書き、無ければ追加。関連 todo / appointment も同様に upsert |
+| `addVisionRecordFromScan(record, { todos }?)` | 同じ `id` の検査と同じプロフィールのスキャンToDoを一度の更新で保存。既存ToDoの完了状態を保持し、登録を促すToDoを完了にする |
 | `upsertAppointment(a)` / `cancelAppointment(id)` | 予約の作成・変更・取消 |
 | `addNote(q)` / `updateNote(id, patch)` / `deleteNote(id)` | 質問メモ |
 | `toggleTodo(id)` | custom / scanFollowUp の完了切替。medication の todo は `toggleDose` に委譲 |

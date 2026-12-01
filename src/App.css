@@ -39,8 +39,7 @@ body {
   position: absolute;
   z-index: 0;
   inset: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: clip;
   padding-top: 142px;
   padding-bottom: 128px;
   overscroll-behavior: contain;
@@ -51,8 +50,24 @@ body {
   display: none;
 }
 
+.homeScroll:has([data-stage='raised']) {
+  z-index: 1;
+}
+
 .homeScroll > section:first-child {
   margin-top: 0;
+}
+
+.appShell[data-screen='home'] > .homeScroll,
+.appShell[data-screen='records'] > :not(nav),
+.appShell[data-screen='medication'] > :not(nav),
+.appShell[data-screen='consultation'] > :not(nav) {
+  animation: tab-content-enter 180ms var(--mira-ease-out) both;
+}
+
+@keyframes tab-content-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 599px) {

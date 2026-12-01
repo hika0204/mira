@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMiraStore } from '../../store/useMiraStore'
-import { scanAsset } from './scanSample'
+import { scanAsset } from './scanAssets'
 import styles from './ScanCameraScreen.module.css'
 
 type Phase = 'scanning' | 'done'

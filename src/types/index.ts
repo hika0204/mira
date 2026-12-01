@@ -56,6 +56,8 @@ export interface MedicationSchedule {
   medicationId: string
   timesPerDay: 1 | 2 | 3
   slots: DoseSlot[]
+  previousSlots?: DoseSlot[]
+  slotsChangedOn?: ISODate
   dropsPerDose: number
   startDate: ISODate
 }

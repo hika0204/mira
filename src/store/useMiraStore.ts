@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createSeedData } from '../data/seed'
+import { doseSlotsOnDate } from '../utils/medication'
 import type {
   Appointment,
   ConsultationNote,
@@ -9,6 +10,7 @@ import type {
   ProfileId,
   ScreenId,
   TabId,
+  Todo,
   VisionRecord,
 } from '../types'
 
@@ -18,7 +20,7 @@ export interface MiraActions {
   setActiveProfile: (id: ProfileId) => void
   toggleDose: (scheduleId: string, date: string, slot: DoseSlot) => void
   updateMedicationSchedule: (scheduleId: string, timesPerDay: 1 | 2 | 3) => void
-  addVisionRecordFromScan: (record: VisionRecord) => void
+  addVisionRecordFromScan: (record: VisionRecord, extras?: { todos?: Todo[] }) => void
   upsertAppointment: (appointment: Appointment) => void
   cancelAppointment: (id: string) => void
   addNote: (question: string) => void
@@ -45,7 +47,9 @@ export const useMiraStore = create<MiraStore>()(
         const slots: DoseSlot[] = timesPerDay === 1 ? ['morning'] : timesPerDay === 2 ? ['morning', 'night'] : ['morning', 'noon', 'night']
         set((state) => ({
           medicationSchedules: state.medicationSchedules.map((schedule) =>
-            schedule.id === scheduleId ? { ...schedule, timesPerDay, slots } : schedule,
+            schedule.id === scheduleId && schedule.timesPerDay !== timesPerDay
+              ? { ...schedule, timesPerDay, slots, previousSlots: schedule.previousSlots ?? schedule.slots, slotsChangedOn: state.demoDateTime.slice(0, 10) }
+              : schedule,
           ),
         }))
       },
@@ -54,7 +58,7 @@ export const useMiraStore = create<MiraStore>()(
         if (date > state.demoDateTime.slice(0, 10)) return
 
         const schedule = state.medicationSchedules.find((item) => item.id === scheduleId)
-        if (!schedule || !schedule.slots.includes(slot)) return
+        if (!schedule || date < schedule.startDate || !doseSlotsOnDate(schedule, date).includes(slot)) return
 
         const logId = `${scheduleId}_${date}_${slot}`
         const hasLog = state.medicationLogs.some((log) => log.id === logId)
@@ -70,12 +74,12 @@ export const useMiraStore = create<MiraStore>()(
                   scheduleId,
                   date,
                   slot,
-                  takenAt: state.demoDateTime,
+                  takenAt: `${date}${state.demoDateTime.slice(10)}`,
                 },
               ],
         })
       },
-      addVisionRecordFromScan: (record) =>
+      addVisionRecordFromScan: (record, extras) =>
         set((state) => {
           const existingIndex = state.visionRecords.findIndex((item) => item.id === record.id)
           const visionRecords = [...state.visionRecords]
@@ -83,7 +87,15 @@ export const useMiraStore = create<MiraStore>()(
           if (existingIndex === -1) visionRecords.push(record)
           else visionRecords[existingIndex] = record
 
-          return { visionRecords }
+          const todos = new Map(state.todos.map((todo) => [todo.id, todo]))
+          for (const todo of extras?.todos ?? []) {
+            if (todo.profileId !== record.profileId || todo.kind !== 'scanFollowUp') continue
+            todos.set(todo.id, { ...todo, done: todos.get(todo.id)?.done ?? todo.done })
+          }
+          const prompt = todos.get(`${record.profileId}-scan-follow-up`)
+          if (prompt?.profileId === record.profileId) todos.set(prompt.id, { ...prompt, done: true })
+
+          return { visionRecords, todos: [...todos.values()] }
         }),
       upsertAppointment: (appointment) =>
         set((state) => {
@@ -177,8 +189,15 @@ export const useMiraStore = create<MiraStore>()(
       merge: (persistedState, currentState) => ({
         ...currentState,
         ...(persistedState as Partial<PersistedMiraState>),
+        visionRecords: mergeVisionRecords(currentState.visionRecords, (persistedState as Partial<PersistedMiraState> | undefined)?.visionRecords),
         nav: { tab: 'home', stack: [] },
       }),
     },
   ),
 )
+
+function mergeVisionRecords(seedRecords: VisionRecord[], savedRecords: VisionRecord[] = []) {
+  const records = new Map(seedRecords.map((record) => [record.id, record]))
+  for (const record of savedRecords) records.set(record.id, record)
+  return [...records.values()]
+}

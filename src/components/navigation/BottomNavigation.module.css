@@ -17,6 +17,7 @@
 }
 
 .tab {
+  position: relative;
   display: grid;
   width: 64px;
   height: 64px;
@@ -28,11 +29,28 @@
   border-radius: 99px;
   background: rgb(1 0 53 / 25%);
   cursor: pointer;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out), background-color var(--mira-dur-base) var(--mira-ease-inout);
   -webkit-tap-highlight-color: transparent;
 }
 
 .selected {
+  background: transparent;
+}
+
+.tab:active {
+  transform: scale(.97);
+}
+
+.navigation::before {
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
   background: #fff;
+  content: '';
+  transform: translateX(calc(var(--selected-tab) * 68px));
+  transition: transform var(--mira-dur-base) var(--mira-ease-inout);
 }
 
 .icon {
