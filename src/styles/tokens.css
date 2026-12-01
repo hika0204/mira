@@ -15,6 +15,31 @@
   --mira-color-glass-strong: rgb(255 255 255 / 80%);
   --mira-status-bar-height: 62px;
 
+  /* Figma Liquid Glass presets: default controls and the insurance card. */
+  --mira-glass-default-fill: rgb(255 255 255 / 25%);
+  --mira-glass-default-edge: #fff;
+  --mira-glass-default-blur: 15px;
+  --mira-glass-default-saturate: 1.5;
+  --mira-glass-default-bend: 0.8;
+  --mira-glass-default-depth: 0.2;
+  --mira-glass-default-dispersion: 0.5;
+  --mira-glass-default-light-angle: -45deg;
+  --mira-glass-default-highlight-angle: 135deg;
+  --mira-glass-default-light-strength: 1;
+  --mira-glass-default-splay: 0;
+  --mira-glass-card-fill: rgb(117 101 251 / 50%);
+  --mira-glass-card-edge: rgb(255 255 255 / 25%);
+  --mira-glass-card-blur: 50px;
+  --mira-glass-card-bend: 0.8;
+  --mira-glass-card-depth: 0.2;
+  --mira-glass-card-dispersion: 0.5;
+  --mira-glass-card-light-angle: -45deg;
+  --mira-glass-card-highlight-angle: 135deg;
+  --mira-glass-card-light-strength: 1;
+  --mira-glass-card-splay: 1;
+  --mira-glass-card-radius: 16px;
+  --mira-glass-card-shadow: 0 4px 30px rgb(0 0 0 / 25%);
+
   /* Inter first, then Adobe Fonts kit sza7xlm, then platform fallbacks. */
   --mira-font-family-japanese: "Inter", "fot-udkakugo-large-pr6n", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
   --mira-font-family-latin: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;

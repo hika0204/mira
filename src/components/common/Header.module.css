@@ -35,9 +35,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--mira-color-glass);
   border-radius: 32px;
-  background: var(--mira-color-glass);
 }
 
 .scanIcon {
