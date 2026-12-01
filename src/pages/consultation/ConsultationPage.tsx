@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type TouchEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Sheet } from '../../components/common/Sheet'
 import DemoResetSheet from '../../components/common/DemoResetSheet'
 import { DEMO_PAST_NOTE_ANSWER, DEMO_PAST_NOTE_ID } from '../../data/seed'
@@ -9,6 +9,7 @@ import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ConsultationPage.module.css'
 import GlassButton from '../../components/common/GlassButton'
 import { Glass } from 'glisse'
+import CardCarousel from './CardCarousel'
 
 type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
 
@@ -50,7 +51,7 @@ function DemoQrCode({ profileId }: { profileId: ProfileId }) {
   )
 }
 
-function ProfileInsuranceCard({ profile, onOpenQr }: { profile: Profile; onOpenQr: () => void }) {
+function ProfileInsuranceCard({ profile, onOpenQr, interactive = true }: { profile: Profile; onOpenQr: () => void; interactive?: boolean }) {
   const isYuki = profile.id === 'yuki'
   return (
     <article
@@ -69,7 +70,7 @@ function ProfileInsuranceCard({ profile, onOpenQr }: { profile: Profile; onOpenQ
           <strong>{profile.fullName}</strong>
           <span className={styles.cardNumber}>DEMO No. {isYuki ? '0000-0001' : '0000-0002'}</span>
         </div>
-        <button className={styles.qrOpenButton} type="button" onClick={onOpenQr}>
+        <button className={styles.qrOpenButton} type="button" tabIndex={interactive ? undefined : -1} onClick={onOpenQr}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM14 9h2M14 12h3M9 15v2M14 16h3" />
           </svg>
@@ -155,8 +156,6 @@ export function ConsultationPage() {
   const deleteNote = useMiraStore((state) => state.deleteNote)
   const [modal, setModal] = useState<ModalState>(null)
   const [checkedIn, setCheckedIn] = useState<Record<string, boolean>>({})
-  const [swipeStart, setSwipeStart] = useState<number | null>(null)
-  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null)
   // C03: 初回表示のメモは動かさず、あとから増えたメモだけ挿入アニメーションする
   const seenNoteIds = useRef<Set<string> | null>(null)
   if (seenNoteIds.current === null) seenNoteIds.current = new Set(notes.map((note) => note.id))
@@ -165,9 +164,6 @@ export function ConsultationPage() {
 
   if (!activeProfile) return null
 
-  const profileIndex = profiles.findIndex((profile) => profile.id === activeProfile.id)
-  const previousProfile = profiles[(profileIndex - 1 + profiles.length) % profiles.length]
-  const nextProfile = profiles[(profileIndex + 1) % profiles.length]
   const activeAppointment = appointments
     .filter((item) => item.profileId === activeProfile.id && (item.status === 'scheduled' || item.status === 'checkedIn'))
     .sort((a, b) => a.at.localeCompare(b.at))[0]
@@ -175,23 +171,6 @@ export function ConsultationPage() {
     .filter((note) => note.profileId === activeProfile.id)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const canCheckIn = Boolean(activeAppointment && activeAppointment.status === 'scheduled' && !checkedIn[activeProfile.id])
-
-  function changeProfile(profile: Profile, direction?: 'next' | 'prev') {
-    if (profile.id === activeProfile?.id) return
-    setSlideDir(direction ?? (profiles.findIndex((item) => item.id === profile.id) > profileIndex ? 'next' : 'prev'))
-    setActiveProfile(profile.id)
-  }
-
-  function handleTouchStart(event: TouchEvent<HTMLElement>) {
-    setSwipeStart(event.touches[0]?.clientX ?? null)
-  }
-
-  function handleTouchEnd(event: TouchEvent<HTMLElement>) {
-    if (swipeStart === null) return
-    const delta = (event.changedTouches[0]?.clientX ?? swipeStart) - swipeStart
-    if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile, delta < 0 ? 'next' : 'prev')
-    setSwipeStart(null)
-  }
 
   function openNoteEditor(note?: ConsultationNote) {
     setQuestion(note?.question ?? '')
@@ -247,39 +226,14 @@ export function ConsultationPage() {
         </header>
       </div>
 
-      <section
-        className={styles.carousel}
-        aria-label="家族の診察券"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onMouseDown={(event) => setSwipeStart(event.clientX)}
-        onMouseUp={(event) => {
-          if (swipeStart === null) return
-          const delta = event.clientX - swipeStart
-          if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile, delta < 0 ? 'next' : 'prev')
-          setSwipeStart(null)
-        }}
-      >
-        <div className={styles.peekCard} aria-hidden="true" />
-        <div
-          key={activeProfile.id}
-          className={slideDir === 'next' ? styles.slideNext : slideDir === 'prev' ? styles.slidePrev : undefined}
-        >
-          <ProfileInsuranceCard profile={activeProfile} onOpenQr={() => setModal({ kind: 'qr' })} />
-        </div>
-        <div className={styles.carouselDots} aria-label="診察券を選択">
-          {profiles.map((profile) => (
-            <button
-              key={profile.id}
-              className={profile.id === activeProfile.id ? styles.activeDot : ''}
-              type="button"
-              aria-label={profile.displayName + 'の診察券'}
-              aria-current={profile.id === activeProfile.id ? 'true' : undefined}
-              onClick={() => changeProfile(profile)}
-            />
-          ))}
-        </div>
-      </section>
+      <CardCarousel
+        profiles={profiles}
+        activeProfileId={activeProfile.id}
+        onSelect={setActiveProfile}
+        renderCard={(profile, selected) => (
+          <ProfileInsuranceCard profile={profile} interactive={selected} onOpenQr={() => setModal({ kind: 'qr' })} />
+        )}
+      />
 
       <div className={styles.content}>
         <section className={styles.section}>
