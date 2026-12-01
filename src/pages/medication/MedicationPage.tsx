@@ -1,0 +1,358 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from 'react'
+import type { DoseSlot, ProfileId } from '../../types'
+import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../store/selectors'
+import { useMiraStore } from '../../store/useMiraStore'
+import DoseRing from '../../components/calendar/DoseRing'
+import styles from './MedicationPage.module.css'
+
+const SLOT_LABEL: Record<DoseSlot, string> = { morning: '朝の点眼', noon: '昼の点眼', night: '夜の点眼' }
+const SLOT_TIME: Record<DoseSlot, string> = { morning: '7:00', noon: '12:00', night: '19:00' }
+const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
+
+type CalendarCell = { date: string; day: number; inMonth: boolean }
+type MonthValue = { year: number; month: number }
+
+function dateKey(year: number, month: number, day: number) {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+function monthCells({ year, month }: MonthValue): CalendarCell[] {
+  const firstWeekday = new Date(year, month - 1, 1).getDay()
+  const dayCount = new Date(year, month, 0).getDate()
+  const count = Math.ceil((firstWeekday + dayCount) / 7) * 7
+  const first = new Date(year, month - 1, 1 - firstWeekday)
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + index)
+    const cellYear = date.getFullYear()
+    const cellMonth = date.getMonth() + 1
+    const day = date.getDate()
+    return { date: dateKey(cellYear, cellMonth, day), day, inMonth: cellMonth === month }
+  })
+}
+
+function monthLabel(date: string) {
+  const [, month, day] = date.split('-').map(Number)
+  return `${month}月${day}日`
+}
+
+function calendarDateStatus(profileId: ProfileId, date: string) {
+  return selectDoseStatus(profileId, date)
+}
+
+function dateGridWeekOffset(month: MonthValue) {
+  return new Date(month.year, month.month - 1, 1).getDay()
+}
+
+function monthChange(month: MonthValue, delta: number): MonthValue {
+  const date = new Date(month.year, month.month - 1 + delta, 1)
+  return { year: date.getFullYear(), month: date.getMonth() + 1 }
+}
+
+export function MedicationPage() {
+  const state = useMiraStore()
+  const profileId = state.activeProfileId
+  const profile = state.profiles.find((item) => item.id === profileId)
+  const today = state.demoDateTime.slice(0, 10)
+  const todayParts = today.split('-').map(Number)
+  const [view, setView] = useState<'month' | 'year'>('month')
+  const [visibleMonth, setVisibleMonth] = useState<MonthValue>({ year: todayParts[0], month: todayParts[1] })
+  const [selectedDate, setSelectedDate] = useState(today)
+  const [expanded, setExpanded] = useState(false)
+  const [completedAnimation, setCompletedAnimation] = useState(false)
+  const previousCompletion = useRef(false)
+  const touchStart = useRef<number | null>(null)
+  const activeSchedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId && schedule.startDate <= selectedDate)
+  const selectedStatus = selectDoseStatus(profileId, selectedDate, state)
+  const yearDates = selectYearHeatmap(profileId, visibleMonth.year, state)
+  const yearDateMap = useMemo(() => new Map(yearDates.map((item) => [item.date, item])), [yearDates])
+  const activeProfileIndex = PROFILE_ORDER.indexOf(profileId)
+  const displayedName = profile?.displayName ?? 'プロフィール'
+  const activeDisplay = selectedDate === today ? '今日の目薬' : `${monthLabel(selectedDate)}の点眼記録`
+  const medicationsById = new Map(state.medications.map((item) => [item.id, item]))
+  const fullToday = selectedStatus.planned > 0 && selectedStatus.taken === selectedStatus.planned
+
+  useEffect(() => {
+    if (fullToday && !previousCompletion.current && selectedDate === today) {
+      setCompletedAnimation(true)
+      const timer = window.setTimeout(() => setCompletedAnimation(false), 340)
+      previousCompletion.current = true
+      return () => window.clearTimeout(timer)
+    }
+    if (!fullToday) previousCompletion.current = false
+  }, [fullToday, selectedDate, today])
+
+  if (!profile) return null
+
+  const cells = monthCells(visibleMonth)
+  const toggleDose = (scheduleId: string, slot: DoseSlot) => {
+    state.toggleDose(scheduleId, selectedDate, slot)
+  }
+  const selectProfile = (delta: number) => {
+    const nextIndex = (activeProfileIndex + delta + PROFILE_ORDER.length) % PROFILE_ORDER.length
+    const nextProfile = PROFILE_ORDER[nextIndex]
+    state.setActiveProfile(nextProfile)
+    setSelectedDate(today)
+    setVisibleMonth({ year: todayParts[0], month: todayParts[1] })
+  }
+  const moveMonth = (delta: number) => {
+    setVisibleMonth((current) => monthChange(current, delta))
+  }
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStart.current = event.changedTouches[0]?.clientX ?? null
+  }
+  const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    if (touchStart.current === null) return
+    const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current
+    if (Math.abs(delta) > 48) moveMonth(delta < 0 ? 1 : -1)
+    touchStart.current = null
+  }
+
+  return (
+    <main className={`${styles.page} ${expanded ? styles.expanded : ''}`} data-node-id="18:4742" data-screen="medication">
+      <div className={styles.pageHeader}>
+        <h1>目薬</h1>
+        <img className={styles.avatar} src={`${import.meta.env.BASE_URL}assets/${profile.avatar}`} alt={`${displayedName}のプロフィール`} />
+      </div>
+
+      <section className={`${styles.calendarSection} ${view === 'year' ? styles.yearView : ''}`} aria-label="点眼カレンダー">
+        <div className={styles.calendarHeading}>
+          <div className={styles.periodTitle}>
+            {view === 'month' ? <><strong>{visibleMonth.month}月</strong><span>{visibleMonth.year}</span></> : <><strong>{visibleMonth.year}年</strong></>}
+          </div>
+          <div className={styles.segmentedControl} role="group" aria-label="カレンダー表示">
+            <button type="button" aria-pressed={view === 'month'} className={view === 'month' ? styles.segmentActive : ''} onClick={() => setView('month')}>月</button>
+            <button type="button" aria-pressed={view === 'year'} className={view === 'year' ? styles.segmentActive : ''} onClick={() => setView('year')}>年</button>
+          </div>
+        </div>
+
+        {view === 'month' ? (
+          <div className={styles.monthCalendar} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <div className={styles.weekdays} aria-hidden="true">
+              {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
+            </div>
+            <div className={styles.monthGridViewport} style={{ '--week-offset': dateGridWeekOffset(visibleMonth), '--week-count': cells.length / 7, '--expanded-offset': `${Math.max(0, (cells.length / 7 - 1) * 57)}px` } as CSSProperties}>
+              <div className={styles.monthGrid}>
+              {cells.map((cell) => {
+                const status = calendarDateStatus(profileId, cell.date)
+                const isFuture = cell.date > today
+                return (
+                  <button
+                    key={cell.date}
+                    type="button"
+                    className={`${styles.dayCell} ${!cell.inMonth ? styles.outsideMonth : ''} ${isFuture ? styles.futureDate : ''}`}
+                    aria-label={`${cell.date}、${status.taken}回完了、${status.planned}回予定`}
+                    aria-pressed={selectedDate === cell.date}
+                    onClick={() => {
+                      setSelectedDate(cell.date)
+                      if (!cell.inMonth) {
+                        const [year, month] = cell.date.split('-').map(Number)
+                        setVisibleMonth({ year, month })
+                      }
+                    }}
+                  >
+                    <DoseRing status={status} selected={selectedDate === cell.date} animate={completedAnimation && selectedDate === cell.date} centerLabel={String(cell.day)} label={`${cell.day}日 ${status.taken}/${status.planned}回`} />
+                  </button>
+                )
+              })}
+              </div>
+            </div>
+            <div className={styles.monthControls}>
+              <button type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></button>
+              <span>{displayedName}</span>
+              <button type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></button>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.yearCalendar} data-node-id="35448:116743">
+            {Array.from({ length: 12 }, (_, monthIndex) => {
+              const month = monthIndex + 1
+              const dayCount = new Date(visibleMonth.year, month, 0).getDate()
+              const weekOffset = new Date(visibleMonth.year, month - 1, 1).getDay()
+              return (
+                <section className={styles.miniMonth} key={month} aria-label={`${month}月`}>
+                  <h2>{month}月</h2>
+                  <div className={styles.miniGrid}>
+                    {Array.from({ length: Math.ceil((weekOffset + dayCount) / 7) * 7 }, (_, index) => {
+                      const day = index - weekOffset + 1
+                      if (day < 1 || day > dayCount) return <span className={styles.miniEmpty} key={`empty-${index}`} />
+                      const date = dateKey(visibleMonth.year, month, day)
+                      const status = yearDateMap.get(date) ?? calendarDateStatus(profileId, date)
+                      return (
+                        <button
+                          type="button"
+                          key={date}
+                          className={styles.heatDay}
+                          data-kind={status.kind}
+                          data-completion={status.planned === 0 ? 'none' : status.taken === status.planned ? 'full' : status.taken > 0 ? 'partial' : 'empty'}
+                          aria-label={`${date}、${status.taken}/${status.planned}回`}
+                          onClick={() => {
+                            setVisibleMonth({ year: visibleMonth.year, month })
+                            setSelectedDate(date)
+                            setView('month')
+                          }}
+                        />
+                      )
+                    })}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+        )}
+        {view === 'year' && (
+          <div className={styles.yearControls}>
+            <button type="button" aria-label="前年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year - 1 }))}><Chevron direction="left" /></button>
+            <span>{displayedName}</span>
+            <button type="button" aria-label="翌年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year + 1 }))}><Chevron direction="right" /></button>
+          </div>
+        )}
+      </section>
+
+      {!expanded && (
+        <div className={styles.profileSwitcher} aria-label="プロフィール切り替え">
+          <button type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></button>
+          <span>{displayedName}</span>
+          <button type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></button>
+        </div>
+      )}
+
+      <section className={`${styles.sheet} ${expanded ? styles.sheetExpanded : ''}`} data-node-id="18:6699" aria-label="点眼内容">
+        <button className={styles.sheetHandle} type="button" aria-label={expanded ? '点眼詳細を閉じる' : '点眼詳細を開く'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+          <span />
+        </button>
+        <div className={styles.sheetScroll}>
+          <div className={styles.sheetHeadingRow}>
+            <h2>{activeDisplay}</h2>
+            <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>
+          </div>
+          <div className={styles.doseList}>
+            {activeSchedules.flatMap((schedule) => [...schedule.slots].sort((left, right) => ['night', 'morning', 'noon'].indexOf(left) - ['night', 'morning', 'noon'].indexOf(right)).map((slot) => {
+              const slotStatus = selectedStatus.slots.find((item) => item.scheduleId === schedule.id && item.slot === slot)
+              const isTaken = slotStatus?.taken ?? false
+              const canEdit = selectedDate <= today
+              return (
+                <button
+                  type="button"
+                  key={`${schedule.id}_${slot}`}
+                  className={`${styles.doseRow} ${isTaken ? styles.doseTaken : ''} ${!canEdit ? styles.doseDisabled : ''}`}
+                  aria-pressed={isTaken}
+                  disabled={!canEdit}
+                  onClick={() => toggleDose(schedule.id, slot)}
+                >
+                  <span className={styles.doseIcon}><DropIcon /></span>
+                  <span className={styles.doseCopy}>
+                    <strong>{SLOT_LABEL[slot]}</strong>
+                    <small>{SLOT_TIME[slot]}</small>
+                  </span>
+                  <span className={`${styles.checkCircle} ${isTaken ? styles.checkDone : ''}`} aria-hidden="true">{isTaken && <CheckIcon />}</span>
+                </button>
+              )
+            }))}
+            {activeSchedules.length === 0 && <p className={styles.noDose}>この日は点眼設定がありません</p>}
+          </div>
+
+          <div className={styles.productSection}>
+            <div className={styles.sectionHeadingRow}>
+              <h2>使用中の目薬</h2>
+              <span className={styles.detailText}>詳細を見る <Chevron direction="right" /></span>
+            </div>
+            {activeSchedules.map((schedule) => {
+              const medication = medicationsById.get(schedule.medicationId)
+              const remaining = selectRemaining(schedule.id, state)
+              const percent = medication && remaining ? Math.max(0, Math.round((remaining.dropsLeft / medication.dropsPerBottle) * 100)) : 0
+              return (
+                <article className={styles.medicineCard} key={schedule.id}>
+                  <div className={styles.productImageWrap}>
+                    <img src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`} alt="目薬の商品画像（仮）" />
+                    <span>画像は仮素材</span>
+                  </div>
+                  <div className={styles.medicineInfo}>
+                    <h3>{medication?.name ?? '目薬'}</h3>
+                    {profileId === 'aki' && <small>参天製薬</small>}
+                    <p>1日{schedule.timesPerDay}回・1回{schedule.dropsPerDose}滴</p>
+                    <div className={styles.remainingRow}>
+                      <strong>残り<b>{remaining?.daysLeft ?? 0}</b>日分ほど</strong>
+                      <span>{percent}%</span>
+                    </div>
+                    <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                      <span style={{ width: `${percent}%` }} />
+                    </div>
+                    <small className={styles.estimateLabel}>点眼記録からの目安</small>
+                  </div>
+                </article>
+              )
+            })}
+            <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-edit')}>
+              <span aria-hidden="true">♧</span> オンライン診療を予約する <Chevron direction="right" />
+            </button>
+          </div>
+        </div>
+      </section>
+      {completedAnimation && <span className={styles.srOnly} role="status">今日の点眼がすべて完了しました</span>}
+    </main>
+  )
+}
+
+export function MedicationPreview() {
+  const screen = useMiraStore((store) => store.nav.stack.at(-1))
+  return screen === 'medication-settings' ? <MedicationSettingsScreen /> : <MedicationPage />
+}
+
+export function MedicationSettingsScreen({ onBack }: { onBack?: () => void } = {}) {
+  const state = useMiraStore()
+  const schedules = state.medicationSchedules.filter((schedule) => schedule.profileId === state.activeProfileId)
+  const meds = new Map(state.medications.map((medication) => [medication.id, medication]))
+  const popScreen = onBack ?? state.popScreen
+  return (
+    <main className={styles.settingsPage} data-screen="medication-settings">
+      <header className={styles.settingsHeader}>
+        <button type="button" aria-label="戻る" onClick={popScreen}><Chevron direction="left" /></button>
+        <h1>点眼設定</h1>
+        <span />
+      </header>
+      <div className={styles.settingsContent}>
+        <p className={styles.settingsIntro}>毎日の点眼回数を設定します</p>
+        {schedules.map((schedule) => {
+          const medication = meds.get(schedule.medicationId)
+          return (
+            <section className={styles.settingsCard} key={schedule.id}>
+              <h2>{medication?.name ?? '目薬'}</h2>
+              <p>1日の点眼回数</p>
+              <div className={styles.frequencyOptions} role="group" aria-label="1日の点眼回数">
+                {([1, 2, 3] as const).map((times) => (
+                  <button
+                    type="button"
+                    key={times}
+                    aria-pressed={schedule.timesPerDay === times}
+                    className={schedule.timesPerDay === times ? styles.frequencySelected : ''}
+                    onClick={() => state.updateMedicationSchedule(schedule.id, times)}
+                  >
+                    1日{times}回
+                  </button>
+                ))}
+              </div>
+              <div className={styles.slotSummary}>
+                {schedule.slots.map((slot) => <span key={slot}>{SLOT_LABEL[slot]} <small>{SLOT_TIME[slot]}</small></span>)}
+              </div>
+              <p className={styles.settingsNote}>この設定はカレンダーと残量の目安に反映されます。過去の点眼記録は保持されます。</p>
+            </section>
+          )
+        })}
+        <p className={styles.settingsDemo}>デモ設定です。医療機関からの指示を置き換えるものではありません。</p>
+      </div>
+    </main>
+  )
+}
+
+function Chevron({ direction }: { direction: 'left' | 'right' }) {
+  return <svg className={direction === 'left' ? styles.chevronLeft : styles.chevronRight} width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M6.4 3.5 11.8 9l-5.4 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+}
+
+function DropIcon() {
+  return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M16.2 4.2 5.4 15c-2.1 2.1-2.1 5.4 0 7.5s5.4 2.1 7.5 0L23.7 11.7a2.2 2.2 0 0 0-3.1-3.1l-5.4 5.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/><path d="m17.4 6.8 3.8 3.8M4.9 20.2l3.2 3.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
+}
+
+function CheckIcon() {
+  return <svg width="15" height="12" viewBox="0 0 15 12" fill="none" aria-hidden="true"><path d="m2 6.1 3.4 3.4L13 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+}

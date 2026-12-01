@@ -6,6 +6,7 @@ import BottomNavigation from './components/navigation/BottomNavigation'
 import HomeDetails from './pages/home/HomeDetails'
 import HomeHero from './pages/home/HomeHero'
 import RecordsPage from './pages/records/RecordsPage'
+import { MedicationPage, MedicationSettingsScreen } from './pages/medication/MedicationPage'
 import { AppointmentEditScreen } from './features/appointment'
 import { VisionHistoryScreen } from './features/vision/VisionHistoryScreen'
 import { VisionDetailScreen } from './features/vision/VisionDetailScreen'
@@ -53,6 +54,8 @@ function App() {
           </>
         )}
         {tab === 'records' && stack.length === 0 && <RecordsPage />}
+        {tab === 'medication' && stack.length === 0 && <MedicationPage />}
+        {stack.at(-1) === 'medication-settings' && <MedicationSettingsScreen />}
         {stack.at(-1) === 'appointment-edit' && <AppointmentEditScreen />}
         {stack.at(-1) === 'vision-history' && <VisionHistoryScreen />}
         {stack.at(-1) === 'vision-detail' && <VisionDetailScreen />}
