@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type TouchEvent } from 'react'
+import { useRef, useState, type FormEvent, type TouchEvent } from 'react'
 import { Sheet } from '../../components/common/Sheet'
 import type { Appointment, ConsultationNote, Profile, ProfileId } from '../../types'
 import { splitDateTime } from '../../features/appointment/format'
@@ -148,6 +148,10 @@ export function ConsultationPage() {
   const [modal, setModal] = useState<ModalState>(null)
   const [checkedIn, setCheckedIn] = useState<Record<string, boolean>>({})
   const [swipeStart, setSwipeStart] = useState<number | null>(null)
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null)
+  // C03: 初回表示のメモは動かさず、あとから増えたメモだけ挿入アニメーションする
+  const seenNoteIds = useRef<Set<string> | null>(null)
+  if (seenNoteIds.current === null) seenNoteIds.current = new Set(notes.map((note) => note.id))
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
 
@@ -164,7 +168,9 @@ export function ConsultationPage() {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const canCheckIn = Boolean(activeAppointment && activeAppointment.status === 'scheduled' && !checkedIn[activeProfile.id])
 
-  function changeProfile(profile: Profile) {
+  function changeProfile(profile: Profile, direction?: 'next' | 'prev') {
+    if (profile.id === activeProfile?.id) return
+    setSlideDir(direction ?? (profiles.findIndex((item) => item.id === profile.id) > profileIndex ? 'next' : 'prev'))
     setActiveProfile(profile.id)
   }
 
@@ -175,7 +181,7 @@ export function ConsultationPage() {
   function handleTouchEnd(event: TouchEvent<HTMLElement>) {
     if (swipeStart === null) return
     const delta = (event.changedTouches[0]?.clientX ?? swipeStart) - swipeStart
-    if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile)
+    if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile, delta < 0 ? 'next' : 'prev')
     setSwipeStart(null)
   }
 
@@ -246,12 +252,17 @@ export function ConsultationPage() {
         onMouseUp={(event) => {
           if (swipeStart === null) return
           const delta = event.clientX - swipeStart
-          if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile)
+          if (Math.abs(delta) > 48) changeProfile(delta < 0 ? nextProfile : previousProfile, delta < 0 ? 'next' : 'prev')
           setSwipeStart(null)
         }}
       >
         <div className={styles.peekCard} aria-hidden="true" />
-        <ProfileInsuranceCard profile={activeProfile} onOpenQr={() => setModal({ kind: 'qr' })} />
+        <div
+          key={activeProfile.id}
+          className={slideDir === 'next' ? styles.slideNext : slideDir === 'prev' ? styles.slidePrev : undefined}
+        >
+          <ProfileInsuranceCard profile={activeProfile} onOpenQr={() => setModal({ kind: 'qr' })} />
+        </div>
         <div className={styles.carouselDots} aria-label="診察券を選択">
           {profiles.map((profile) => (
             <button
@@ -285,13 +296,16 @@ export function ConsultationPage() {
           ) : (
             <div className={styles.noteList}>
               {activeNotes.map((note) => (
-                <article className={styles.noteCard} key={note.id}>
+                <article className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`} key={note.id}>
                   <span className={styles.noteLabel}>{note.answer ? '過去に聞いたこと' : '聞きたいこと'}</span>
                   <p>{note.question}</p>
                   {note.answer && (
                     <div className={styles.answerBlock}>
                       <span>受診後のメモ</span>
                       <p>{note.answer}</p>
+                      {note.createdAt < demoDateTime && (
+                        <small className={styles.demoCaveat}>デモ用の例文です。実際の医療上の助言ではありません。</small>
+                      )}
                     </div>
                   )}
                   <div className={styles.noteActions}>

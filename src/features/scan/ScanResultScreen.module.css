@@ -4,7 +4,7 @@
 .scroll { position: absolute; inset: 0; overflow-y: auto; padding-top: 62px; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
 
-.header { display: flex; align-items: center; justify-content: space-between; padding: 16px; width: 402px; box-sizing: border-box; }
+.header { display: flex; align-items: center; justify-content: space-between; padding: 16px; width: 100%; max-width: 402px; box-sizing: border-box; }
 .back, .spacer { width: 48px; height: 48px; box-sizing: border-box; border-radius: 32px; }
 .back { display: flex; align-items: center; justify-content: center; padding: 0; background: #fff; border: 1px solid var(--mira-color-ink-10); cursor: pointer; }
 .back img { width: 24px; height: 24px; }
@@ -13,7 +13,7 @@
 .steps { display: flex; gap: 4px; }
 .steps span { width: 40px; height: 4px; border-radius: 32px; background: var(--mira-color-violet); }
 
-.body { width: 402px; box-sizing: border-box; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 32px; }
+.body { width: 100%; max-width: 402px; box-sizing: border-box; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 32px; }
 .hero { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .done { margin: 0; font-size: 24px; font-weight: var(--mira-font-weight-demi); line-height: 1; }
 .lead { margin: 0; font-size: 16px; line-height: 1; color: var(--mira-color-ink-50); }

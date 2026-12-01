@@ -816,3 +816,28 @@
   outline: 2px solid #5f4de0;
   outline-offset: 2px;
 }
+
+/* motion-spec C01: 診察券の切替（ease-sheet で横から入る） */
+.slideNext { animation: card-in-next var(--mira-dur-slow) var(--mira-ease-sheet) both; }
+.slidePrev { animation: card-in-prev var(--mira-dur-slow) var(--mira-ease-sheet) both; }
+@keyframes card-in-next { from { opacity: 0.4; transform: translateX(64px); } to { opacity: 1; transform: none; } }
+@keyframes card-in-prev { from { opacity: 0.4; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
+
+/* motion-spec C02: 受付完了表示 */
+.checkedInMessage { animation: fade-in var(--mira-dur-base) var(--mira-ease-out) both; }
+@keyframes fade-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* motion-spec C03: 追加したメモは高さが開きながらフェードイン */
+.noteEnter { animation: note-in var(--mira-dur-base) var(--mira-ease-out) both; }
+@keyframes note-in {
+  from { opacity: 0; transform: translateY(-8px) scaleY(0.9); transform-origin: top; }
+  to { opacity: 1; transform: none; transform-origin: top; }
+}
+
+.demoCaveat {
+  display: block;
+  margin-top: 6px;
+  color: var(--mira-color-ink-50);
+  font-size: 10px;
+  line-height: 1.4;
+}
