@@ -36,23 +36,25 @@ export function ScanCameraScreen() {
 
   return (
     <section className={styles.screen} aria-label="受診報告書をスキャン（デモ）" data-node-id="20:14226" onClick={scanning ? skip : undefined}>
-      <img className={styles.bg} src={scanAsset('camera-bg.webp')} alt="" />
-      <img className={styles.bg} src={scanAsset('report-sample.webp')} alt="" />
+      <div className={styles.backdrop} data-glisse-backdrop="">
+        <img className={styles.bg} src={scanAsset('camera-bg.webp')} alt="" />
+        <img className={styles.bg} src={scanAsset('report-sample.webp')} alt="" />
 
-      <svg className={styles.frame} viewBox="0 0 402 874" fill="none" aria-hidden>
-        <path
-          d="M402 874H0V0H402V874ZM45.0938 187.076C31.8389 187.076 21.0938 197.821 21.0938 211.076V678.007C21.0939 691.262 31.839 702.007 45.0938 702.007H357.68C370.934 702.007 381.68 691.262 381.68 678.007V211.076C381.68 197.821 370.935 187.076 357.68 187.076H45.0938Z"
-          fill="black"
-          fillOpacity="0.75"
-        />
-        <g className={styles.corners}>
-          <rect x="17" y="182.973" width="368.773" height="523.137" rx="28" stroke="#FFA200" strokeWidth="8" />
-        </g>
-        <rect x="83.875" y="182.973" width="235.267" height="4.10329" fill="#131313" />
-        <rect x="83.875" y="702.007" width="235.267" height="4.10329" fill="#131313" />
-        <rect x="17" y="252.32" width="4.0916" height="388.289" fill="#131313" />
-        <rect x="381.682" y="252.32" width="4.0916" height="388.289" fill="#131313" />
-      </svg>
+        <svg className={styles.frame} viewBox="0 0 402 874" fill="none" aria-hidden>
+          <path
+            d="M402 874H0V0H402V874ZM45.0938 187.076C31.8389 187.076 21.0938 197.821 21.0938 211.076V678.007C21.0939 691.262 31.839 702.007 45.0938 702.007H357.68C370.934 702.007 381.68 691.262 381.68 678.007V211.076C381.68 197.821 370.935 187.076 357.68 187.076H45.0938Z"
+            fill="black"
+            fillOpacity="0.75"
+          />
+          <g className={styles.corners}>
+            <rect x="17" y="182.973" width="368.773" height="523.137" rx="28" stroke="#FFA200" strokeWidth="8" />
+          </g>
+          <rect x="83.875" y="182.973" width="235.267" height="4.10329" fill="#131313" />
+          <rect x="83.875" y="702.007" width="235.267" height="4.10329" fill="#131313" />
+          <rect x="17" y="252.32" width="4.0916" height="388.289" fill="#131313" />
+          <rect x="381.682" y="252.32" width="4.0916" height="388.289" fill="#131313" />
+        </svg>
+      </div>
 
       {scanning && <div className={styles.beam} aria-hidden />}
       {!scanning && (
