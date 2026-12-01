@@ -1,0 +1,295 @@
+.historyScreen {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  isolation: isolate;
+}
+
+.topBar {
+  position: absolute;
+  z-index: 1;
+  top: 74px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+}
+
+.topBar h1 {
+  max-width: calc(100% - 80px);
+  overflow: hidden;
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backButton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  cursor: pointer;
+  transition: transform var(--mira-dur-fast, 150ms) var(--mira-ease-out, ease-out), background-color var(--mira-dur-fast, 150ms) ease-out;
+}
+
+.backButton svg {
+  width: 24px;
+  height: 24px;
+}
+
+.backButton:active {
+  transform: scale(.97);
+  background: rgb(255 255 255 / 28%);
+}
+
+.backButton:focus-visible,
+.sheetHandle:focus-visible,
+.recordCard:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.charts {
+  position: absolute;
+  top: 146px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartSection {
+  width: 100%;
+  height: 210px;
+  flex: none;
+}
+
+.chartSection h2 {
+  height: 21px;
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.meanNote {
+  align-self: flex-end;
+  margin: -3px 0 0;
+  color: rgb(255 255 255 / 85%);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.historySheet {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 290px;
+  overflow: hidden;
+  border-radius: 32px 32px 0 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 88%) 0%, #f5f5ff 100%);
+  box-shadow: 0 -5px 24px rgb(54 42 148 / 9%);
+  color: var(--mira-color-ink, #010035);
+  transition: height var(--mira-dur-slow, 400ms) var(--mira-ease-sheet, cubic-bezier(.32, .72, 0, 1));
+}
+
+.historySheet.expanded {
+  height: 392px;
+}
+
+.sheetHandle {
+  display: grid;
+  width: 100%;
+  height: 25px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sheetHandle span {
+  display: block;
+  width: 53px;
+  height: 4px;
+  border-radius: 5px;
+  background: rgb(1 0 53 / 28%);
+}
+
+.historyTitle {
+  margin: 7px 24px 17px;
+  color: var(--mira-color-ink, #010035);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.historyScroll {
+  position: relative;
+  height: calc(100% - 70px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 16px 34px 44px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.historyScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.recordList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeline {
+  position: absolute;
+  top: 24px;
+  bottom: 30px;
+  left: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 2px;
+  background: rgb(117 101 251 / 34%);
+}
+
+.timeline span {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: #d6d0ff;
+  box-shadow: 0 0 0 3px #f5f4ff;
+}
+
+.timeline .latestDot {
+  width: 13px;
+  height: 13px;
+  background: var(--mira-color-violet, #7565fb);
+  box-shadow: 0 0 0 4px rgb(117 101 251 / 22%);
+}
+
+.recordCard {
+  display: flex;
+  width: 100%;
+  min-height: 65px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px 8px 20px;
+  border: 0;
+  border-radius: 23px;
+  background: #fff;
+  color: var(--mira-color-ink, #010035);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--mira-dur-fast, 150ms) var(--mira-ease-out, ease-out), box-shadow var(--mira-dur-fast, 150ms) ease-out;
+}
+
+.recordCard:active {
+  transform: scale(.985);
+}
+
+.recordInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.recordInfo strong {
+  overflow: hidden;
+  font-family: var(--mira-font-family-display, var(--mira-font-family-latin, sans-serif));
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordInfo small {
+  overflow: hidden;
+  color: rgb(1 0 53 / 54%);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acuityPair {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.acuityPair > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.acuityPair small {
+  color: rgb(1 0 53 / 48%);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.acuityPair strong {
+  min-width: 22px;
+  font-family: var(--mira-font-family-display, var(--mira-font-family-latin, sans-serif));
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: right;
+}
+
+.cardChevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-left: 1px;
+  color: rgb(1 0 53 / 30%);
+}
+
+@media (max-width: 599px) {
+  .historySheet {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backButton,
+  .recordCard,
+  .historySheet {
+    transition: none;
+  }
+}
