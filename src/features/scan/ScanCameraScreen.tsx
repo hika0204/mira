@@ -56,6 +56,8 @@ export function ScanCameraScreen() {
         </svg>
       </div>
 
+      <div className="mira-top-glass" aria-hidden="true" />
+
       {scanning && <div className={styles.beam} aria-hidden />}
       {!scanning && (
         <svg className={styles.check} viewBox="0 0 72 72" fill="none" aria-hidden>

@@ -66,6 +66,7 @@ export function VisionHistoryScreen() {
 
   return (
     <main className={styles.historyScreen} data-screen="vision-history" data-node-id="20:9981">
+      <div className="mira-top-glass" aria-hidden="true" />
       <header className={styles.topBar}>
         <GlassButton className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">

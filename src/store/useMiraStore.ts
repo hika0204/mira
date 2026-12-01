@@ -24,7 +24,10 @@ type PersistedMiraState = Pick<
   | 'consultationNotes'
   | 'todos'
 >
-const LEGACY_DEMO_PAST_NOTE = '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。'
+const LEGACY_DEMO_PAST_NOTES = new Set([
+  'まぶしそうにしていた場面を記録しました。次の受診でこのメモを見せる予定です。',
+  '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。',
+])
 
 export interface MiraActions {
   setActiveProfile: (id: ProfileId) => void
@@ -178,7 +181,7 @@ export const useMiraStore = create<MiraStore>()(
     }),
     {
       name: 'mira-demo-v1',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: (state): PersistedMiraState => ({
         activeProfileId: state.activeProfileId,
@@ -198,7 +201,9 @@ export const useMiraStore = create<MiraStore>()(
           medicationLogs: saved?.medicationLogs ?? seed.medicationLogs,
           visionRecords: mergeVisionRecords(seed.visionRecords, saved?.visionRecords),
           appointments: saved?.appointments ?? seed.appointments,
-          consultationNotes: saved?.consultationNotes ?? seed.consultationNotes,
+          consultationNotes: upgradeLegacyConsultationNotes(
+            mergeConsultationNotes(seed.consultationNotes, saved?.consultationNotes),
+          ),
           todos: saved?.todos ?? seed.todos,
         }
       },
@@ -215,11 +220,7 @@ export const useMiraStore = create<MiraStore>()(
           distanceRecords: currentState.distanceRecords,
           medications: currentState.medications,
           visionRecords: mergeVisionRecords(currentState.visionRecords, saved?.visionRecords),
-          consultationNotes: (saved?.consultationNotes ?? currentState.consultationNotes).map((note) =>
-            note.id === DEMO_PAST_NOTE_ID && note.answer === LEGACY_DEMO_PAST_NOTE
-              ? { ...note, answer: DEMO_PAST_NOTE_ANSWER }
-              : note,
-          ),
+          consultationNotes: saved?.consultationNotes ?? currentState.consultationNotes,
           nav: { tab: 'home', stack: [] },
         }
       },
@@ -231,4 +232,18 @@ function mergeVisionRecords(seedRecords: VisionRecord[], savedRecords: VisionRec
   const records = new Map(seedRecords.map((record) => [record.id, record]))
   for (const record of savedRecords) records.set(record.id, record)
   return [...records.values()]
+}
+
+function mergeConsultationNotes(seedNotes: ConsultationNote[], savedNotes: ConsultationNote[] = []) {
+  const notes = new Map(seedNotes.map((note) => [note.id, note]))
+  for (const note of savedNotes) notes.set(note.id, note)
+  return [...notes.values()]
+}
+
+function upgradeLegacyConsultationNotes(notes: ConsultationNote[]) {
+  return notes.map((note) =>
+    note.id === DEMO_PAST_NOTE_ID && note.answer && LEGACY_DEMO_PAST_NOTES.has(note.answer)
+      ? { ...note, answer: DEMO_PAST_NOTE_ANSWER }
+      : note,
+  )
 }

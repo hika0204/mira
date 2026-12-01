@@ -208,6 +208,7 @@ export function ConsultationPage() {
   return (
     <div className={styles.page} data-node-id="20:11289" role="region" aria-label="診察">
       <div className={styles.topGradient}>
+        <div className="mira-top-glass" aria-hidden="true" />
         <header className={styles.header}>
           <h1>診察</h1>
           <div className={styles.headerActions}>

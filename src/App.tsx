@@ -50,6 +50,7 @@ function App() {
       >
         {tab === 'home' && stack.length === 0 && activeProfile && (
           <>
+            <div className="mira-top-glass" aria-hidden="true" />
             <Header avatar={activeProfile.avatar} profileName={activeProfile.displayName} onScan={() => pushScreen('scan-camera')} />
             <div className="homeScroll" data-node-id="5:1544">
               <HomeHero />

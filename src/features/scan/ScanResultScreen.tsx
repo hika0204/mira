@@ -117,6 +117,7 @@ export function ScanResultScreen() {
         <img className={styles.bg} src={scanAsset('result-bg.webp')} alt="" />
         <div className={styles.veil} />
       </div>
+      <div className="mira-top-glass" aria-hidden="true" />
       <div className={styles.scroll}>
         <header className={styles.header}>
           <GlassButton className={styles.back} type="button" aria-label="戻る" onClick={back}>

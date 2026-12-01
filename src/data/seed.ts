@@ -11,7 +11,7 @@ import { addDays, startOfWeek } from '../utils/date'
 export const DEMO_DATE_TIME = '2026-10-29T17:42:00+09:00'
 export const DEMO_DATE = DEMO_DATE_TIME.slice(0, 10)
 export const DEMO_PAST_NOTE_ID = 'yuki-note-2025-10-27'
-export const DEMO_PAST_NOTE_ANSWER = 'まぶしそうにしていた場面を記録しました。次の受診でこのメモを見せる予定です。'
+export const DEMO_PAST_NOTE_ANSWER = '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FIRST_DAY = Date.parse('2025-10-30T00:00:00.000Z')
@@ -108,43 +108,43 @@ function createDistanceRecord(
   }
 }
 
-function createYukiDemoDayRecords(): DistanceRecord[] {
+function createDemoDayRecords(profileId: ProfileId): DistanceRecord[] {
   const records: DistanceRecord[] = []
-  const mira = [58, 60, 60, 60, 60]
-  const miraGood = [48, 48, 48, 48, 48]
-  const miraHours = [9, 10, 11, 13, 14]
+  const isYuki = profileId === 'yuki'
+  const miraTotals = isYuki ? [54, 54, 54, 54, 54, 57] : [54, 54, 54, 54, 54, 54]
+  const miraGood = [45, 45, 45, 45, 44, 44]
 
-  miraHours.forEach((hour, index) => {
+  miraTotals.forEach((total, index) => {
     records.push({
-      profileId: 'yuki',
+      profileId,
       deviceId: 'mira',
       date: DEMO_DATE,
-      hour,
+      hour: 9 + index,
       goodMin: miraGood[index],
-      tooCloseMin: mira[index] - miraGood[index],
+      tooCloseMin: total - miraGood[index],
       unmeasuredMin: 0,
     })
   })
 
   records.push({
-    profileId: 'yuki',
+    profileId,
     deviceId: 'tablet',
     date: DEMO_DATE,
-    hour: 12,
-    goodMin: 25,
-    tooCloseMin: 7,
-    unmeasuredMin: 14,
+    hour: 8,
+    goodMin: 31,
+    tooCloseMin: 2,
+    unmeasuredMin: 0,
   })
 
-  ;[30, 35, 18].forEach((usedMin, index) => {
-    const goodMin = [15, 18, 8][index]
+  const smartphoneTotals = isYuki ? [57, 57] : [55, 56]
+  smartphoneTotals.forEach((usedMin, index) => {
     records.push({
-      profileId: 'yuki',
+      profileId,
       deviceId: 'smartphone',
       date: DEMO_DATE,
       hour: 15 + index,
-      goodMin,
-      tooCloseMin: usedMin - goodMin,
+      goodMin: 26,
+      tooCloseMin: usedMin - 26,
       unmeasuredMin: 0,
     })
   })
@@ -162,18 +162,12 @@ function createDistanceRecords() {
     const date = makeDate(day)
     const weekday = new Date(day).getUTCDay()
 
-    if (date === DEMO_DATE) {
-      records.push(...createYukiDemoDayRecords())
-    }
+    if (date === DEMO_DATE) continue
 
     for (const profileId of profiles) {
       for (const deviceId of devices) {
-        if (date === DEMO_DATE && profileId === 'yuki') continue
-
         for (const hour of activityHours(profileId, weekday, deviceId)) {
-          if (date === DEMO_DATE && hour > 17) continue
-
-          const maxMinutes = date === DEMO_DATE && hour === 17 ? 42 : 60
+          const maxMinutes = 60
           const minMinutes = Math.min(34, maxMinutes)
           const usedMin = minMinutes + Math.floor(random() * (maxMinutes - minMinutes + 1))
           const demoWeekOffset = date === '2026-10-22' && profileId === 'yuki'
@@ -185,6 +179,8 @@ function createDistanceRecords() {
       }
     }
   }
+
+  records.push(...createDemoDayRecords('yuki'), ...createDemoDayRecords('aki'))
 
   return records.sort((a, b) =>
     a.date.localeCompare(b.date) ||
@@ -369,6 +365,21 @@ export function createSeedData(): MiraState {
         profileId: 'yuki',
         question: '点眼のあと、眩しそうにしている',
         answer: DEMO_PAST_NOTE_ANSWER,
+        createdAt: '2025-10-27T10:00:00+09:00',
+        updatedAt: '2025-10-27T10:15:00+09:00',
+      },
+      {
+        id: 'aki-note-2026-10-28',
+        profileId: 'aki',
+        question: '目薬を忘れずに続ける工夫を聞きたい',
+        createdAt: '2026-10-28T12:00:00+09:00',
+        updatedAt: '2026-10-28T12:00:00+09:00',
+      },
+      {
+        id: 'aki-note-2025-10-27',
+        profileId: 'aki',
+        question: '夕方の休憩を忘れないようにしたい',
+        answer: '休憩を取った時間を記録して、自分に合う方法を探すことにしました。',
         createdAt: '2025-10-27T10:00:00+09:00',
         updatedAt: '2025-10-27T10:15:00+09:00',
       },

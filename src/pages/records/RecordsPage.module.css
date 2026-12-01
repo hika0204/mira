@@ -8,7 +8,7 @@
 
 .profileHeader {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 78px;
   right: 16px;
   left: 16px;
@@ -52,6 +52,7 @@
 
 .recordsContent {
   position: absolute;
+  z-index: 0;
   inset: 0;
   overflow-x: hidden;
   overflow-y: hidden;

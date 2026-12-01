@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-02 04:18 JST | Codex | O-020/T107のU1〜U6を再測定。home `5:1544`・診察 `20:11289` は402×874。診察header `20:11296` はy=62・402×80、タイトル`20:11297` はローカルy=24・64×32→画面y=86〜118、Patient Card Carousel `20:11305` は画面y=142、見出し〜カード間24px。記録展開`5:2395` の良好時間はMira268分・タブレット31分・スマホ52分、表示合計は298/32/83分。selector `5:2080` は370×40、padding4、各button90.5×32。入力済み質問`93:1080`はゆき（Figma表示名：松下 雪）のフレーム。Status Bar `5:2012` は402×62、`93:1189` のコンテキストは白1%・blur15px。T107仕様書のblur30px指定を実装し、差を記録。 |
 | 2026-12-02 00:54 JST | Codex | T104公開確認を追記。S1 `5:1300` badge141×71、S3 `5:2080` selector370×40／button90.5×32、S8 `20:11963` card345×214・radius16・shadow0/4/30/#00025%、S10 `20:11361` content y292・top radius32・white80% overlayを実装値と照合。S3のPC縮小幅はlayout CSS pixels基準へ修正し、WebKit／Chromeの4状態で選択中心差0px。 |
 | 2026-12-01 23:53 JST | Codex | T104追加実測：records Percentage `5:2077` の `74` はInter Bold 48px・letter-spacing -5%、`%` はInter Bold 32px・letter-spacing -3%。Medication schedule icon `I18:6791;35351:107064`（未完了）と`I18:6792;35297:53852`（完了）は各48×48px。未完了フレームの塗りは白100%＋#7565FB 10%、完了フレームは#F6F7FB。 |
 | 2026-12-01 22:40 JST | Codex | O-015/O-016開始時にページ一覧と`main`（0:1）のトップレベルフレームを再同期。home `5:1544`、records `5:1806`、medication `18:4742`、hospital `20:11289` は402×874px、navigation `1:3748`、表情set `1:3600`、Patient Card Carousel `20:12069` を確認。各対象でdesign contextとスクリーンショットを取得。追加実測：Time Range Selector `5:2080` は370×40、4ボタンは各90.5×32（x=4/94.5/185/275.5）。Distance Percentage `5:1300` は141×71、数字32px・%20px・説明12px/letter-spacing 0.6px。中央Patient Card `20:11963` は345×214、角丸16px、塗り#7565FB 50%、内側白25% 1px線、shadow 0/4/30/0 black25%。hospital Main Content `20:11361` は画面内y=292、402×1188px、上角32px・下角0px、画像fill＋白80% overlay。 |
@@ -88,13 +89,13 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 | records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。週グラフ・比較値・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records.png`。展開状態18:3751 |
 | records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-01 20:38 JST | T17,T18,T100,T103 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。rootはpt-[62px]。展開状態5:2395 |
 | records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
-| records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-day-expanded.png` |
+| records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | CHANGED | 2026-12-02 04:18 JST | T18,T107 | 402×874。Mira 268/298分、タブレット31/32分、スマホ52/83分。下部ナビと今日のログまで表示。全体率74/75%と両立するためseed合計はprofiles別に変更（T107記録参照）。 |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
 | medication | 目薬（月カレンダー） | medication | main | 18:4742 | calender | READY | 2026-12-01 19:29 JST | T13,T14,T16,T100 | 402×874。T100で最新contextとスクリーンショットを再確認。ゆき表示の画面にジクアスLXのデモ表示があり、persona別seedと矛盾。表示データはseedを正とする |
 | medication-expanded | 目薬（詳細展開） | medication | AGENTS | 18:6699 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。月カレンダー下部に今日の点眼・使用中の目薬・残量・オンライン診療導線 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 09:57 JST | T15 | 新Figmaに独立フレームは無いが、プロトタイプで18:4742から「年」切替を確認。12か月ヒートマップの挙動は確認できたため、細部の見た目はPF年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | main | 20:11289 | hospital | READY | 2026-12-01 19:29 JST | T19–T21,T100 | 402×874。T100で最新contextとスクリーンショットを再確認。デジタル診察券・予約・視力・質問一覧。2026-10-27時点の視力はAGENTS §9を優先 |
+| consultation | 診察 | consultation | main | 20:11289 | hospital | CHANGED | 2026-12-02 04:18 JST | T19–T21,T100,T107 | 402×874。header y=62 h=80、見出し下端y=118、中央カード上端y=142（gap24px）。新frame `93:1080`（hospital、402×1480）はゆき（Figma表示名：松下 雪）の質問・過去メモが入力済み。あき用の別vision/appointment値は見当たらず、AGENTS §9どおり追加しない。 |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
 | vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |

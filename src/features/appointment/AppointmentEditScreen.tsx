@@ -75,6 +75,7 @@ export function AppointmentEditScreen({ online = false }: { online?: boolean }) 
     <SubScreen onClosed={popScreen}>
       {(close) => (
         <div className={styles.screen} style={{ backgroundImage: `url("${hospitalBackground}")` }} data-screen="appointment-edit">
+          <div className="mira-top-glass" aria-hidden="true" />
           <header className={styles.header}>
             <Pressable className={styles.back} onClick={close} aria-label="戻る">
               <svg width="12" height="20" viewBox="0 0 12 20" fill="none" aria-hidden="true">

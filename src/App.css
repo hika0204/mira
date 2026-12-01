@@ -32,7 +32,10 @@ body {
   min-height: 0;
   overflow: hidden;
   position: relative;
-  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  /* The app surface fills the visual viewport. Reserve the bottom safe area only
+     inside scrollable content and the floating navigation, not in the shell. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: 0;
   border-radius: 24px;
   background-color: var(--mira-color-white);
   background-position: center;
@@ -40,6 +43,17 @@ body {
   background-size: cover;
   box-shadow: 0 8px 30px rgb(23 19 52 / 12%);
   transform: scale(var(--app-scale, 1));
+}
+
+.mira-top-glass {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: var(--mira-top-glass-height, 142px);
+  background: rgb(255 255 255 / 1%);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  pointer-events: none;
 }
 
 .homeScroll {
@@ -68,6 +82,7 @@ body {
 }
 
 .appShell[data-screen='home'] > header[data-node-id='5:1546'] {
+  z-index: 3;
   top: calc(var(--mira-status-bar-height) + var(--mira-top-inset));
 }
 

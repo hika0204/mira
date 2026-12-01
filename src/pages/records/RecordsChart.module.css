@@ -86,6 +86,24 @@
   --lg-blur: var(--mira-glass-default-blur);
 }
 
+.periodSelector :global(.lg-tab),
+.periodSelector :global(.lg-tab-copy) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  line-height: 1;
+}
+
+.periodSelector :global(.lg-tab-text) {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
 .chart {
   display: flex;
   flex-direction: column;

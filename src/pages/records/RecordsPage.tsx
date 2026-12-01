@@ -30,6 +30,7 @@ export default function RecordsPage() {
   }
 
   return <div className={styles.recordsPage} data-node-id="5:2739">
+    <div className="mira-top-glass" aria-hidden="true" />
     {activeProfile && <header className={styles.profileHeader} aria-label="記録プロフィール">
       <GlassButton className={styles.profileArrow} type="button" onClick={() => moveProfile(-1)} aria-label="前のプロフィール">
         <Chevron direction="left" />

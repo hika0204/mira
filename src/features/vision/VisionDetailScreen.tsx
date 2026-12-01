@@ -44,6 +44,7 @@ export function VisionDetailScreen() {
     return (
       <main className={styles.detailScreen} data-screen="vision-detail">
         <header className={styles.topBar}>
+          <div className="mira-top-glass" aria-hidden="true" />
           <button className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
             <Chevron />
           </button>
@@ -59,6 +60,7 @@ export function VisionDetailScreen() {
   return (
     <main className={styles.detailScreen} data-screen="vision-detail">
       <header className={styles.topBar}>
+        <div className="mira-top-glass" aria-hidden="true" />
         <button className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
           <Chevron />
         </button>

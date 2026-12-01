@@ -166,6 +166,7 @@ export function MedicationPage() {
 
   return (
     <main className={`${styles.page} ${expanded ? styles.expanded : ''}`} data-node-id="18:4742" data-screen="medication">
+      <div className="mira-top-glass" aria-hidden="true" />
       <div className={styles.pageHeader}>
         <h1>目薬</h1>
         <img className={styles.avatar} src={`${import.meta.env.BASE_URL}assets/${profile.avatar}`} alt={`${displayedName}のプロフィール`} />
@@ -391,6 +392,7 @@ export function MedicationSettingsScreen({ onBack }: { onBack?: () => void } = {
   const popScreen = onBack ?? state.popScreen
   return (
     <main className={styles.settingsPage} data-screen="medication-settings">
+      <div className="mira-top-glass" aria-hidden="true" />
       <header className={styles.settingsHeader}>
         <button type="button" aria-label="戻る" onClick={popScreen}><Chevron direction="left" /></button>
         <h1>点眼設定</h1>

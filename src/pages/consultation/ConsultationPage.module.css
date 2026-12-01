@@ -25,12 +25,13 @@
 
 .header {
   position: absolute;
-  top: calc(62px + var(--mira-top-inset));
+  z-index: 2;
+  top: var(--mira-status-bar-height);
   right: 0;
   left: 0;
   box-sizing: border-box;
   display: flex;
-  height: 70px;
+  height: 80px;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;

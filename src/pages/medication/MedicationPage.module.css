@@ -10,7 +10,7 @@
 
 .pageHeader {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: calc(76px + env(safe-area-inset-top, 0px));
   right: 24px;
   left: 24px;
@@ -20,6 +20,10 @@
   justify-content: space-between;
   opacity: calc(1 - var(--sheet-progress, 0));
   transition: opacity var(--mira-dur-base) ease, transform var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+.page > .mira-top-glass {
+  z-index: 2;
 }
 
 :global(.appShell[data-screen='medication'][data-sheet-dragging='true']) .pageHeader {
@@ -776,6 +780,7 @@
 
 .settingsHeader {
   position: absolute;
+  z-index: 2;
   top: calc(75px + env(safe-area-inset-top, 0px));
   right: 24px;
   left: 24px;
@@ -783,6 +788,10 @@
   height: 48px;
   align-items: center;
   justify-content: space-between;
+}
+
+.settingsPage > .mira-top-glass {
+  z-index: 1;
 }
 
 .settingsHeader button {
@@ -809,6 +818,7 @@
 
 .settingsContent {
   position: absolute;
+  z-index: 0;
   inset: 144px 16px 24px;
   overflow-y: auto;
   padding-bottom: 48px;

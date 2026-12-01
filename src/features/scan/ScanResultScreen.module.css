@@ -5,7 +5,7 @@
 .scroll { position: absolute; inset: 0; overflow-y: auto; padding-top: 62px; scrollbar-width: none; }
 .scroll::-webkit-scrollbar { display: none; }
 
-.header { display: flex; align-items: center; justify-content: space-between; padding: 16px; width: 100%; max-width: 402px; box-sizing: border-box; }
+.header { position: sticky; z-index: 2; top: 62px; display: flex; align-items: center; justify-content: space-between; padding: 16px; width: 100%; max-width: 402px; box-sizing: border-box; }
 .back, .spacer { width: 48px; height: 48px; box-sizing: border-box; border-radius: 32px; }
 .back { display: flex; align-items: center; justify-content: center; padding: 0; background: #fff; border: 1px solid var(--mira-color-ink-10); cursor: pointer; }
 .back img { width: 24px; height: 24px; }
