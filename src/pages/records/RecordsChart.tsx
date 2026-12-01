@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from 'react'
 import { selectDistanceBuckets, selectGoodRatio } from '../../store/selectors'
 import type { DistancePeriod } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
@@ -12,6 +13,7 @@ const PERIODS: Array<{ value: DistancePeriod; label: string }> = [
 
 const PLOT_HEIGHT = 149
 const SEGMENT_GAP = 2
+const HOUR_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100]
 
 type BucketStatus = {
   good: number
@@ -35,14 +37,15 @@ function getStatuses(
   }
 }
 
+/** Axis maximum follows the measured time only. 未経過 never stretches the scale. */
 function niceScaleMaximum(value: number, period: DistancePeriod) {
-  if (period === 'day' && value <= 60) return 60
-  if (period === 'week' && value <= 60 * 60) return 60 * 60
-
-  const unit = period === 'day' ? 15 : 60
-  const minimum = period === 'day' ? 60 : 4 * 60
-  const step = Math.max(unit, Math.ceil(Math.max(value, minimum) / 4 / unit) * unit)
-  return step * 4
+  if (period === 'day') {
+    const step = Math.max(15, Math.ceil(Math.max(value, 60) / 4 / 15) * 15)
+    return step * 4
+  }
+  const hours = Math.max(value / 60, 4)
+  const step = HOUR_STEPS.find((candidate) => candidate * 4 >= hours) ?? Math.ceil(hours / 4)
+  return step * 4 * 60
 }
 
 function getAxisLabels(maximum: number, period: DistancePeriod) {
@@ -83,6 +86,12 @@ function getSegmentHeight(value: number, scaleMaximum: number, statusCount: numb
   return Math.min(availableHeight, Math.max(0, value / scaleMaximum * availableHeight))
 }
 
+function getBucketTitle(label: string, period: DistancePeriod) {
+  if (period === 'week') return `${label}曜`
+  if (period === 'month') return `${label}日`
+  return label
+}
+
 function describeBucket(label: string, status: BucketStatus) {
   const details = [
     `目にやさしい ${formatDuration(status.good)}`,
@@ -107,9 +116,14 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
   const statuses = visibleBuckets.map(getStatuses)
   const selectedRatio = showSummary ? selectGoodRatio(activeProfileId, period, state) : null
   const scaleMaximum = niceScaleMaximum(
-    Math.max(0, ...statuses.map((status) => status.good + status.tooClose + status.unmeasured + status.notYet)),
+    Math.max(0, ...statuses.map((status) => status.good + status.tooClose + status.unmeasured)),
     period,
   )
+  const scope = `${period}|${activeProfileId}`
+  const [selection, setSelection] = useState<{ scope: string; key: string } | null>(null)
+  const selectedKey = selection?.scope === scope ? selection.key : null
+  const toggleBar = (key: string) => setSelection(selectedKey === key ? null : { scope, key })
+  const periodIndex = Math.max(0, PERIODS.findIndex((item) => item.value === period))
   const axisLabels = getAxisLabels(scaleMaximum, period)
   const xLabels = getXLabels(visibleBuckets, period)
   const unitLabel = period === 'day' ? '分' : '時間'
@@ -121,7 +135,8 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
         <p className={styles.metricValue}>{formatPercent(selectedRatio)}</p>
       </div>}
 
-      <div className={styles.periodSelector} role="group" aria-label="記録期間">
+      <div className={styles.periodSelector} role="group" aria-label="記録期間" style={{ '--period-index': periodIndex } as CSSProperties}>
+        <span className={styles.periodIndicator} aria-hidden="true" />
         {PERIODS.map(({ value, label }) => (
           <button
             key={value}
@@ -141,14 +156,14 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
           <div className={styles.axisLabels} aria-hidden="true">
             {axisLabels.map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </div>
-          <div className={styles.plot} role="img" aria-label={`距離の記録。${visibleBuckets.map((bucket, index) => describeBucket(bucket.label, statuses[index])).join('。')}`}>
+          <div className={styles.plot} role="group" aria-label="距離の記録。棒を押すと値が表示されます">
             <div className={styles.gridLines} aria-hidden="true">
               {axisLabels.map((label, index) => <i key={`${label}-${index}`} />)}
             </div>
             <div
+              key={scope}
               className={`${styles.bars} ${period === 'week' ? styles.weekBars : ''} ${period === 'day' ? styles.dayBars : ''} ${period === 'month' ? styles.monthBars : ''} ${period === 'year' ? styles.yearBars : ''}`}
               style={{ gridTemplateColumns: `repeat(${visibleBuckets.length}, minmax(0, 1fr))` }}
-              aria-hidden="true"
             >
               {visibleBuckets.map((bucket, index) => {
                 const status = statuses[index]
@@ -156,19 +171,49 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
                   { key: 'good', value: status.good, className: styles.goodSegment },
                   { key: 'tooClose', value: status.tooClose, className: styles.tooCloseSegment },
                   { key: 'unmeasured', value: status.unmeasured, className: styles.unmeasuredSegment },
-                  { key: 'notYet', value: status.notYet, className: styles.notYetSegment },
                 ].filter((segment) => segment.value > 0)
-                const label = bucket.label
+                const heights = segments.map((segment) => getSegmentHeight(segment.value, scaleMaximum, segments.length))
+                const stackHeight = heights.reduce((sum, height) => sum + height, 0) + Math.max(0, segments.length - 1) * SEGMENT_GAP
+                const hasMeasured = segments.length > 0
+                // 未経過は値を持たない薄い枠だけ。測定済みの上の残り高さを超えない。
+                const ghostHeight = status.notYet > 0
+                  ? Math.max(0, Math.min(getSegmentHeight(status.notYet, scaleMaximum, 1), PLOT_HEIGHT - stackHeight - (hasMeasured ? SEGMENT_GAP : 0)))
+                  : 0
+                const selected = selectedKey === bucket.key
+                const title = getBucketTitle(bucket.label, period)
+                const edge = index < visibleBuckets.length * 0.2 ? styles.bubbleStart : index >= visibleBuckets.length * 0.8 ? styles.bubbleEnd : ''
 
                 return (
-                  <span className={styles.barGroup} key={bucket.key} title={describeBucket(label, status)}>
-                    {segments.map((segment) => (
-                      <i
-                        key={segment.key}
-                        className={`${styles.barSegment} ${segment.className}`}
-                        style={{ height: `${getSegmentHeight(segment.value, scaleMaximum, segments.length)}px` }}
-                      />
-                    ))}
+                  <span
+                    className={`${styles.barCell} ${selectedKey !== null && !selected ? styles.barDimmed : ''}`}
+                    key={bucket.key}
+                    style={{ '--bar-index': index } as CSSProperties}
+                  >
+                    <button
+                      className={styles.barButton}
+                      type="button"
+                      disabled={!hasMeasured}
+                      aria-pressed={hasMeasured ? selected : undefined}
+                      aria-label={describeBucket(title, status)}
+                      onClick={() => toggleBar(bucket.key)}
+                    >
+                      <span className={styles.barStack}>
+                        {segments.map((segment, segmentIndex) => (
+                          <i
+                            key={segment.key}
+                            className={`${styles.barSegment} ${segment.className}`}
+                            style={{ height: `${heights[segmentIndex]}px` }}
+                          />
+                        ))}
+                      </span>
+                      {ghostHeight > 0 && <i className={styles.notYetGhost} style={{ height: `${ghostHeight}px` }} />}
+                    </button>
+                    {selected && <span className={`${styles.bubble} ${edge}`} style={{ bottom: `${stackHeight + 8}px` }} role="status">
+                      <strong>{title}</strong>
+                      <span>目にやさしい {formatDuration(status.good)}</span>
+                      <span>近すぎる {formatDuration(status.tooClose)}</span>
+                      {status.unmeasured > 0 && <span>未計測 {formatDuration(status.unmeasured)}</span>}
+                    </span>}
                   </span>
                 )
               })}
@@ -183,7 +228,7 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
             </div>
           ) : (
             <div
-              className={`${styles.xAxisLabels} ${period === 'month' ? styles.monthLabels : ''}`}
+              className={`${styles.xAxisLabels} ${period === 'month' ? styles.monthLabels : ''} ${period === 'year' ? styles.yearLabels : ''}`}
               style={{ gridTemplateColumns: `repeat(${xLabels.length}, minmax(0, 1fr))` }}
               aria-hidden="true"
             >
