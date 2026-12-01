@@ -1,5 +1,6 @@
 .details {
   position: relative;
+  z-index: 2;
   width: 100%;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
@@ -236,34 +237,26 @@
 }
 
 .timelineTrack {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
+  position: relative;
+  display: block;
   width: 100%;
   height: 24px;
-}
-
-.timelineHour {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 24px;
   overflow: hidden;
-  border-radius: 4px;
-  background: rgb(1 0 53 / 20%);
 }
 
-.timelineHour i {
+.timelineSegment {
+  position: absolute;
+  top: 0;
   display: block;
-  min-width: 0;
-  height: 100%;
+  height: 24px;
+  border-radius: 4px;
 }
 
 .timelineGood {
   background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%);
 }
 
-.timelineClose {
+.timelineTooClose {
   background: var(--mira-color-orange, #ffa100);
 }
 
@@ -273,6 +266,25 @@
 
 .timelineFuture {
   background: repeating-linear-gradient(90deg, rgb(1 0 53 / 24%) 0 2px, rgb(255 255 255 / 86%) 2px 6px);
+}
+
+.timelineEvent {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mira-color-orange, #ffa100);
+  transform: translateX(-50%);
+}
+
+:global(.homeScroll) [data-node-id='5:1570'] {
+  opacity: var(--home-hero-opacity, 1);
+  transition: opacity 100ms linear;
+}
+
+:global(.homeScroll[data-sheet-dragging='true']) [data-node-id='5:1570'] {
+  transition: none;
 }
 
 .timelineLabels {

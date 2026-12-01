@@ -7,6 +7,12 @@
   padding: 48px 16px 16px;
   color: var(--mira-color-white);
   font-family: var(--mira-font-family-japanese);
+  opacity: var(--home-hero-opacity, 1);
+  transition: opacity 100ms linear;
+}
+
+:global(.homeScroll[data-sheet-dragging='true']) .homeHero {
+  transition: none;
 }
 
 .visual {
@@ -188,13 +194,13 @@
 }
 
 .message {
-  width: 100%;
-  max-width: 330px;
+  width: max-content;
+  max-width: 100%;
   margin: 0;
   color: var(--mira-color-white);
   font-size: var(--mira-font-size-20);
   font-weight: var(--mira-font-weight-medium);
-  line-height: var(--mira-line-height-copy);
+  line-height: 1.5;
   letter-spacing: 1px;
   text-align: center;
   animation: message-in var(--mira-dur-base) var(--mira-ease-out) both;
@@ -205,9 +211,10 @@
   top: -32px;
   left: min(144.98px, calc(50vw - 56px));
   display: flex;
-  min-width: 116px;
+  width: 141px;
+  height: 71px;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   padding: 14px 20px;
   border: 1px solid rgb(255 255 255 / 25%);
@@ -222,7 +229,7 @@
 .badgeValue {
   display: flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 0;
   min-height: 32px;
   white-space: nowrap;
 }
@@ -238,7 +245,7 @@
 .badgePercent {
   font-family: var(--mira-font-family-latin);
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-font-weight-demi);
   line-height: var(--mira-line-height-tight);
 }
 
@@ -380,5 +387,11 @@
 
   .hintCard {
     padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeHero {
+    transition: none;
   }
 }
