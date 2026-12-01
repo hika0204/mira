@@ -68,6 +68,7 @@
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | TODO | `assets/icon/` の7素材を確認済み。`vite-plugin-svgr` 追加承認済み。仕様書参照 |
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | TODO | kitドメイン `hika0204.github.io`・`localhost` の登録可否も確認。仕様書参照 |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
+| T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -442,3 +443,9 @@
 7. 残っている問題：FigmaのB2値をMCPが15pxと返す差、比較値の0.1pt差、Safari。撮影画像ファイルは保存できていないが、画面上で初期／展開を照合済み。
 8. 次にやるタスク：届いた点眼画像を製品カードへ取り込み、その後T98へ進む。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 O-003 / T102
+
+- `assets/calender_eyedrop-img.jpg` を `public/assets/medications/eye-drop-product.jpg` として使用し、あきの「使用中の目薬」に表示。実画像は薬名付きalt、プレースホルダー画像は従来どおり仮素材ラベルを表示する。
+- Figma `18:4742` / `18:5189` の製品画像枠（128×128px、角丸16px、object-cover）を使う。Chromeで実画像・alt・仮素材ラベル非表示を確認。
+- `agent/medication` の変更 `debbc78` を `9a5e873` で統合。Node26でtypecheck/build成功。Viteの既存500kB超chunk警告あり。
