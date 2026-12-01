@@ -21,6 +21,9 @@
 }
 
 .metricValue {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
   margin: 0;
   color: var(--mira-color-white, #fff);
   font-family: var(--mira-font-family-latin, sans-serif);
@@ -30,9 +33,55 @@
   letter-spacing: -0.05em;
 }
 
+.percentageSymbol {
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
 .periodSelector {
   width: 100%;
+  height: 40px;
   box-sizing: border-box;
+  padding-inline: 4px;
+  --lg-tab-height: 32px;
+  --lg-tab-inset: 4px;
+  --lg-thumb-inset: 0px;
+  --lg-lens-grow-x: 0px;
+  --lg-lens-grow-y: 0px;
+  --lg-segment-thumb: #fff;
+  --lg-segment-track: rgb(255 255 255 / 25%);
+  --lg-segment-label: #fff;
+  --lg-field-glass: var(--mira-glass-default-fill);
+  --lg-field-glass-active: rgb(255 255 255 / 38%);
+  --lg-field-outline: var(--mira-glass-default-edge);
+  --lg-field-inner: rgb(255 255 255 / 22%);
+  --lg-field-saturate: var(--mira-glass-default-saturate);
+  --lg-field-shine: 1;
+  --lg-blur: var(--mira-glass-default-blur);
+  --lg-edge: var(--mira-glass-default-edge);
+  --lg-drop: rgb(0 0 0 / 10%);
+}
+
+.periodSelector :global(.lg-tab-row) {
+  margin-left: 4px;
+}
+
+.periodSelector :global(.lg-tab),
+.periodSelector :global(.lg-tab-copy) {
+  width: var(--lg-tab-width);
+  flex: none;
+}
+
+.periodSelector :global(.lg-tab-bar-glass) {
+  border: 1px solid var(--mira-glass-default-edge);
+  background-color: var(--mira-glass-default-fill);
+  background-image: linear-gradient(var(--mira-glass-default-highlight-angle), rgb(255 255 255 / 22%), rgb(255 255 255 / 4%) 52%, transparent 76%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 2px 8px rgb(0 0 0 / 10%);
+}
+
+.periodSelector :global(.lg-tab-bar-glass.lg-glass[data-variant="regular"]) {
+  --lg-blur: var(--mira-glass-default-blur);
 }
 
 .chart {

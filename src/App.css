@@ -4,6 +4,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   min-height: 100dvh;
   overflow: hidden;
@@ -49,7 +50,7 @@ body {
   height: calc(100% - var(--mira-top-inset));
   overflow: clip;
   padding-top: 142px;
-  padding-bottom: 128px;
+  padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
@@ -104,12 +105,15 @@ body {
 @media (max-width: 599px) {
   .appViewport {
     place-items: stretch;
+    min-height: 100vh;
     min-height: 100dvh;
     background: transparent;
   }
 
   .appShell {
     width: 100%;
+    height: 100vh;
+    min-height: 100vh;
     height: 100dvh;
     min-height: 100dvh;
     border-radius: 0;

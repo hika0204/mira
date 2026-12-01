@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { SegmentedControl } from 'glisse'
 import { selectDistanceBuckets, selectGoodRatio } from '../../store/selectors'
 import type { DistancePeriod } from '../../store/selectors'
@@ -21,10 +21,6 @@ type BucketStatus = {
   tooClose: number
   unmeasured: number
   notYet: number
-}
-
-function formatPercent(ratio: number | null) {
-  return ratio === null ? '—' : `${Math.round(ratio * 100)}%`
 }
 
 function getStatuses(
@@ -110,6 +106,7 @@ export type RecordsChartProps = {
 }
 
 export default function RecordsChart({ period, onPeriodChange, showSummary = false }: RecordsChartProps) {
+  const periodRef = useRef<HTMLDivElement>(null)
   const state = useMiraStore()
   const { activeProfileId } = state
   const buckets = selectDistanceBuckets(activeProfileId, period, state)
@@ -128,14 +125,32 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
   const xLabels = getXLabels(visibleBuckets, period)
   const unitLabel = period === 'day' ? '分' : '時間'
 
+  useLayoutEffect(() => {
+    const selector = periodRef.current
+    if (!selector) return
+    const updateTabWidth = () => {
+      const width = selector.getBoundingClientRect().width
+      selector.style.setProperty('--lg-tab-width', `${(width - 8) / PERIODS.length}px`)
+    }
+    updateTabWidth()
+    const observer = new ResizeObserver(updateTabWidth)
+    observer.observe(selector)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <section className={styles.chartSection} aria-label="距離の記録グラフ">
       {showSummary && <div className={styles.metricSummary}>
         <p className={styles.metricLabel}>目にやさしい距離の時間</p>
-        <p className={styles.metricValue}>{formatPercent(selectedRatio)}</p>
+        <p className={styles.metricValue}>
+          {selectedRatio === null
+            ? '—'
+            : <><span>{Math.round(selectedRatio * 100)}</span><span className={styles.percentageSymbol}>%</span></>}
+        </p>
       </div>}
 
       <SegmentedControl
+        ref={periodRef}
         className={styles.periodSelector}
         aria-label="記録期間"
         data-theme="light"
