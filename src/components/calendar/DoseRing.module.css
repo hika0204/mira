@@ -22,7 +22,7 @@
 }
 
 .track {
-  stroke: rgb(255 255 255 / 24%);
+  stroke: rgb(255 255 255 / 10%);
 }
 
 .completed {
@@ -40,11 +40,11 @@
 
 .ring[data-kind='future'] .track,
 .ring[data-kind='future'] .noSchedule {
-  stroke: rgb(255 255 255 / 15%);
+  stroke: rgb(255 255 255 / 10%);
 }
 
 .ring[data-kind='past'] .track {
-  stroke: rgb(255 255 255 / 22%);
+  stroke: rgb(255 255 255 / 10%);
 }
 
 .noSchedule {
@@ -69,7 +69,20 @@
 }
 
 .selected {
-  box-shadow: 0 0 0 4px rgb(255 255 255 / 72%);
+  background: #fff;
+}
+
+.ring.selected .track,
+.ring.selected .noSchedule {
+  stroke: rgb(117 101 251 / 25%);
+}
+
+.selected .completed {
+  stroke: #7565fb;
+}
+
+.selected .center {
+  color: #7565fb;
 }
 
 .animate {
