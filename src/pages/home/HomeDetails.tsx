@@ -44,8 +44,22 @@ function ChevronIcon({ className }: { className?: string }) {
   return <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m9 18 6-6-6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 }
 
-function IconPlaceholder({ label }: { label: string }) {
-  return <span className={styles.iconPlaceholder} role="img" aria-label={`${label}アイコン素材待ち`} />
+/** Figma lucide/pipette（5:1411 内、48×48 の円の中に描かれたグリフ） */
+function PipetteIcon() {
+  return (
+    <svg className={styles.pipetteIcon} aria-hidden="true" viewBox="0 0 48 48" fill="none">
+      <path d="M23.9884 20.7405L14.8139 29.9149C14.4049 30.3238 14.1751 30.8784 14.1749 31.4567V32.9222C14.1748 33.5005 13.945 34.0551 13.536 34.464M13.536 34.464C13.9449 34.055 14.4995 33.8252 15.0778 33.8251H16.5433C17.1216 33.8249 17.6762 33.5951 18.0851 33.1861L27.2595 24.0116M13.536 34.464L13.0846 34.9154M30.5307 20.7405L30.9668 21.1766C31.1816 21.3914 31.352 21.6464 31.4682 21.927C31.5845 22.2077 31.6443 22.5085 31.6443 22.8122C31.6443 23.116 31.5845 23.4167 31.4682 23.6974C31.352 23.978 31.1816 24.233 30.9668 24.4478C30.752 24.6626 30.497 24.8329 30.2164 24.9492C29.9358 25.0654 29.635 25.1253 29.3312 25.1253C29.0275 25.1253 28.7267 25.0654 28.4461 24.9492C28.1654 24.8329 27.9105 24.6626 27.6957 24.4478L23.5522 20.3043C23.1184 19.8705 22.8747 19.2822 22.8747 18.6688C22.8747 18.365 22.9346 18.0642 23.0508 17.7836C23.1671 17.503 23.3374 17.248 23.5522 17.0332C23.767 16.8184 24.022 16.648 24.3026 16.5318C24.5833 16.4155 24.884 16.3557 25.1878 16.3557C25.8013 16.3557 26.3896 16.5994 26.8234 17.0332L27.2595 17.4693L30.9668 13.762C31.4006 13.3283 31.9889 13.0846 32.6024 13.0846C33.2158 13.0846 33.8042 13.3283 34.238 13.762C34.6717 14.1958 34.9154 14.7842 34.9154 15.3976C34.9154 16.0111 34.6717 16.5994 34.238 17.0332L30.5307 20.7405Z" stroke="#7565FB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Figma lucide/scan（5:1414、24×24） */
+function ScanIcon() {
+  return (
+    <svg className={styles.scanIcon} aria-hidden="true" viewBox="0 0 24 24" fill="none">
+      <path d="M3 7V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H7M17 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V7M21 17V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H17M7 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V17" stroke="#7565FB" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
 }
 
 function AlertIcon() {
@@ -278,8 +292,7 @@ export default function HomeDetails() {
         {(todos.length > 0 || nextAppointment) && <div className={styles.todoCard}>
           {todos.map((todo, index) => {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
-            const iconLabel = todo.kind === 'medication' ? '点眼' : 'スキャン'
-            const icon = <span className={styles.todoIcon}><IconPlaceholder label={iconLabel} /></span>
+            const icon = <span className={styles.todoIcon}>{todo.kind === 'medication' ? <PipetteIcon /> : <ScanIcon />}</span>
             const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
             const rowClass = `${styles.todoRow} ${index < todos.length - 1 || nextAppointment ? styles.todoRowBorder : ''}`
 

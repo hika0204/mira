@@ -333,11 +333,18 @@
   background: var(--mira-color-violet-10, rgb(117 101 251 / 10%));
 }
 
-.iconPlaceholder {
+.pipetteIcon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.scanIcon {
   display: block;
   width: 24px;
   height: 24px;
-  border-radius: 4px;
+  flex: none;
 }
 
 .todoCopy {

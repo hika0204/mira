@@ -4,7 +4,7 @@
   flex-direction: column;
   align-items: center;
   gap: 18.286px;
-  padding: 48px 16px 32px;
+  padding: 48px 16px 16px;
   color: var(--mira-color-white);
   font-family: var(--mira-font-family-japanese);
 }
@@ -18,17 +18,17 @@
 
 .ring {
   position: absolute;
-  inset: 0;
+  inset: -3.11% -2.94% -3.13% -3.13%;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   overflow: visible;
 }
 
 .ringTrack,
 .ringProgress {
   fill: none;
-  stroke-width: 8px;
+  stroke-width: 5px;
 }
 
 .ringTrack {
@@ -40,8 +40,9 @@
   stroke-dasharray: 100;
   stroke-dashoffset: var(--ring-offset, 100);
   stroke-linecap: round;
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
+  /* Figma 20:14924: 弧は3時の位置から時計回りに伸び、12時の手前で終わる */
+  transform: none;
+  filter: drop-shadow(0 0 3.125px #fff);
 }
 
 .portalPrimary,
@@ -74,6 +75,7 @@
   align-items: center;
   justify-content: center;
   --profile-offset: 0px;
+  filter: drop-shadow(0 0 3.125px #fff); /* Figma 20:14928 */
   animation: character-in var(--mira-dur-base) var(--mira-ease-out) both;
 }
 
@@ -248,20 +250,38 @@
   white-space: nowrap;
 }
 
+.messageLine {
+  display: block;
+  white-space: nowrap;
+}
+
 .hintReveal {
   display: grid;
   width: 100%;
   max-width: 370px;
   grid-template-rows: 0fr;
+  /* 非表示のときは flex gap の分も含めて高さ 0（Figma home にヒントは無い） */
+  margin-top: -18.286px;
   opacity: 0;
+  visibility: hidden;
   transition:
     grid-template-rows var(--mira-dur-base) var(--mira-ease-out),
-    opacity var(--mira-dur-base) var(--mira-ease-out);
+    margin-top var(--mira-dur-base) var(--mira-ease-out),
+    opacity var(--mira-dur-base) var(--mira-ease-out),
+    visibility 0s linear var(--mira-dur-base);
 }
 
 .hintVisible {
   grid-template-rows: 1fr;
+  margin-top: 0;
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.hintReveal:not(.hintVisible) .hintCard {
+  padding-block: 0;
+  border-width: 0;
 }
 
 .hintCard {
@@ -272,6 +292,7 @@
   border-radius: 16px;
   background: rgb(255 255 255 / 16%);
   color: var(--mira-color-white);
+  transition: padding var(--mira-dur-base) var(--mira-ease-out);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
@@ -311,6 +332,21 @@
   to {
     opacity: 1;
     transform: translateX(0) scale(1);
+  }
+}
+
+.expressionLeave {
+  animation: character-out var(--mira-dur-base) var(--mira-ease-out) both;
+  pointer-events: none;
+}
+
+@keyframes character-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
   }
 }
 
