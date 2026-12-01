@@ -64,9 +64,9 @@ function activityHours(profileId: ProfileId, weekday: number, deviceId: 'mira' |
  */
 function weeklyRateShift(date: string, profileId: ProfileId) {
   const aki = profileId === 'aki'
-  if (date >= '2026-10-26') return aki ? 0.01 : -0.01
+  if (date >= '2026-10-25') return aki ? 0.01 : -0.01
   if (date === '2026-10-22' && !aki) return -0.01 // 今日の7日前（日の比較用）
-  if (date >= '2026-10-19') return aki ? -0.025 : -0.04
+  if (date >= '2026-10-18') return aki ? -0.025 : -0.04
   if (date >= '2026-10-01') return 0
   if (date >= '2026-09-01') return -0.035
   if (date < '2026-01-01') return -0.02

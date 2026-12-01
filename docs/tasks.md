@@ -61,6 +61,12 @@
 |---|---|---|---|---|---|
 | T80 | motion-spec.md の M01〜M06 を共通部品に入れる（各画面タスクでも該当IDを実装） | 操作を妨げない、Figma定義があれば優先 | P1 | DONE(仮) | 押下、選択ピル移動、タブのフェード、予約画面の出入りと確認シート、ホームの数値変化を確認。全サブ画面へのM03、残量・時間のカウント、ToDoの段階表示は残る |
 | T81 | ホーム「直近の記録」シートの2段階ドラッグ（motion-spec H07） | Figma 5:1544 ⇔ 5:1278 の2位置に吸着 | P1 | DONE | 390×844のブラウザでドラッグし、展開位置99pxを測定。ハンドルの開閉を確認。実機タッチは未確認 |
+| T95 | 【ユーザー指摘】下部ナビのアイコンの不具合：非選択時のアイコンが入れ替わっている（`public/assets/icons/nav-home.svg` の中身がグラフ、`nav-records.svg` の中身が家。selected 側は正しい）。Figma navigation 1:3748 と照合して差し替え、4タブ全部を選択／非選択の両方で確認 | 4タブを順に何度押しても、各タブのアイコンが常に正しい（記録＝グラフ） | P0 | DONE | 2026-12-01 Codex：Figma `1:3748` の Default/Variant2 の順序に合わせて非選択SVGを修正。ブラウザで4タブの選択／非選択を確認 |
+| T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：`liquid-glass-react`を外し`glisse`を追加。Glisse TabBarと共有Buttonを接続。画面側のSegmentedControl／Switch／Glass置換と検証が残る |
+| T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
+| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
+| T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | TODO | `assets/icon/` の7素材を確認済み。`vite-plugin-svgr` 追加承認済み。仕様書参照 |
+| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | TODO | kitドメイン `hika0204.github.io`・`localhost` の登録可否も確認。仕様書参照 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -313,3 +319,35 @@
 7. 残っている問題：実機Safariと全画面のピクセル比較は未確認。
 8. 次にやるタスク：T92と実機の確認。
 9. ユーザーへの依頼：なし。
+
+
+## T97 の方針（PM）
+
+- ドラッグ中は `transform: translate3d(0, y, 0)` だけを動かす。`height` / `top` / `margin` など再レイアウトを起こす値をフレームごとに変えない。
+- `pointerdown` で `setPointerCapture`、`pointermove` の値は `requestAnimationFrame` で1フレーム1回だけ反映。ドラッグ中は CSS transition を外し、React の state も更新しない（ref で持つ）。
+- 離したときだけ transition（`--mira-ease-sheet`, 300ms 前後）を付けて吸着。直近の移動速度（px/ms）が一定以上なら向きで決め、それ以外は近い方。
+- シートに `will-change: transform`、`touch-action: none`（ハンドル部）、シート内リストは `overscroll-behavior: contain`。引き上げ状態でリストが先頭にあるときだけ下方向ドラッグでシートを下げる。
+- home（`src/pages/home/**`）と records（`src/pages/records/**`）で同じ実装を2回書かないよう、共通フック `src/components/common/useSheetDrag.ts` にする（共通ファイルなので root が作るか、担当を1つに決める）。
+- reduced-motion では吸着アニメを止めて即座に位置を変える。
+
+## 2026-12-01 16:19
+1. 実装した機能：T95の下部ナビ未選択アイコンをFigmaと照合して修正。PM root依頼のProfileSwitcher余白、日曜始まりの週集計、視力グラフのグラデ面・平均線、診察の模擬ステータスバーを調整。T96の共通GlassButtonをFigmaのicon-btn対象へ適用。T97でホームと記録のシートを共通ドラッグフックに統合。T98〜T100の仕様行を追加。
+2. 動作確認済み：`npm run typecheck`、`npm run build`、`git diff --check` 成功。ブラウザで4タブの選択・非選択アイコン、ホームと記録シートのドラッグを確認済み。今回の追加変更後のブラウザ確認とSafari表示は未確認。
+3. 未実装：T98〜T100は仕様行の追加のみ。Safari/iPhoneでのT96実表示確認。
+4. Figmaとの差異：視力平均線はFigma画像から形状を目視で推定した参考用デモデータ。SafariのGlassButtonはbackdrop-filter fallbackを実装したが表示確認は未実施。
+5. 使用アセット：`public/assets/icons/nav-home.svg`、`nav-records.svg`。ユーザー提供の`assets/icon/`内7 SVGは今後のT99用として原本を保持。
+6. データの矛盾：なし。週比較のseedは新しい日曜始まりの期間境界に合わせて調整。
+7. 残っている問題：T96のSafari/iPhone表示、push後のPages表示確認。
+8. 次にやるタスク：GlassButtonのブラウザ操作と4タブを確認し、mainロックを取得してコミット・push、Pagesの公開状態を確認。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## 2026-12-01 16:36
+1. 実装した機能：T98〜T100のタスク行を仕様書参照つきで追加。T96のライブラリをユーザー指定のGlisseへ変更し、公式Agent Skillをプロジェクトに導入。共通icon Buttonと下部ナビのTabBarを置き換え、FigmaのglassEffectレイヤー一覧を整理。
+2. 動作確認済み：Node 26で`npm run typecheck`、`npm run build`、`git diff --check`成功。Glisseの共有ButtonとTabBarはローカルブラウザ操作の確認が残る。
+3. 未実装：Figma対象の画面ごとのSegmentedControl／Switch／Glass置換、Vision戻るボタンのGlisse適用、Chrome/Safariブラウザ確認。
+4. Figmaとの差異：なし。部品サイズはFigmaの寸法に合わせる。Glisseのデフォルト見た目はそのまま使わない。
+5. 使用アセット：Figma由来の既存ナビSVGと共有アイコンSVG。ユーザー提供`assets/icon/`はT99用に原本を保持。
+6. データの矛盾：なし。
+7. 残っている問題：Glisseの表示・アニメーションとSafariの`data-glisse-backdrop`動作は未確認。ビルドは成功するが初回バンドルに500kB超の警告が出る。
+8. 次にやるタスク：Glisseの各画面レーンを実装し、mainロックを使って小分けにマージ・コミット・pushする。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。

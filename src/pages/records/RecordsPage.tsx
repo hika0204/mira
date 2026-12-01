@@ -4,6 +4,7 @@ import { useMiraStore } from '../../store/useMiraStore'
 import RecordsChart from './RecordsChart'
 import RecordsOverview from './RecordsOverview'
 import styles from './RecordsPage.module.css'
+import GlassButton from '../../components/common/GlassButton'
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -30,13 +31,13 @@ export default function RecordsPage() {
 
   return <div className={styles.recordsPage} data-node-id="5:2739">
     {activeProfile && <header className={styles.profileHeader} aria-label="記録プロフィール">
-      <button className={styles.profileArrow} type="button" onClick={() => moveProfile(-1)} aria-label="前のプロフィール">
+      <GlassButton className={styles.profileArrow} type="button" onClick={() => moveProfile(-1)} aria-label="前のプロフィール">
         <Chevron direction="left" />
-      </button>
+      </GlassButton>
       <span className={styles.profileName}>{activeProfile.displayName}</span>
-      <button className={styles.profileArrow} type="button" onClick={() => moveProfile(1)} aria-label="次のプロフィール">
+      <GlassButton className={styles.profileArrow} type="button" onClick={() => moveProfile(1)} aria-label="次のプロフィール">
         <Chevron direction="right" />
-      </button>
+      </GlassButton>
     </header>}
 
     <div className={styles.recordsContent} data-node-id="5:2739">
@@ -44,6 +45,7 @@ export default function RecordsPage() {
         period={period}
         expanded={expanded}
         onToggleExpanded={() => setExpanded((value) => !value)}
+        onExpandedChange={setExpanded}
       >
         <div className={styles.chartSlot}>
           <RecordsChart period={period} onPeriodChange={setPeriod} />

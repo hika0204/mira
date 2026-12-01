@@ -3,54 +3,19 @@
   z-index: 2;
   right: 50%;
   bottom: 34px;
-  display: flex;
   width: 276px;
   height: 72px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  overflow: hidden;
   transform: translateX(50%);
-  border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 999px;
-  background: rgb(1 0 53 / 10%);
 }
 
-.tab {
-  position: relative;
-  display: grid;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  place-items: center;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 99px;
-  background: rgb(1 0 53 / 25%);
-  cursor: pointer;
-  transition: transform var(--mira-dur-fast) var(--mira-ease-out), background-color var(--mira-dur-base) var(--mira-ease-inout);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.selected {
-  background: transparent;
-}
-
-.tab:active {
-  transform: scale(.97);
-}
-
-.navigation::before {
-  position: absolute;
-  inset: 3px auto auto 3px;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: #fff;
-  content: '';
-  transform: translateX(calc(var(--selected-tab) * 68px));
-  transition: transform var(--mira-dur-base) var(--mira-ease-inout);
+.tabBar {
+  width: 276px;
+  height: 72px;
+  --lg-tab-width: 67px;
+  --lg-tab-height: 64px;
+  --lg-tab-inset: 4px;
+  --lg-lens-grow-x: 0px;
+  --lg-lens-grow-y: 0px;
 }
 
 .icon {
@@ -59,6 +24,15 @@
   object-fit: contain;
   pointer-events: none;
   user-select: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 @media (max-width: 599px) {

@@ -4,6 +4,7 @@ import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
 import { scanAsset } from './scanAssets'
 import styles from './ScanResultScreen.module.css'
+import GlassButton from '../../components/common/GlassButton'
 
 type EyeValues = { right: string; left: string }
 
@@ -120,9 +121,9 @@ export function ScanResultScreen() {
       <div className={styles.veil} />
       <div className={styles.scroll}>
         <header className={styles.header}>
-          <button className={styles.back} type="button" aria-label="戻る" onClick={back}>
+          <GlassButton className={styles.back} type="button" aria-label="戻る" onClick={back}>
             <img src={scanAsset('icon-back.svg')} alt="" />
-          </button>
+          </GlassButton>
           <div className={styles.titleBox}>
             <p className={styles.title}>読み取り結果の確認</p>
             <div className={styles.steps}><span /><span /></div>

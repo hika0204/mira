@@ -40,6 +40,14 @@ function createPath(points: Array<{ age: number; value: number }>) {
     .join(' ')
 }
 
+function createAreaPath(points: Array<{ age: number; value: number }>) {
+  const visiblePoints = points.filter((point) => point.age >= 6 && point.age <= 11 && point.value >= 0.3 && point.value <= 1.2)
+  if (visiblePoints.length < 2) return ''
+  const first = visiblePoints[0]
+  const last = visiblePoints[visiblePoints.length - 1]
+  return `${createPath(visiblePoints)} L ${xForAge(last.age)} ${PLOT.bottom} L ${xForAge(first.age)} ${PLOT.bottom} Z`
+}
+
 function meanAtAge(age: number) {
   return referenceAverage.find((point) => point.age === age)?.value
 }
@@ -56,6 +64,8 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
   const latestRecordedAge = points.reduce((latest, point) => Math.max(latest, point.age), 0)
   const meanPath = createPath(referenceAverage)
   const visionPath = createPath(points)
+  const visionAreaPath = createAreaPath(points)
+  const areaGradientId = `vision-area-${eye}`
 
   return (
     <svg
@@ -75,6 +85,14 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
         )
       })}
 
+      <defs>
+        <linearGradient id={areaGradientId} x1="0" x2="0" y1={PLOT.top} y2={PLOT.bottom} gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#a59aff" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#7565fb" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+
+      {visionAreaPath && <path className={styles.visionArea} d={visionAreaPath} fill={`url(#${areaGradientId})`} />}
       <path className={styles.meanLine} d={meanPath} />
       {visionPath && <path className={styles.visionLine} d={visionPath} />}
 

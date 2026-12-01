@@ -5,6 +5,7 @@ import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
+import GlassButton from '../../components/common/GlassButton'
 
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
@@ -195,9 +196,9 @@ export function MedicationPage() {
               </div>
             </div>
             <div className={styles.monthControls}>
-              <button type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></button>
+              <GlassButton type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></GlassButton>
               <span>{displayedName}</span>
-              <button type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></button>
+              <GlassButton type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></GlassButton>
             </div>
           </div>
         ) : (
@@ -243,18 +244,18 @@ export function MedicationPage() {
         )}
         {view === 'year' && (
           <div className={styles.yearControls}>
-            <button type="button" aria-label="前年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year - 1 }))}><Chevron direction="left" /></button>
+            <GlassButton type="button" aria-label="前年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year - 1 }))}><Chevron direction="left" /></GlassButton>
             <span>{displayedName}</span>
-            <button type="button" aria-label="翌年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year + 1 }))}><Chevron direction="right" /></button>
+            <GlassButton type="button" aria-label="翌年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year + 1 }))}><Chevron direction="right" /></GlassButton>
           </div>
         )}
       </section>
 
       {!expanded && (
         <div className={styles.profileSwitcher} aria-label="プロフィール切り替え">
-          <button type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></button>
+          <GlassButton type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></GlassButton>
           <span>{displayedName}</span>
-          <button type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></button>
+          <GlassButton type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></GlassButton>
         </div>
       )}
 

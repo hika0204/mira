@@ -7,6 +7,7 @@ import { splitDateTime } from '../../features/appointment/format'
 import { selectLatestVision } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ConsultationPage.module.css'
+import GlassButton from '../../components/common/GlassButton'
 
 type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
 
@@ -227,19 +228,15 @@ export function ConsultationPage() {
   return (
     <div className={styles.page} data-node-id="20:11289" role="region" aria-label="診察">
       <div className={styles.topGradient}>
-        <div className={styles.statusBar} aria-hidden="true">
-          <span>{demoDateTime.slice(11, 16)}</span>
-          <span className={styles.statusIcons}><i /><i /><i /></span>
-        </div>
         <header className={styles.header}>
           <h1>診察</h1>
           <div className={styles.headerActions}>
-            <button type="button" aria-label="受診報告書をスキャン" onClick={() => pushScreen('scan-camera')}>
+            <GlassButton type="button" aria-label="受診報告書をスキャン" onClick={() => pushScreen('scan-camera')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 12h6" /></svg>
-            </button>
-            <button type="button" aria-label="受付QRコードを表示" onClick={() => setModal({ kind: 'qr' })}>
+            </GlassButton>
+            <GlassButton type="button" aria-label="受付QRコードを表示" onClick={() => setModal({ kind: 'qr' })}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 9h3v3H8zM14 9h2M14 12h3M8 15h2v2H8zM14 16h3" /></svg>
-            </button>
+            </GlassButton>
           </div>
         </header>
       </div>

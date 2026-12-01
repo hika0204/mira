@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useSheetDrag } from '../../components/common/useSheetDrag'
 import {
   selectDeviceTotals,
   selectGoodRatio,
@@ -325,17 +326,38 @@ function TodayActivityLog() {
 export function RecordsDeviceDetails({
   expanded = false,
   onToggleExpanded,
+  onExpandedChange,
 }: {
   expanded?: boolean
   onToggleExpanded?: () => void
+  onExpandedChange?: (expanded: boolean) => void
 }) {
-  return <div className={styles.detailsPanel} data-expanded={expanded} data-node-id="5:2211">
-    <button className={styles.sheetHandle} type="button" onClick={onToggleExpanded} aria-label={expanded ? 'デバイス別の記録を閉じる' : 'デバイス別の記録を広げる'} aria-expanded={expanded}>
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const sheet = useSheetDrag<HTMLDivElement>({
+    expanded,
+    onExpandedChange: onExpandedChange ?? ((next) => { if (next !== expanded) onToggleExpanded?.() }),
+    getStops: (element) => {
+      const parent = element.offsetParent as HTMLElement | null
+      const travel = Math.max(0, (parent?.clientHeight ?? 0) - 103 - 181)
+      return { collapsed: travel, expanded: 0 }
+    },
+    scrollerRef,
+    canDrag: (isExpanded) => !isExpanded || (scrollerRef.current?.scrollTop ?? 0) <= 0,
+  })
+
+  useEffect(() => {
+    if (!expanded && scrollerRef.current) scrollerRef.current.scrollTop = 0
+  }, [expanded])
+
+  return <div ref={sheet.ref} className={`${styles.detailsPanel} ${sheet.dragging ? styles.dragging : ''}`} style={sheet.style} onClickCapture={sheet.onClickCapture} data-expanded={expanded} data-node-id="5:2211">
+    <button className={styles.sheetHandle} type="button" onClick={onToggleExpanded} aria-label={expanded ? 'デバイス別の記録を閉じる' : 'デバイス別の記録を広げる'} aria-expanded={expanded} {...sheet.handlers}>
       <span />
     </button>
-    <DeviceUsageList />
-    <DeviceTimeLine />
-    <TodayActivityLog />
+    <div className={styles.sheetScroller} ref={scrollerRef}>
+      <DeviceUsageList />
+      <DeviceTimeLine />
+      <TodayActivityLog />
+    </div>
   </div>
 }
 
@@ -344,17 +366,19 @@ export interface RecordsOverviewProps {
   children?: ReactNode
   expanded?: boolean
   onToggleExpanded?: () => void
+  onExpandedChange?: (expanded: boolean) => void
 }
 
-export default function RecordsOverview({ period, children, expanded, onToggleExpanded }: RecordsOverviewProps) {
+export default function RecordsOverview({ period, children, expanded, onToggleExpanded, onExpandedChange }: RecordsOverviewProps) {
   const [localExpanded, setLocalExpanded] = useState(false)
   const isExpanded = expanded ?? localExpanded
   const toggleExpanded = onToggleExpanded ?? (() => setLocalExpanded((value) => !value))
+  const changeExpanded = onExpandedChange ?? ((next: boolean) => { if (next !== isExpanded) toggleExpanded() })
 
   return <div className={styles.overview} data-node-id="5:3075">
     <RecordsMetricSummary period={period} />
     {children}
     <RecordsAdvice period={period} />
-    <RecordsDeviceDetails expanded={isExpanded} onToggleExpanded={toggleExpanded} />
+    <RecordsDeviceDetails expanded={isExpanded} onToggleExpanded={toggleExpanded} onExpandedChange={changeExpanded} />
   </div>
 }

@@ -15,8 +15,7 @@ export function dayOfWeek(date: ISODate): number {
 }
 
 export function startOfWeek(date: ISODate): ISODate {
-  const mondayOffset = (dayOfWeek(date) + 6) % 7
-  return addDays(date, -mondayOffset)
+  return addDays(date, -dayOfWeek(date))
 }
 
 export function startOfMonth(date: ISODate): ISODate {

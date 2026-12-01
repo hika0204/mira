@@ -6,6 +6,7 @@
   background: rgb(255 255 255 / 80%);
   -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
+  transform: translate3d(0, var(--sheet-offset, 0px), 0);
   /* 通常位置では指で引き上げる。縦パンはブラウザに渡さない */
   touch-action: none;
   transition: transform 300ms var(--mira-ease-sheet);

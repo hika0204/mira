@@ -17,7 +17,7 @@
 | 実装（luna系） | luna のサブエージェント | 割り当てられたレーンを1つ実装 | 他レーン・共通ファイルを書く、pushする |
 | 実装（sonnet系） | Claude Code（Sonnet 5.5）のセッション | 割り当てられたレーンを1つ実装 | 他レーン・共通ファイルを書く、pushする |
 
-- **`main` に書き込めるのは root だけ。** 公開URLは `main` へのpushで更新されるため、ここを1人に絞ることで公開版が壊れない。
+- **`main` に書き込めるのは root と PM だけ（§9 のロックを取ってから）。** 公開URLは `main` へのpushで更新されるため、ここを1人に絞ることで公開版が壊れない。
 - 1エージェント＝1レーン。1レーン＝1ブランチ＝1worktree。
 
 ## 2. 競合を防ぐ3つの仕組み
@@ -200,3 +200,33 @@ Figmaとの差異・推定した点（PF_REFなら参照Frame ID）:
 
 T90（AGENTS §16 の全項目チェック）→ T91（README）→ 公開URLで最終確認 → runbook §10 形式で報告。
 不要になったworktree・ブランチ・`.agent-locks/` を片付ける。
+
+## 9. main への書き込みロック（2026-12-01 追加：PM も統合する）
+
+ユーザー指示で、PM（Claude Code）も30分ごとの定期確認で READY_TO_MERGE のレーンをマージする。
+統合役が2人になるため、**リポジトリ本体（メインのチェックアウト）の git 操作**は次のロックを取ってから行う。
+
+```bash
+ROOT=/Users/kishihikaru/Desktop/Design/33_panasonic_creative-ws/04_vive-prototype
+mkdir "$ROOT/.agent-locks/main" && echo "<誰> <何をするか> $(date '+%F %T')" > "$ROOT/.agent-locks/main/owner"
+# merge → typecheck/build → push が終わったら
+rm -rf "$ROOT/.agent-locks/main"
+```
+
+- 対象：メインのチェックアウトでの merge・commit・push・checkout・npm install。
+- PM は、ロックが取れて、かつメインのチェックアウトに**未コミットの変更が無いとき**だけマージする。
+  luna が作業途中（未コミットの変更あり）なら PM はマージせず、`pm.md` に「マージ待ち」と書いて次の回に回す。
+- luna は、メインのチェックアウトで長い作業（未コミットのまま30分以上）をするときもこのロックを取ったままにしてよい。
+  ただし、こまめにコミットしてロックを外す方が全体が早く進む。
+- 30分以上前のロックが残っていて、メインのチェックアウトが clean なら、PM は `owner` を `pm.md` に記録したうえで外してよい。
+- `package.json` / `package-lock.json` の衝突は、両方の依存を残して `npm install` で lock を作り直して解決する。
+
+## 10. 仕様書
+
+ユーザーから追加された仕様は `docs/specs/` に置く。タスクボードの該当行から参照する。
+
+| タスク | 仕様 |
+|---|---|
+| T98 診察券カルーセル | `docs/specs/card-carousel.md` |
+| T99 アイコン（assets/icon と svgr） | `docs/specs/icons.md` |
+| T100 フォント（FOT-UD角ゴ_ラージ Pr6N） | `docs/specs/typography.md` |

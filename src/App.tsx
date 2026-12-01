@@ -45,6 +45,7 @@ function App() {
         data-node-id="1:4844"
         data-tab={tab}
         data-screen={stack.at(-1) ?? tab}
+        data-glisse-backdrop=""
         style={{ backgroundImage: `url("${homeBackground}")` }}
       >
         {tab === 'home' && stack.length === 0 && activeProfile && (

@@ -1,6 +1,7 @@
 import type { ProfileId } from '../../types'
 import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ProfileSwitcher.module.css'
+import GlassButton from './GlassButton'
 
 function ProfileSwitcher() {
   const profiles = useMiraStore((state) => state.profiles)
@@ -23,7 +24,7 @@ function ProfileSwitcher() {
 
   return (
     <div className={styles.switcher} data-node-id="5:1570" aria-label="プロフィール切り替え">
-      <button
+      <GlassButton
         className={styles.arrowButton}
         type="button"
         aria-label={`前のプロフィール：${previousProfile.displayName}`}
@@ -31,11 +32,11 @@ function ProfileSwitcher() {
         data-node-id="5:1571"
       >
         <img className={styles.leftArrow} src={leftIconSrc} alt="" width={32} height={32} draggable={false} />
-      </button>
+      </GlassButton>
       <span className={styles.profileName} data-node-id="5:1572">
         {activeProfile.displayName}
       </span>
-      <button
+      <GlassButton
         className={styles.arrowButton}
         type="button"
         aria-label={`次のプロフィール：${nextProfile.displayName}`}
@@ -43,7 +44,7 @@ function ProfileSwitcher() {
         data-node-id="5:1573"
       >
         <img className={styles.rightArrow} src={leftIconSrc} alt="" width={32} height={32} draggable={false} data-node-id="5:1574" />
-      </button>
+      </GlassButton>
     </div>
   )
 }

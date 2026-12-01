@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { TabBar } from 'glisse'
 import type { TabId } from '../../types'
 import styles from './BottomNavigation.module.css'
 
@@ -20,31 +21,33 @@ function iconPath(tab: TabId, selected: boolean) {
 }
 
 function BottomNavigation({ activeTab, onChange }: BottomNavigationProps) {
-  return (
-    <nav className={styles.navigation} aria-label="メインナビゲーション" style={{ '--selected-tab': tabs.findIndex(({ id }) => id === activeTab) } as CSSProperties}>
-      {tabs.map(({ id, label, size }) => {
-        const selected = id === activeTab
+  const items = tabs.map(({ id, label, size }) => ({
+    value: id,
+    label: <span className={styles.srOnly}>{label}</span>,
+    icon: (
+      <img
+        className={styles.icon}
+        src={iconPath(id, activeTab === id)}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+      />
+    ),
+  }))
 
-        return (
-          <button
-            className={`${styles.tab} ${selected ? styles.selected : ''}`}
-            key={id}
-            type="button"
-            aria-label={label}
-            aria-pressed={selected}
-            onClick={() => onChange(id)}
-          >
-            <img
-              className={styles.icon}
-              src={iconPath(id, selected)}
-              alt=""
-              width={size}
-              height={size}
-              draggable={false}
-            />
-          </button>
-        )
-      })}
+  return (
+    <nav className={styles.navigation} aria-label="メインナビゲーション">
+      <TabBar
+        className={styles.tabBar}
+        aria-label="メインナビゲーション"
+        items={items}
+        value={activeTab}
+        onValueChange={(value) => {
+          if (tabs.some((tab) => tab.id === value)) onChange(value as TabId)
+        }}
+        style={{ '--lg-fill': '#fff', '--lg-foreground': '#fff' } as CSSProperties}
+      />
     </nav>
   )
 }

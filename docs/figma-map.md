@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 16:00 JST | Codex | Figma `main` の navigation `1:3748` のアイコン割当てを再確認。glassEffect を持つレイヤーIDを T96 の一覧へ記録。|
 | 2026-12-01 15:21 JST | Codex | `main`（0:1）のトップレベルを再取得。ホーム・記録・目薬・診察・スキャンの既存参照IDを確認。 |
 | 2026-12-01 09:44 JST | Codex | `AGENTS`（0:1）のページ・全トップレベルフレームを再取得。点眼18:4742/18:6699、診察20:11289、視力20:9981/20:10406、スキャン20:14226/20:14251を確認し、デザインコンテキストとスクリーンショットを取得。keyframe motion は検出されず、画面遷移はmotion-specと利用可能なFigmaプロトタイプを参照する。 |
 | 2026-12-01 09:03 JST | Codex | `AGENTS`（0:1）のページとフレームを再同期。記録週5:2739・日5:1806・週展開18:3751・日展開5:2395（全402×874）を確認し、スクリーンショットを取得。T17/T18で参照。 |
@@ -28,6 +29,33 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
 - `Components` セクション（1:3569）に `header`（1:3686）、`navigation`（1:3748）、`icon-btn`（5:1268）。
 - 名前に `WIP` を含む画面フレームは見つからなかった。
+
+## T95 / T96 ナビゲーションと glassEffect（2026-12-01 16:00 JST）
+
+- Figma navigation `1:3748` の Default variant は、左のアイコン（`1:3750` / 子画像 `1:3751`）がホーム、次のアイコン（`1:3753` / 子画像 `5:1232`）が記録。参照アセットは順に `d7084.svg`、`491d4.svg`。実装の非選択 `nav-home.svg` と `nav-records.svg` をこの並びに合わせた。選択状態のSVGは正しいため変更なし。
+- ライブラリの再利用元は navigation の Default `1:3749`・Variant2 `1:3761`・Variant3 `1:3773`・Variant4 `1:3785`、icon-btn の Tap `5:1266`・Default `5:1267`。以下は各画面で glassEffect が表示中のレイヤー（ノードID、レイヤー名）。
+
+| Figmaセクション | glassEffect レイヤーID（レイヤー名） |
+|---|---|
+| home `1:5539` | `5:1287` (icon-btn), `5:1300` (Distance Percentage), `I20:12348;20:12302` (icon-btn), `I20:12348;20:12304` (icon-btn), `5:1484` (navigation), `5:1553` (icon-btn), `20:14931` (Distance Percentage), `I20:12339;20:12302` (icon-btn), `I20:12339;20:12304` (icon-btn), `5:1752` (navigation) |
+| detail `1:5541` | `I20:12393;20:12302` (icon-btn), `I20:12393;20:12304` (icon-btn), `5:2080` (Time Range Selector), `5:2184` (Insight Message), `5:2186` (Ellipse 2856), `5:2187` (Ellipse 2857), `5:2188` (Ellipse 2858), `5:2014` (navigation), `I20:12426;20:12302` (icon-btn), `I20:12426;20:12304` (icon-btn), `5:3084` (Time Range Selector), `5:3161` (Insight Message), `5:3163` (Ellipse 2856), `5:3164` (Ellipse 2857), `5:3165` (Ellipse 2858), `5:3025` (navigation), `I20:12427;20:12302` (icon-btn), `I20:12427;20:12304` (icon-btn), `18:3768` (Time Range Selector), `18:3883` (Insight Message), `18:3885` (Ellipse 2856), `18:3886` (Ellipse 2857), `18:3887` (Ellipse 2858), `18:4048` (navigation), `I20:12417;20:12302` (icon-btn), `I20:12417;20:12304` (icon-btn), `5:2412` (Time Range Selector), `5:2516` (Insight Message), `5:2518` (Ellipse 2856), `5:2519` (Ellipse 2857), `5:2520` (Ellipse 2858), `5:2681` (navigation) |
+| calender `18:5084` | `I20:9254;20:8134` (Time Range Selector), `I20:12444;20:12302` (icon-btn), `I20:12444;20:12304` (icon-btn), `18:5029` (navigation), `18:6712` (Time Range Selector), `18:6777` (icon-btn), `18:6780` (icon-btn), `18:6828` (navigation) |
+| vision-history `20:9981 / 20:10406` | `20:10208` (icon-btn back), `20:10211` (icon-btn right spacer), `20:10112` (navigation), `20:10409` (icon-btn back), `20:10412` (icon-btn right spacer), `20:10601` (navigation) |
+| consultation `20:11289` | `I20:12244;20:11945`, `I20:12244;20:11963`, `I20:12244;20:11981` (Patient Card), `20:11291` (navigation), `20:11299` (icon-btn scan), `20:11302` (icon-btn settings) |
+| scan `20:12453` | `20:14241` (Frame 427320701), `20:14248` (icon-btn), `20:14253` (Frame 427320701), `20:14260` (icon-btn) |
+
+Figma の icon-btn は Glisse `Button`、navigation は Glisse `TabBar`、Time Range Selector は Glisse `SegmentedControl`、操作トグルは Glisse `Switch`、Distance Percentage・Insight Message・Patient Card は Glisse `Glass` で実装する。サイズ・アイコン・余白は各Figmaレイヤーの寸法に合わせる。
+
+### Liquid Glass component masters
+
+| Figma component | glassEffect layer IDs |
+|---|---|
+| navigation variants | `1:3749`, `1:3761`, `1:3773`, `1:3785` |
+| icon-btn variants | `5:1266` (Tap), `5:1267` (Default), `20:12302/12304` (yuki), `20:12310/12312` (misaki), `20:12318/12320` (lulu) |
+| Calender Time Range Selector | `20:8134`, `20:8694` |
+| Patient Card Carousel | `20:11890`, `20:11908`, `20:11926`, `20:11945`, `20:11963`, `20:11981`, `20:12000`, `20:12018`, `20:12036` |
+
+Figma icon-btn instances map to the home/common-header scan control, profile switches on home/records/medication, medication year arrows, consultation scan/settings, scan close/next/back, and the vision-history back button. The `20:10211` and `20:10412` vision-history icon-btn instances are opacity-zero spacer layers; they are recorded but not rendered as controls. The navigation, Distance Percentage, Time Range Selector, Insight Message, Patient Card, and decorative ellipse layers are glass surfaces and use Glisse components where they have an interactive or visible counterpart.
 
 ## 状態の意味
 

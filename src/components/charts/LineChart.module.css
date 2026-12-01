@@ -44,6 +44,10 @@
   pointer-events: none;
 }
 
+.visionArea {
+  pointer-events: none;
+}
+
 .visionLine {
   fill: none;
   stroke: #fff;

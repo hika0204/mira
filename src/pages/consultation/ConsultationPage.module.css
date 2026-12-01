@@ -16,64 +16,9 @@
 }
 
 .topGradient {
-  height: 142px;
+  height: 84px;
   background: linear-gradient(112deg, #1d175e 0%, #292275 100%);
   color: #fff;
-}
-
-.statusBar {
-  box-sizing: border-box;
-  display: flex;
-  height: 58px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 24px 0;
-  font-family: var(--mira-font-family-latin);
-  font-size: 15px;
-  font-weight: var(--mira-font-weight-demi);
-  letter-spacing: 0;
-}
-
-.statusIcons {
-  display: flex;
-  height: 16px;
-  align-items: center;
-  gap: 4px;
-}
-
-.statusIcons i {
-  display: block;
-  width: 4px;
-  height: 8px;
-  border-radius: 3px;
-  background: #fff;
-  opacity: .96;
-}
-
-.statusIcons i:nth-child(2) {
-  width: 14px;
-  height: 9px;
-  clip-path: polygon(0 25%, 50% 0, 100% 25%, 82% 48%, 50% 24%, 18% 48%, 50% 75%, 82% 48%, 100% 65%, 50% 100%, 0 65%);
-}
-
-.statusIcons i:nth-child(3) {
-  width: 21px;
-  height: 10px;
-  border: 1px solid #fff;
-  background: transparent;
-  border-radius: 3px;
-  position: relative;
-}
-
-.statusIcons i:nth-child(3)::after {
-  position: absolute;
-  top: 2px;
-  right: -4px;
-  width: 2px;
-  height: 4px;
-  border-radius: 0 2px 2px 0;
-  background: #fff;
-  content: '';
 }
 
 .header {

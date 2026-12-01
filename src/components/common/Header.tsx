@@ -1,4 +1,5 @@
 import styles from './Header.module.css'
+import GlassButton from './GlassButton'
 
 interface HeaderProps {
   avatar: string
@@ -31,7 +32,7 @@ function Header({ avatar, profileName, onScan }: HeaderProps) {
         draggable={false}
         data-node-id="5:1548"
       />
-      <button className={styles.scanButton} type="button" onClick={onScan} aria-label="受診報告書をスキャン" data-node-id="5:1553">
+      <GlassButton className={styles.scanButton} type="button" onClick={onScan} aria-label="受診報告書をスキャン" data-node-id="5:1553">
         <img
           className={styles.scanIcon}
           src={scanIconSrc}
@@ -41,7 +42,7 @@ function Header({ avatar, profileName, onScan }: HeaderProps) {
           draggable={false}
           data-node-id="5:1554"
         />
-      </button>
+      </GlassButton>
     </header>
   )
 }

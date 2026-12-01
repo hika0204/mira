@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMiraStore } from '../../store/useMiraStore'
+import GlassButton from '../../components/common/GlassButton'
 import { scanAsset } from './scanAssets'
 import styles from './ScanCameraScreen.module.css'
 
@@ -62,9 +63,9 @@ export function ScanCameraScreen() {
       )}
 
       <header className={styles.header}>
-        <button className={styles.iconBtn} type="button" aria-label="閉じる" onClick={(e) => { e.stopPropagation(); close() }}>
+        <GlassButton className={styles.iconBtn} type="button" aria-label="閉じる" onClick={(e) => { e.stopPropagation(); close() }}>
           <img src={scanAsset('icon-close.svg')} alt="" />
-        </button>
+        </GlassButton>
         <div className={styles.titleBox}>
           <p className={styles.title}>受診報告書をスキャン</p>
           <div className={styles.steps}>
@@ -72,9 +73,9 @@ export function ScanCameraScreen() {
             <span className={styles.stepOff} />
           </div>
         </div>
-        <button className={styles.iconBtn} type="button" aria-label="読み取りを進める" onClick={(e) => { e.stopPropagation(); skip() }}>
+        <GlassButton className={styles.iconBtn} type="button" aria-label="読み取りを進める" onClick={(e) => { e.stopPropagation(); skip() }}>
           <img className={styles.chevron} src={scanAsset('icon-chevron.svg')} alt="" />
-        </button>
+        </GlassButton>
       </header>
 
       <p className={styles.demo}>デモスキャン（サンプル報告書）</p>
