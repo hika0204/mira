@@ -194,7 +194,7 @@ export function RecordsAdvice({ period }: { period: DistancePeriod }) {
   return <section className={styles.insight} aria-label="記録からのアドバイス" data-period={period} data-node-id="5:2181">
     <div className={styles.insightHeader}>
       <EyePair />
-      <Glass className={styles.insightMessage} data-node-id="5:2184" tint="rgba(255, 255, 255, 0.25)">
+      <Glass className={styles.insightMessage} data-node-id="5:2184">
         <span style={{ color: 'var(--mira-color-white, #fff)' }}>
           {isWeekly ? 'スマホの距離も意識してみて！' : '椅子の高さを見直すとイイかも？'}
         </span>
