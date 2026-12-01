@@ -144,6 +144,7 @@ export function ConsultationPage() {
   const addNote = useMiraStore((state) => state.addNote)
   const updateNote = useMiraStore((state) => state.updateNote)
   const deleteNote = useMiraStore((state) => state.deleteNote)
+  const resetDemo = useMiraStore((state) => state.resetDemo)
   const [modal, setModal] = useState<ModalState>(null)
   const [checkedIn, setCheckedIn] = useState<Record<string, boolean>>({})
   const [swipeStart, setSwipeStart] = useState<number | null>(null)
@@ -302,6 +303,18 @@ export function ConsultationPage() {
             </div>
           )}
         </section>
+
+        <div className={styles.resetArea}>
+          <button
+            className={styles.resetLink}
+            type="button"
+            onClick={() => {
+              if (window.confirm('デモデータを初期状態に戻します。点眼の記録やメモなど、操作した内容はすべて消えます。')) resetDemo()
+            }}
+          >
+            デモデータを初期状態に戻す
+          </button>
+        </div>
       </div>
 
       <Sheet open={modal?.kind === 'qr'} onClose={() => setModal(null)} label="デモ受付QRコード">
