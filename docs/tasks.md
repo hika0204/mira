@@ -71,7 +71,7 @@
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
-| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DOING | 公開`128f427`をWebKit/Chromiumで確認済み。Records `2e58689`・consultation `29b20e6`を公開済み。Home `3b8c529`＋`3c5f2aa`を統合しtypecheck/build成功、次push待ち。Medication `c946681`・scan `0fcc72b`はREADY_TO_MERGE。視力グラフ監査継続。詳細は`docs/figma-styles.md` |
+| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DOING | Home `3b8c529`＋`3c5f2aa`を`fbe7903`で公開、WebKit/Chromium確認済み。Medication `efc26b7`とscan `4031e45`をmainへ統合（`58db18b`・`16ba6c6`）、typecheck/build成功、次push後に公開確認する。Vision監査中、appointmentは予約専用Figmaなし・Glisse Invalid hook callでBLOCKED。全画面表は`docs/figma-styles.md` |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | TODO | T105完了後に着手 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
@@ -86,7 +86,10 @@
 - 目薬sheetのユーザー指定白80%／blur30px、予定カードのpadding/clip、商品カード内のCTA構造を目薬レーンで修正済み。残る検討点は商品カードの可変高（Figma256px／実装282px）と全画面の未収集項目。
 - 目薬レーン `90f9413` はsheet白80%／blur30、予定カード左右padding16・clip off、商品card内CTAとFigmaのgradient/inner shadowを適用。公開WebKit 390幅で予定358×240、行326×80、CTA326×48、商品カード358×258（Yuki）、点眼checkと予約遷移を確認。Aki表示はメーカー名を含み282px。
 - `50ab40f` のPages run `46696452596` 成功。Playwright WebKit 390×844とChromium PCで4タブ遷移を検証。WebKitでhome ToDo358×160/device358×263、目薬sheet白80%・blur30・予定358×240・CTA326×48、診察QR301×50を確認、両エンジンでエラー0件。追加の記録・診察修正（`2e58689`・`29b20e6`）は統合後の次pushで公開確認する。
-- scan lane `0fcc72b` は入力欄をFigmaの40pxにし、表358×189へ調整。WebKit/Chromiumで入力・登録を確認。main統合後に公開確認する。カメラ画面の全サブ要素computedは未完了。
+- `fbe7903` Pages run `46698840345`成功。最新home laneを公開WebKit 390×844・Chromium PCで確認：ToDoは4行×80pxで358×320（Figma例の2行時は160px）、device card358×263、nav276×72。4タブ遷移成功、pageerror/console error 0件。
+- medication lane `c946681`・`efc26b7` は日付リングのFigma各状態、年カレンダーの寸法／濃度、ハンドル#000135 25%を反映。過去・当日・未来、月年切替、点眼チェックからホームToDo連動をWebKit／Chromiumで確認。main統合後のtypecheck/build成功、公開確認待ち。
+- scan lane `0fcc72b`・`4031e45` は表358×189・入力40px、カメラ枠の内側4px、進捗表示、トグル62×33と行80pxをFigma値へ修正。両ブラウザの遷移・編集・登録とtypecheck/buildを確認。main統合後のtypecheck/build成功、公開確認待ち。登録後の画面間伝播・リロードは未再検証。
+- `sonnet/appointment` は新Figmaに予約専用画面がなく、PFから推定した予約変更・キャンセル画面の値照合はできない。laneのChromeでGlisse Invalid hook callによる白画面があり、WebKit／computed／予約操作を未確認。BLOCKEDのまま、ブラウザ障害を調査中。
 - 全画面の未収集・保留は`docs/figma-styles.md`末尾に列挙。現在はFigmaに対応レイヤーがない記録の未計測stripe／月年グラフを一致扱いせず、視力graph path、scan camera、予約専用画面とhomeの子要素を追加監査する。
 
 ### T101 Figma MCP 実測・項目別結果
