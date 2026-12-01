@@ -44,6 +44,7 @@
   height: 40px;
   box-sizing: border-box;
   padding-inline: 4px;
+  overflow: hidden;
   border-radius: 20px;
   --lg-tab-height: 32px;
   --lg-tab-inset: 4px;
@@ -386,5 +387,12 @@
   .barStack,
   .bubble {
     animation: none;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .periodSelector,
+  .barSegment {
+    corner-shape: squircle;
   }
 }
