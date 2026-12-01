@@ -16,7 +16,7 @@ function pointAt(angle: number, center: number, radius: number) {
 }
 
 function segmentPath(index: number, count: number, center: number, radius: number) {
-  const gap = count === 1 ? 12 : 10
+  const gap = count === 1 ? 12 : 16
   const sector = 360 / count
   const start = -90 + index * sector + gap / 2
   const end = -90 + (index + 1) * sector - gap / 2

@@ -59,7 +59,10 @@ export function MedicationPage() {
   const [selectedDate, setSelectedDate] = useState(today)
   const [expanded, setExpanded] = useState(false)
   const [completedAnimation, setCompletedAnimation] = useState(false)
-  const previousCompletion = useRef(false)
+  const [slideDirection, setSlideDirection] = useState<'next' | 'prev' | null>(null)
+  const previousCompletion = useRef<{ key: string; full: boolean } | null>(null)
+  const heatSeen = useRef<Map<string, string>>(new Map())
+  const [heatTodayOverride, setHeatTodayOverride] = useState<string | null>(null)
   const touchStart = useRef<number | null>(null)
   const activeSchedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId && schedule.startDate <= selectedDate)
   const selectedStatus = selectDoseStatus(profileId, selectedDate, state)
@@ -71,19 +74,51 @@ export function MedicationPage() {
   const medicationsById = new Map(state.medications.map((item) => [item.id, item]))
   const fullToday = selectedStatus.planned > 0 && selectedStatus.taken === selectedStatus.planned
 
+  // D02: 1日分がすべて完了した瞬間だけ1回跳ねる（初回表示・プロフィール切替・日付移動では跳ねない）
+  const scheduleKey = activeSchedules.map((item) => `${item.id}:${item.timesPerDay}`).join(',')
   useEffect(() => {
-    if (fullToday && !previousCompletion.current && selectedDate === today) {
-      setCompletedAnimation(true)
-      const timer = window.setTimeout(() => setCompletedAnimation(false), 340)
-      previousCompletion.current = true
-      return () => window.clearTimeout(timer)
+    const key = `${profileId}_${selectedDate}_${scheduleKey}`
+    const previous = previousCompletion.current
+    previousCompletion.current = { key, full: fullToday }
+    if (!fullToday) setCompletedAnimation(false)
+    if (!previous || previous.key !== key || previous.full || !fullToday || selectedDate !== today) return
+    const start = window.setTimeout(() => setCompletedAnimation(true), 320)
+    const end = window.setTimeout(() => setCompletedAnimation(false), 320 + 340)
+    return () => {
+      window.clearTimeout(start)
+      window.clearTimeout(end)
     }
-    if (!fullToday) previousCompletion.current = false
-  }, [fullToday, selectedDate, today])
+  }, [fullToday, selectedDate, today, profileId, scheduleKey])
+
+  // D07: 年表示を開いたとき、最後に見た当日マスの状態から今の状態へ色を変える
+  const todayHeatKey = `${profileId}_${today}`
+  const todayHeatNow = (() => {
+    const status = yearDateMap.get(today)
+    return status ? `${status.taken}/${status.planned}` : ''
+  })()
+  const todayHeatNowRef = useRef(todayHeatNow)
+  todayHeatNowRef.current = todayHeatNow
+  useEffect(() => {
+    if (!heatSeen.current.has(todayHeatKey)) heatSeen.current.set(todayHeatKey, todayHeatNowRef.current)
+  }, [todayHeatKey])
+  useEffect(() => {
+    if (view !== 'year') return
+    const seen = heatSeen.current.get(todayHeatKey)
+    if (seen === undefined || seen === todayHeatNowRef.current) return
+    setHeatTodayOverride(seen)
+    const timer = window.setTimeout(() => setHeatTodayOverride(null), 60)
+    return () => window.clearTimeout(timer)
+  }, [view, todayHeatKey])
+  useEffect(() => {
+    if (view === 'year' && heatTodayOverride === null) heatSeen.current.set(todayHeatKey, todayHeatNow)
+  }, [view, todayHeatKey, todayHeatNow, heatTodayOverride])
 
   if (!profile) return null
 
   const cells = monthCells(visibleMonth)
+  // 展開時は選択中の日がある週を見せる（無ければ最終週）
+  const selectedCellIndex = cells.findIndex((cell) => cell.date === selectedDate)
+  const expandedWeek = selectedCellIndex >= 0 ? Math.floor(selectedCellIndex / 7) : cells.length / 7 - 1
   const toggleDose = (scheduleId: string, slot: DoseSlot) => {
     state.toggleDose(scheduleId, selectedDate, slot)
   }
@@ -91,10 +126,12 @@ export function MedicationPage() {
     const nextIndex = (activeProfileIndex + delta + PROFILE_ORDER.length) % PROFILE_ORDER.length
     const nextProfile = PROFILE_ORDER[nextIndex]
     state.setActiveProfile(nextProfile)
+    setSlideDirection(null)
     setSelectedDate(today)
     setVisibleMonth({ year: todayParts[0], month: todayParts[1] })
   }
   const moveMonth = (delta: number) => {
+    setSlideDirection(delta > 0 ? 'next' : 'prev')
     setVisibleMonth((current) => monthChange(current, delta))
   }
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
@@ -130,8 +167,8 @@ export function MedicationPage() {
             <div className={styles.weekdays} aria-hidden="true">
               {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
             </div>
-            <div className={styles.monthGridViewport} style={{ '--week-offset': dateGridWeekOffset(visibleMonth), '--week-count': cells.length / 7, '--expanded-offset': `${Math.max(0, (cells.length / 7 - 1) * 57)}px` } as CSSProperties}>
-              <div className={styles.monthGrid}>
+            <div className={styles.monthGridViewport} style={{ '--week-offset': dateGridWeekOffset(visibleMonth), '--week-count': cells.length / 7, '--expanded-offset': `${expandedWeek * 56}px` } as CSSProperties}>
+              <div className={`${styles.monthGrid} ${slideDirection ? styles[slideDirection === 'next' ? 'slideNext' : 'slidePrev'] : ''}`} key={`${visibleMonth.year}-${visibleMonth.month}`}>
               {cells.map((cell) => {
                 const status = calendarDateStatus(profileId, cell.date)
                 const isFuture = cell.date > today
@@ -145,6 +182,7 @@ export function MedicationPage() {
                     onClick={() => {
                       setSelectedDate(cell.date)
                       if (!cell.inMonth) {
+                        setSlideDirection(cell.date < dateKey(visibleMonth.year, visibleMonth.month, 1) ? 'prev' : 'next')
                         const [year, month] = cell.date.split('-').map(Number)
                         setVisibleMonth({ year, month })
                       }
@@ -177,15 +215,19 @@ export function MedicationPage() {
                       if (day < 1 || day > dayCount) return <span className={styles.miniEmpty} key={`empty-${index}`} />
                       const date = dateKey(visibleMonth.year, month, day)
                       const status = yearDateMap.get(date) ?? calendarDateStatus(profileId, date)
+                      const isToday = date === today
+                      const shown = isToday && heatTodayOverride !== null ? heatTodayOverride.split('/').map(Number) : [status.taken, status.planned]
                       return (
                         <button
                           type="button"
                           key={date}
                           className={styles.heatDay}
                           data-kind={status.kind}
-                          data-completion={status.planned === 0 ? 'none' : status.taken === status.planned ? 'full' : status.taken > 0 ? 'partial' : 'empty'}
+                          data-today={isToday ? 'true' : undefined}
+                          data-completion={shown[1] === 0 ? 'none' : shown[0] === shown[1] ? 'full' : shown[0] > 0 ? 'partial' : 'empty'}
                           aria-label={`${date}、${status.taken}/${status.planned}回`}
                           onClick={() => {
+                            setSlideDirection(null)
                             setVisibleMonth({ year: visibleMonth.year, month })
                             setSelectedDate(date)
                             setView('month')
@@ -226,7 +268,11 @@ export function MedicationPage() {
             <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>
           </div>
           <div className={styles.doseList}>
-            {activeSchedules.flatMap((schedule) => [...doseSlotsOnDate(schedule, selectedDate)].sort((left, right) => ['night', 'morning', 'noon'].indexOf(left) - ['night', 'morning', 'noon'].indexOf(right)).map((slot) => {
+            {activeSchedules.flatMap((schedule) => [...doseSlotsOnDate(schedule, selectedDate)].sort((left, right) => {
+              const takenOf = (slot: DoseSlot) => selectedStatus.slots.find((item) => item.scheduleId === schedule.id && item.slot === slot)?.taken ?? false
+              // Figma: 未完了が上、完了は下で薄く表示
+              return Number(takenOf(left)) - Number(takenOf(right)) || ['morning', 'noon', 'night'].indexOf(left) - ['morning', 'noon', 'night'].indexOf(right)
+            }).map((slot) => {
               const slotStatus = selectedStatus.slots.find((item) => item.scheduleId === schedule.id && item.slot === slot)
               const isTaken = slotStatus?.taken ?? false
               const canEdit = selectedDate <= today
@@ -277,7 +323,7 @@ export function MedicationPage() {
                     <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                       <span style={{ width: `${percent}%` }} />
                     </div>
-                    <small className={styles.estimateLabel}>点眼記録からの目安</small>
+                    <small className={styles.estimateLabel}>点眼記録からの目安（デモ）</small>
                   </div>
                 </article>
               )
@@ -285,6 +331,10 @@ export function MedicationPage() {
             <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-online')}>
               <span aria-hidden="true">♧</span> オンライン診療を予約する <Chevron direction="right" />
             </button>
+            <p className={styles.deliveryNote}>
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h8.5V12H2zM10.5 7h3l2.5 2.5V12h-5.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><circle cx="5.5" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="13" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/></svg>
+              処方されたお薬を、ご自宅で受け取れます
+            </p>
           </div>
         </div>
       </section>
