@@ -129,7 +129,9 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
     const selector = periodRef.current
     if (!selector) return
     const updateTabWidth = () => {
-      const width = selector.getBoundingClientRect().width
+      // Use layout CSS pixels: the PC app shell is visually scaled, so its
+      // transformed bounding box is narrower than the width Glisse measures.
+      const width = selector.offsetWidth
       selector.style.setProperty('--lg-tab-width', `${(width - 8) / PERIODS.length}px`)
     }
     updateTabWidth()
