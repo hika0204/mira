@@ -3,6 +3,7 @@ import { selectVisionSeries, type VisionPoint } from '../../store/selectors'
 import type { ISODate, Profile, VisionRecord } from '../../types'
 import { useMiraStore } from '../../store/useMiraStore'
 import LineChart, { type AgeVisionPoint } from '../../components/charts/LineChart'
+import GlassButton from '../../components/common/GlassButton'
 import { setVisionDetailRecordId } from './visionDetailSelection'
 import styles from './VisionHistoryScreen.module.css'
 
@@ -66,11 +67,11 @@ export function VisionHistoryScreen() {
   return (
     <main className={styles.historyScreen} data-screen="vision-history" data-node-id="20:9981">
       <header className={styles.topBar}>
-        <button className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
+        <GlassButton className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <path d="m14.5 4.5-7.5 7.5 7.5 7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </button>
+        </GlassButton>
         <h1>{profile?.displayName ?? 'ゆき'}の視力</h1>
       </header>
 
