@@ -58,6 +58,21 @@ function activityHours(profileId: ProfileId, weekday: number, deviceId: 'mira' |
   return []
 }
 
+/**
+ * 週ごとの傾向（デモ用）。今週は目にやさしい距離の割合を上げ、前週は少し下げて、
+ * 「先週より +x%」が自然に出るようにする。今週の割合はホームの当日値（74%）に近づける。
+ */
+function weeklyRateShift(date: string, profileId: ProfileId) {
+  const aki = profileId === 'aki'
+  if (date >= '2026-10-26') return aki ? 0.01 : -0.01
+  if (date === '2026-10-22' && !aki) return -0.01 // 今日の7日前（日の比較用）
+  if (date >= '2026-10-19') return aki ? -0.025 : -0.04
+  if (date >= '2026-10-01') return 0
+  if (date >= '2026-09-01') return -0.035
+  if (date < '2026-01-01') return -0.02
+  return 0
+}
+
 function goodDistanceRate(profileId: ProfileId, deviceId: 'mira' | 'smartphone' | 'tablet') {
   if (profileId === 'yuki') {
     if (deviceId === 'mira') return 0.78
@@ -75,7 +90,7 @@ function createDistanceRecord(
   hour: number,
   usedMin: number,
   random: () => number,
-  rate = goodDistanceRate(profileId, deviceId),
+  rate = goodDistanceRate(profileId, deviceId) + weeklyRateShift(date, profileId),
 ): DistanceRecord {
   const unmeasuredMin = random() < 0.08 ? Math.min(usedMin, 2 + Math.floor(random() * 5)) : 0
   const measuredMin = usedMin - unmeasuredMin
@@ -115,10 +130,10 @@ function createYukiDemoDayRecords(): DistanceRecord[] {
     profileId: 'yuki',
     deviceId: 'tablet',
     date: DEMO_DATE,
-    hour: 16,
+    hour: 12,
     goodMin: 25,
     tooCloseMin: 7,
-    unmeasuredMin: 0,
+    unmeasuredMin: 14,
   })
 
   ;[30, 35, 18].forEach((usedMin, index) => {
