@@ -348,15 +348,14 @@ export function RecordsDeviceDetails({
       return { collapsed: travel, expanded: 0 }
     },
     scrollerRef,
-    canDrag: (isExpanded) => !isExpanded || (scrollerRef.current?.scrollTop ?? 0) <= 0,
   })
 
   useEffect(() => {
     if (!expanded && scrollerRef.current) scrollerRef.current.scrollTop = 0
   }, [expanded])
 
-  return <div ref={sheet.ref} className={`${styles.detailsPanel} ${sheet.dragging ? styles.dragging : ''}`} style={sheet.style} onClickCapture={sheet.onClickCapture} data-expanded={expanded} data-node-id="5:2211">
-    <button className={styles.sheetHandle} type="button" onClick={onToggleExpanded} aria-label={expanded ? 'デバイス別の記録を閉じる' : 'デバイス別の記録を広げる'} aria-expanded={expanded} {...sheet.handlers}>
+  return <div ref={sheet.ref} className={`${styles.detailsPanel} ${sheet.dragging ? styles.dragging : ''}`} style={sheet.style} data-expanded={expanded} data-node-id="5:2211">
+    <button className={styles.sheetHandle} type="button" onClick={onToggleExpanded} aria-label={expanded ? 'デバイス別の記録を閉じる' : 'デバイス別の記録を広げる'} aria-expanded={expanded}>
       <span />
     </button>
     <div className={styles.sheetScroller} ref={scrollerRef}>
