@@ -5,8 +5,8 @@ import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
 import styles from './MedicationPage.module.css'
 
-const SLOT_LABEL: Record<DoseSlot, string> = { morning: '朝の点眼', noon: '昼の点眼', night: '夜の点眼' }
-const SLOT_TIME: Record<DoseSlot, string> = { morning: '7:00', noon: '12:00', night: '19:00' }
+const SLOT_LABEL: Record<DoseSlot, string> = { morning: '朝の点眼', noon: '昼の点眼', night: '寝る前の点眼' }
+const SLOT_TIME: Record<DoseSlot, string> = { morning: '8:00', noon: '12:00', night: '21:00' } // TODO(root): seed に点眼時刻が入ったらそこから読む
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 
