@@ -64,12 +64,12 @@
 | T95 | 【ユーザー指摘】下部ナビのアイコンの不具合：非選択時のアイコンが入れ替わっている（`public/assets/icons/nav-home.svg` の中身がグラフ、`nav-records.svg` の中身が家。selected 側は正しい）。Figma navigation 1:3748 と照合して差し替え、4タブ全部を選択／非選択の両方で確認 | 4タブを順に何度押しても、各タブのアイコンが常に正しい（記録＝グラフ） | P0 | DONE | 2026-12-01 Codex：Figma `1:3748` の Default/Variant2 の順序に合わせて非選択SVGを修正。ブラウザで4タブの選択／非選択を確認 |
 | T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：Figma map上のGlisse対象（Button／TabBar／SegmentedControl／Switch／Glass）を実装・main統合。Chromeでhome/records/medication/consultation/scanと視力履歴の操作を確認。Safari・実機タッチ・ピクセル比較は未確認 |
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
-| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
+| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | DOING | `sonnet/carousel-2`（`467fa7c`）統合。typecheck/build後、左右カードのpeek、ゆき→あき→ゆきのloop、中央カードのQRデモシートをローカル確認。レーンでタッチイベントのスワイプ確認済み。Figma `20:11963` は345×214、実装CSS上限は344pxのためSonnetへ修正依頼済み。実機の縦スクロール競合は未確認 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | DOING | family `fot-udkakugo-large-pr6n` を設定。R6に合わせInterと各画面を500/600へ統一中。Adobe kitのdomain allowlistと公開配信確認は未了 |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
-| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R2 `nav-fix` とR3/R4 `home-ring` を統合。ローカル402×874で4タブの選択面、時計回りリング、中央揃えバッジを確認。R1 `records-fix`・T98 `carousel-2` は未統合。R5/R6の最終確認と公開確認は続行 |
+| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合し、R1の初期「日」表示・折りたたみ／展開をローカル確認。R2〜R4は公開版でも確認。R5共通62px上方移動は記録を含む4タブで確認。R6のコードは500/600へ統一済みだがcomputed監査・Adobe Fonts公開適用は未了。R1/T98のpush後に公開再確認する |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -99,7 +99,7 @@
 
 | 項目 | Figma MCP実測 | 結果 |
 |---|---|---|
-| R1 記録 | `5:1806`、402×874。status bar `5:1750` の高さ62px。下部device sheetの初期位置・日表示はSonnetレーンで修正中。 | **統合待ち**：Sonnet `records-fix`。 |
+| R1 記録 | `5:1806`、402×874。rootは`pt-[62px]`、Status Bar `5:1750`は402×62。Sonnet handoffの初期sheet上端は402px時693px、390px時663px。 | **統合・確認**：`sonnet/records-fix`（`b90ffc6`）。初期は日表示、sheetは初期位置で下部に見え、引き上げると展開。R5の共通-62px inset適用後も初期／展開とナビ前面をローカルで確認。Figma child sheetの座標はMCPから確認できず、handoffのsheet位置はSonnetの実装測定値。 |
 | R2 ナビ | `1:3748`。外枠276×72、ボタン64×64、slot間隔4px。 | **統合・確認**：`sonnet/nav-fix`。4タブを402×874で順に選択し、選択丸が各アイコン中央に表示されることを確認。lane側では375px・PC縮小を含む順・逆・飛ばし移動も0〜1px以内と測定。 |
 | R3 リング | `5:1556`、リング200×200。向きはユーザー決定によりReactだけ12時始まり・時計回り。 | **統合・確認**：`sonnet/home-ring`。74%リングが12時から時計回りに伸びることを402×874で確認。Figma/PFとの差は意図的。 |
 | R4 バッジ | `20:14931`、141×71。padding 20×14、gap8、角丸16/16/16/2、背景・strokeは白25%。 | **統合・確認**：`sonnet/home-ring`。74%とラベルがバッジ内で上下中央にまとまることを402×874で確認。 |
@@ -487,3 +487,16 @@
 7. 残っている問題：記録タブはR1統合前のため表示が崩れている。ビルドに539.99kBのchunk警告がある。
 8. 次に優先する作業：O-012の残り`records-fix`、`carousel-2`を統合してpushし、公開URLを確認。その後R5/R6の残検証を完了する。
 9. ユーザーへの依頼：Adobe Fonts kitの公開用allowlistに`hika0204.github.io`、ローカル確認用に`localhost`が登録されているか、公開確認時に確認が必要。
+
+
+## 2026-12-01 20:38 JST O-012 records-fix / carousel-2 checkpoint
+
+1. 実装した機能：`sonnet/records-fix`（`b90ffc6`）を統合し、offsetParent依存による記録シート初期位置の崩れを修正。`sonnet/carousel-2`（`467fa7c`）を統合し、Embla Scale/Loopの診察券カルーセルを追加。T98はFigmaとの1px差を受けDOINGのまま、T103 R1を統合・確認として記録。
+2. 動作確認済み：`npm run typecheck`、`npm run build`、`git diff --check`成功。ローカルで4タブ遷移、記録の初期「日」表示・シートの初期位置／展開、診察券の左右peek・ゆき／あき切替・2人loop・受付QRデモシートを確認。公開版では前pushのR2〜R4と4タブを確認済み。
+3. 未実装・未確認：T98のFigma 345pxへ1px幅を合わせる修正、R5/R6の最終公開確認、全画面のcomputed font監査、Adobe Fonts kitの公開適用、Safari／実機タッチは未完了。カルーセルの実機縦スクロール競合は未確認。
+4. Figmaとの差異：status bar実測62px（`5:1750`）を適用。R3のReactのみ時計回りはユーザー決定による意図的な差。R1はFigma frameサイズを確認したがsheet子レイヤー座標のMCP実測は未実施。
+5. 使用アセット：新規なし。
+6. データの矛盾：なし。
+7. 残っている問題：buildは成功。Viteのproduction JS chunk 560.43kBで500kB警告あり。Adobe kit allowlistの確認が必要。
+8. 次に優先する作業：2レーン分をpushし、公開URLでR1〜R4とT98を再確認。T98の1px修正をSonnet laneから受け取り、再統合する。その後、T100/R6のfont監査・公開適用確認とR5全画面の最終確認を完了する。
+9. ユーザーへの依頼：Adobe Fonts kit `sza7xlm` に`hika0204.github.io`と`localhost`が登録済みか確認が必要。

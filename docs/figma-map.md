@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 20:38 JST | Codex | O-011継続時にページ一覧を再取得。`main`（0:1）だけで、主要画面ID／402×874pxは維持。records day `5:1806` はroot上余白62px。`Patient Card Carousel` `20:12069`（442×804.875）と中央カード`20:11963`（345×214）、縮小カード`20:11981`（258.75×161.5）を測定。 |
 | 2026-12-01 20:08 JST | Codex | 作業再開時にページ一覧を再取得。`main`（0:1）のトップレベル画面ID・寸法を確認し、home `5:1544` のデザインコンテキスト／スクリーンショットとStatus Bar `5:1750` のメタデータ／コンテキストを再取得。Status Barはx=0,y=0,402×62px、homeの上余白は62px。home `5:1544`、records `5:1806`、medication `18:4742`、consultation `20:11289` は402×874px。 |
 | 2026-12-01 19:29 JST | Codex | T100着手時にページ一覧（`main` 0:1）とトップレベルフレームを再取得。home 5:1544、records 5:1806、medication 18:4742、consultation 20:11289 はすべて402×874で維持。4画面のdesign context／スクリーンショットと文字スタイルを再確認し、A P-OTF UD Shin Go Pr6N R/M/DB、Inter Regular/Medium/Semi Bold/Boldを観測。Adobe kitはユーザー指定のFOT-UDKakugoへ差し替え、既存Figmaウェイト差は維持する。 |
 | 2026-12-01 18:41 JST | Codex | `main` ページの目薬月カレンダー（18:4742）を再確認。使用中の目薬カード `Medication Summary` 内 `Product Image`（18:5189）は128×128px、角丸16px、object-cover。ユーザー提供の点眼製品画像をこの領域へ割り当てた。 |
@@ -82,7 +83,7 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 | home | ホーム | home | main | 5:1544 | home | DONE | 2026-12-01 19:29 JST | T11,T12,T100 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。T100で最新contextとスクリーンショットを再確認。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
 | records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。週グラフ・比較値・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records.png`。展開状態18:3751 |
-| records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-01 19:29 JST | T17,T18,T100 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。T100で最新contextとスクリーンショットを再確認。展開状態5:2395 |
+| records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-01 20:38 JST | T17,T18,T100,T103 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。rootはpt-[62px]。展開状態5:2395 |
 | records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
 | records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-day-expanded.png` |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
@@ -119,6 +120,12 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 - Figmaページ `main`（`0:1`）のStatus Bar `5:1750` は x=0, y=0, **402×62px**。home `5:1544` のrootも `pt-[62px]` を持ち、ヘッダー `5:1546` はその下に配置される。
 - 対象画面はhome `5:1544`、records `5:1806`、medication `18:4742`、consultation `20:11289`（すべて402×874px）。実装ではアプリ内のiOSステータス表示を置かず、62px分を詰める。iPhoneのSafe Area分だけは保持する。
 - R5では画面上端からの共通シフトをCSS変数 `--mira-top-inset` で行い、画面下端は維持する。診察画面に独自の時刻表示は見つからず、追加削除は不要。
+
+## T98 カルーセル寸法（2026-12-01 20:38 JST）
+
+- `main`（`0:1`）のComponents内に `Patient Card Carousel`（`20:12069`、442×804.875）。3つの variant frame は `20:12068`（402×200.875）、`20:12067`（402×214）、`20:12066`（402×200.875）。
+- 中央カード `20:11963` は345×214、左右の縮小カード `20:11981` は258.75×161.5（75%）。中央カードを345pxにし、左右が画面端から少し見える構成がFigma寸法に合う。
+- Sonnet実装のCSSは `--card-w: 344px` を上限にしているためFigmaより1px短い。統合後、Sonnetへ345pxへ揃える依頼をhandoff replyに記録。
 
 ## PF参照フレーム（旧ファイル `9AE2zyceyqWyfGdOfHOfKk`）
 
