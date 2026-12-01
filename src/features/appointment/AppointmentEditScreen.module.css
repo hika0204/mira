@@ -22,6 +22,7 @@
 
 .header h1 {
   margin: 0;
+  color: var(--mira-color-white);
   font-size: var(--mira-font-size-17);
   font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-heading);
@@ -58,7 +59,7 @@
 
 .demo {
   margin: 0;
-  color: var(--mira-color-ink-50);
+  color: rgb(255 255 255 / 70%);
   font-size: var(--mira-font-size-11);
   text-align: center;
 }
@@ -219,6 +220,7 @@
 }
 
 .primary {
+  width: 100%;
   flex: none;
   height: 48px;
   border-radius: 24px;
