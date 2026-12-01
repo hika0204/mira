@@ -7,6 +7,8 @@ import HomeDetails from './pages/home/HomeDetails'
 import HomeHero from './pages/home/HomeHero'
 import RecordsPage from './pages/records/RecordsPage'
 import { AppointmentEditScreen } from './features/appointment'
+import { VisionHistoryScreen } from './features/vision/VisionHistoryScreen'
+import { VisionDetailScreen } from './features/vision/VisionDetailScreen'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
@@ -52,7 +54,9 @@ function App() {
         )}
         {tab === 'records' && stack.length === 0 && <RecordsPage />}
         {stack.at(-1) === 'appointment-edit' && <AppointmentEditScreen />}
-        <BottomNavigation activeTab={tab} onChange={switchTab} />
+        {stack.at(-1) === 'vision-history' && <VisionHistoryScreen />}
+        {stack.at(-1) === 'vision-detail' && <VisionDetailScreen />}
+        {stack.length === 0 && <BottomNavigation activeTab={tab} onChange={switchTab} />}
       </main>
     </div>
   )
