@@ -306,7 +306,6 @@
   flex-direction: column;
   width: 100%;
   padding-inline: 16px;
-  overflow: hidden;
   border-radius: 16px;
   background: var(--mira-color-white, #fff);
 }
@@ -324,7 +323,7 @@
 }
 
 .todoRowBorder {
-  border-bottom: 0.5px solid rgb(1 0 53 / 10%);
+  box-shadow: inset 0 -0.5px rgb(1 0 53 / 10%);
 }
 
 .todoNavigation {
@@ -600,13 +599,14 @@
 
 .deviceGoodTime {
   display: inline-flex;
+  height: 16px;
   align-items: baseline;
   flex: none;
   color: var(--mira-color-violet, #7565fb);
   font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
   font-size: 20px;
   font-weight: var(--mira-weight-body);
-  line-height: 1;
+  line-height: 16px;
   letter-spacing: -0.03em;
   white-space: nowrap;
 }
@@ -667,10 +667,20 @@
 }
 
 .deviceDivider {
+  position: relative;
   display: block;
   width: 100%;
   height: 0;
-  border-bottom: 0.5px solid rgb(1 0 53 / 10%);
+}
+
+.deviceDivider::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: rgb(1 0 53 / 10%);
+  content: "";
+  transform: scaleY(0.5);
+  transform-origin: top;
 }
 
 .alertIcon,
