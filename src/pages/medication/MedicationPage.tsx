@@ -5,6 +5,7 @@ import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
+import { SegmentedControl } from 'glisse'
 import GlassButton from '../../components/common/GlassButton'
 
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
@@ -157,10 +158,16 @@ export function MedicationPage() {
           <div className={styles.periodTitle}>
             {view === 'month' ? <><strong>{visibleMonth.month}月</strong><span>{visibleMonth.year}</span></> : <><strong>{visibleMonth.year}年</strong></>}
           </div>
-          <div className={styles.segmentedControl} role="group" aria-label="カレンダー表示">
-            <button type="button" aria-pressed={view === 'month'} className={view === 'month' ? styles.segmentActive : ''} onClick={() => setView('month')}>月</button>
-            <button type="button" aria-pressed={view === 'year'} className={view === 'year' ? styles.segmentActive : ''} onClick={() => setView('year')}>年</button>
-          </div>
+          <SegmentedControl
+            className={styles.segmentedControl}
+            aria-label="カレンダー表示"
+            items={[{ value: 'month', label: '月' }, { value: 'year', label: '年' }]}
+            value={view}
+            onValueChange={(value) => {
+              if (value === 'month' || value === 'year') setView(value)
+            }}
+            size="sm"
+          />
         </div>
 
         {view === 'month' ? (
