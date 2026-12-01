@@ -16,6 +16,7 @@ import {
   startOfYear,
 } from '../../utils/date'
 import styles from './RecordsOverview.module.css'
+import { useCountUp } from './useCountUp'
 
 type Range = { startDate: ISODate; endDate: ISODate }
 
@@ -68,10 +69,6 @@ function formatDuration(minutes: number) {
   return hours > 0 ? `${hours}時間${remainder}分` : `${remainder}分`
 }
 
-function formatPercent(value: number | null) {
-  return value === null ? '—' : `${Math.round(value * 100)}%`
-}
-
 function formatChange(change: number | null) {
   if (change === null) return null
   const percentagePoints = Math.round(change * 1000) / 10
@@ -113,6 +110,22 @@ function EyePair() {
   return <span className={styles.eyePair} aria-hidden="true"><i /><i /></span>
 }
 
+/** R04 / M05: 値が変わったら前の値から数えて動く */
+function AnimatedDuration({ minutes }: { minutes: number }) {
+  return <>{formatDuration(useCountUp(minutes))}</>
+}
+
+function AnimatedPercent({ ratio }: { ratio: number | null }) {
+  const value = useCountUp(ratio === null ? 0 : ratio * 100)
+  return <>{ratio === null ? '—' : `${Math.round(value)}%`}</>
+}
+
+function AnimatedChange({ change }: { change: number }) {
+  const value = useCountUp(Math.round(change * 1000) / 10)
+  const rounded = Math.round(value * 10) / 10
+  return <>{`${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}%`}</>
+}
+
 export function RecordsMetricSummary({ period }: { period: DistancePeriod }) {
   const state = useMiraStore()
   const today = dateFromDateTime(state.demoDateTime)
@@ -128,9 +141,9 @@ export function RecordsMetricSummary({ period }: { period: DistancePeriod }) {
       <div className={styles.metricValue}>
         <p className={styles.metricCaption}>目にやさしい距離の時間</p>
         <div className={styles.percentageSummary}>
-          <p className={styles.percentage}>{formatPercent(ratio)}</p>
+          <p className={styles.percentage}><AnimatedPercent ratio={ratio} /></p>
           {changeLabel && <p className={`${styles.comparison} ${roundedChange !== null && roundedChange < 0 ? styles.comparisonNegative : ''}`}>
-            <span>{previousLabel}</span><strong>{changeLabel}</strong>
+            <span>{previousLabel}</span><strong>{change === null ? changeLabel : <AnimatedChange change={change} />}</strong>
           </p>}
         </div>
       </div>
@@ -207,14 +220,14 @@ function DeviceUsageList() {
             <span className={styles.deviceDetails}>
               <span className={styles.deviceHeader}>
                 <span className={styles.deviceNameGroup}>{closeIsDominant && <AlertIcon />}<span className={styles.deviceName}>{device.name}</span><ChevronIcon className={styles.deviceChevron} /></span>
-                <span className={styles.goodTime}>{formatDuration(device.goodMin)}</span>
+                <span className={styles.goodTime}><AnimatedDuration minutes={device.goodMin} /></span>
               </span>
               <span className={styles.deviceUsageBar} aria-label={`目にやさしい距離 ${formatDuration(device.goodMin)}、近すぎる ${formatDuration(device.tooCloseMin)}、未計測 ${formatDuration(device.unmeasuredMin)}`}>
                 {device.goodMin > 0 && <i className={styles.goodSegment} style={{ flexGrow: device.goodMin }} />}
                 {device.tooCloseMin > 0 && <i className={styles.closeSegment} style={{ flexGrow: device.tooCloseMin }} />}
                 {device.unmeasuredMin > 0 && <i className={styles.unmeasuredSegment} style={{ flexGrow: device.unmeasuredMin }} />}
               </span>
-              <span className={styles.deviceSummary}><span>{formatDuration(device.totalMin)}のうち</span><span>目にやさしい距離</span></span>
+              <span className={styles.deviceSummary}><span><AnimatedDuration minutes={device.totalMin} />のうち</span><span>目にやさしい距離</span></span>
             </span>
           </div>
           {index < devices.length - 1 && <span className={styles.deviceDivider} />}
