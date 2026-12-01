@@ -69,7 +69,7 @@
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | DOING | family `fot-udkakugo-large-pr6n` を設定。R6に合わせInterと各画面を500/600へ統一中。Adobe kitのdomain allowlistと公開配信確認は未了 |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
-| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4はSonnetレーン待ち。R5はFigma `5:1750` のStatus Bar 402×62pxを実測し共通変数で除去。ローカル4タブは確認、recordsはR1統合後に再確認する。R6の500/600移行とcomputed監査は作業中 |
+| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R2 `nav-fix` とR3/R4 `home-ring` を統合。ローカル402×874で4タブの選択面、時計回りリング、中央揃えバッジを確認。R1 `records-fix`・T98 `carousel-2` は未統合。R5/R6の最終確認と公開確認は続行 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -100,9 +100,9 @@
 | 項目 | Figma MCP実測 | 結果 |
 |---|---|---|
 | R1 記録 | `5:1806`、402×874。status bar `5:1750` の高さ62px。下部device sheetの初期位置・日表示はSonnetレーンで修正中。 | **統合待ち**：Sonnet `records-fix`。 |
-| R2 ナビ | `1:3748`。外枠276×72、ボタン64×64、slot間隔4px。 | **統合待ち**：Sonnet `nav-fix`。 |
-| R3 リング | `5:1556`、リング200×200。向きはユーザー決定によりReactだけ12時始まり・時計回り。 | **統合待ち**：Sonnet `home-ring`。Figma/PFとの差は意図的。 |
-| R4 バッジ | `20:14931`、141×71。padding 20×14、gap8、角丸16/16/16/2、背景・strokeは白25%。 | **統合待ち**：Sonnet `home-ring`。 |
+| R2 ナビ | `1:3748`。外枠276×72、ボタン64×64、slot間隔4px。 | **統合・確認**：`sonnet/nav-fix`。4タブを402×874で順に選択し、選択丸が各アイコン中央に表示されることを確認。lane側では375px・PC縮小を含む順・逆・飛ばし移動も0〜1px以内と測定。 |
+| R3 リング | `5:1556`、リング200×200。向きはユーザー決定によりReactだけ12時始まり・時計回り。 | **統合・確認**：`sonnet/home-ring`。74%リングが12時から時計回りに伸びることを402×874で確認。Figma/PFとの差は意図的。 |
+| R4 バッジ | `20:14931`、141×71。padding 20×14、gap8、角丸16/16/16/2、背景・strokeは白25%。 | **統合・確認**：`sonnet/home-ring`。74%とラベルがバッジ内で上下中央にまとまることを402×874で確認。 |
 | R5 上部余白 | Status Bar `5:1750` はx=0,y=0,**402×62px**。home `5:1544` のrootは`pt-[62px]`。主要4画面は各402×874。 | **実装・暫定確認**：`--mira-status-bar-height:62px` と共通`--mira-top-inset`でステータス表示を除去。ローカル402×874でhome／records／medication／consultationへ遷移し、home・medication・consultationの上端を確認。recordsはR1統合後に再確認。診察の独自ステータス表示はコードに存在しない。 |
 | R6 ウェイト | `5:1544` 等のcontextでUD Shin Go Medium/Regular/DB、Inter Regular/Medium/Semi Bold/Boldを確認。 | **実装中**：ユーザー指定に合わせfont-weightトークンを500/600に統一し、Inter読み込みも500/600のみへ変更。全画面のcomputed監査と公開確認は未完了。 |
 
@@ -475,3 +475,15 @@
 - `index.html` に kit `sza7xlm` の非同期ローダーを追加。familyはユーザー提供の `fot-udkakugo-large-pr6n`、Interを優先し、UD family、OS fallbackの順に設定。R6に合わせ本文500／太字・見出し600の2トークンだけに統一し、`font-synthesis:none`を指定。
 - InterはGoogle Fonts CSS2で500/600だけを読み込む（font fileはリポジトリに入れない）。
 - Adobe Fontsのdomain allowlist登録は未確認。公開kitの配信確認、全画面のcomputed監査と文字幅・改行・行高の最終確認が残る。
+
+## 2026-12-01 20:13 JST T100 / T103 root checkpoint
+
+1. 実装した機能：T100のAdobe Fonts kit `sza7xlm` とFOT familyを設定し、R6のウェイトを本文500／太字・見出し600に統一。R5でFigma実測の上部62pxを共通CSS変数で詰め、記録シートも同じ量だけ調整。SonnetのR2ナビ、R3時計回りリング、R4バッジ中央揃えを統合。
+2. 動作確認済み：`npm run typecheck`、`npm run build`、`git diff --check`成功。ローカル402×874で4タブ遷移、各選択丸とアイコンの中心、ホーム74%リングの時計回り動作、バッジ内の中央配置を目視確認。
+3. 未実装・未確認：R1記録レーンとT98カルーセルは未統合。R1統合後に記録の初期シート位置とR5を再確認する。全画面のcomputed font監査、公開URLのAdobe Fonts適用、Safari／実機確認は未完了。
+4. Figmaとの差異：R5仕様書の概算54pxに対し、Status Bar `5:1750` の実測は62pxなので62pxを採用。R6ではFigmaの400/700指定をユーザー指定の500/600へ統一。
+5. 使用アセット：新規なし。
+6. データの矛盾：なし。
+7. 残っている問題：記録タブはR1統合前のため表示が崩れている。ビルドに539.99kBのchunk警告がある。
+8. 次に優先する作業：O-012の残り`records-fix`、`carousel-2`を統合してpushし、公開URLを確認。その後R5/R6の残検証を完了する。
+9. ユーザーへの依頼：Adobe Fonts kitの公開用allowlistに`hika0204.github.io`、ローカル確認用に`localhost`が登録されているか、公開確認時に確認が必要。
