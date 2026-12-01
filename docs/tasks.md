@@ -66,9 +66,10 @@
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
 | T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
-| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | DOING | family `fot-udkakugo-large-pr6n`、本文500・見出し600（ユーザー提供）。kitドメイン登録と配信確認は未了 |
+| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | DOING | family `fot-udkakugo-large-pr6n` を設定。R6に合わせInterと各画面を500/600へ統一中。Adobe kitのdomain allowlistと公開配信確認は未了 |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
+| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4はSonnetレーン待ち。R5はFigma `5:1750` のStatus Bar 402×62pxを実測し共通変数で除去。ローカル4タブは確認、recordsはR1統合後に再確認する。R6の500/600移行とcomputed監査は作業中 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -91,6 +92,19 @@
 | B3 やること | `5:1410`: card338×160、2行338×80、水平padding16px、区切り線0.5px rgba(1,0,53,.1)。scan row icon background48×48/icon24px、NEW11px。 | **修正・確認**：点眼とスキャンの2行を338×160の単一カードに表示。予約データ・診察画面の予約表示は維持し、予約行はホームToDoから除外。 |
 | B4 デバイス別 | `5:1429`: card370×263、radius24px。各行338px、icon48px、details274px、bar274×8px、summary13px。name16px/DB/tracking .48px、time20px + unit16px。スマホwarning icon13×13px。 | **修正・確認**：スマホの警告アイコン（目に近すぎる時間が良い時間を上回る場合）を表示。利用0分の端末は行を隠す。カード内の行・バー・補助テキスト寸法を402pxで確認。 |
 | B5 sheet top/handle | `5:1309`/`5:1540`: 引き上げtop y=99、handle x=174,y=8,w54,h4、radius2px。初期位置は`5:1575` y=562。 | **確認**：初期sheet y=562、展開sheet y=99.3、handle54×4で上8pxを402pxと390pxで確認。 |
+
+### T103 Figma MCP実測・項目別結果
+
+比較対象：`.agent-handoff/review-round2/` のスクリーンショット。Figmaは最新 `main`（0:1）を再取得。各R項目は修正・統合後に最終結果を記録する。
+
+| 項目 | Figma MCP実測 | 結果 |
+|---|---|---|
+| R1 記録 | `5:1806`、402×874。status bar `5:1750` の高さ62px。下部device sheetの初期位置・日表示はSonnetレーンで修正中。 | **統合待ち**：Sonnet `records-fix`。 |
+| R2 ナビ | `1:3748`。外枠276×72、ボタン64×64、slot間隔4px。 | **統合待ち**：Sonnet `nav-fix`。 |
+| R3 リング | `5:1556`、リング200×200。向きはユーザー決定によりReactだけ12時始まり・時計回り。 | **統合待ち**：Sonnet `home-ring`。Figma/PFとの差は意図的。 |
+| R4 バッジ | `20:14931`、141×71。padding 20×14、gap8、角丸16/16/16/2、背景・strokeは白25%。 | **統合待ち**：Sonnet `home-ring`。 |
+| R5 上部余白 | Status Bar `5:1750` はx=0,y=0,**402×62px**。home `5:1544` のrootは`pt-[62px]`。主要4画面は各402×874。 | **実装・暫定確認**：`--mira-status-bar-height:62px` と共通`--mira-top-inset`でステータス表示を除去。ローカル402×874でhome／records／medication／consultationへ遷移し、home・medication・consultationの上端を確認。recordsはR1統合後に再確認。診察の独自ステータス表示はコードに存在しない。 |
+| R6 ウェイト | `5:1544` 等のcontextでUD Shin Go Medium/Regular/DB、Inter Regular/Medium/Semi Bold/Boldを確認。 | **実装中**：ユーザー指定に合わせfont-weightトークンを500/600に統一し、Inter読み込みも500/600のみへ変更。全画面のcomputed監査と公開確認は未完了。 |
 
 ### T90 検証結果
 
@@ -458,6 +472,6 @@
 
 ## 2026-12-01 T100 Adobe Fonts
 
-- `index.html` に kit `sza7xlm` の非同期ローダーを追加。familyはユーザー提供の `fot-udkakugo-large-pr6n`、Interを優先し、UD family、OS fallbackの順に設定。weight tokenはRegular 400 / Medium 500 / Demi 600 / Bold 700のまま使い、`font-synthesis:none`を指定。
-- InterはGoogle Fonts CSS2で400/500/600/700を読み込む（font fileはリポジトリに入れない）。
-- Adobe Fontsのdomain allowlist登録は未確認。ローカルでkitがinactiveになった場合のfallback表示と全タブの文字幅・改行・行高をブラウザで確認する。
+- `index.html` に kit `sza7xlm` の非同期ローダーを追加。familyはユーザー提供の `fot-udkakugo-large-pr6n`、Interを優先し、UD family、OS fallbackの順に設定。R6に合わせ本文500／太字・見出し600の2トークンだけに統一し、`font-synthesis:none`を指定。
+- InterはGoogle Fonts CSS2で500/600だけを読み込む（font fileはリポジトリに入れない）。
+- Adobe Fontsのdomain allowlist登録は未確認。公開kitの配信確認、全画面のcomputed監査と文字幅・改行・行高の最終確認が残る。

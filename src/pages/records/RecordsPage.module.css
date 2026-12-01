@@ -46,7 +46,7 @@
 .profileName {
   color: var(--mira-color-white, #fff);
   font-size: 17px;
-  font-weight: var(--mira-font-weight-demi, 600);
+  font-weight: var(--mira-weight-strong);
   line-height: 1;
 }
 

@@ -103,7 +103,7 @@
   color: var(--mira-color-ink, #010035);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   line-height: 1;
   white-space: nowrap;
 }
@@ -157,7 +157,7 @@
   color: var(--mira-color-ink, #010035);
   font-family: var(--mira-font-family-latin, sans-serif);
   font-size: 32px;
-  font-weight: 700;
+  font-weight: var(--mira-weight-strong);
   line-height: 0.8;
   letter-spacing: -0.03em;
 }
@@ -169,7 +169,7 @@
   color: var(--mira-color-ink, #010035);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 11px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   white-space: nowrap;
 }
@@ -177,7 +177,7 @@
 .weekComparison > span:first-child {
   font-family: var(--mira-font-family-latin, sans-serif);
   font-size: 13px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   letter-spacing: -0.03em;
 }
 
@@ -197,7 +197,7 @@
   min-width: 0;
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 13px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   white-space: nowrap;
 }
@@ -297,7 +297,7 @@
   color: rgb(1 0 53 / 50%);
   font-family: var(--mira-font-family-latin, sans-serif);
   font-size: 10px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 10px;
 }
 
@@ -378,7 +378,7 @@
   color: var(--mira-color-ink, #010035);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   line-height: 1;
   letter-spacing: 0.03em;
   text-overflow: ellipsis;
@@ -391,7 +391,7 @@
   color: rgb(1 0 53 / 50%);
   font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
   font-size: 13px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -412,7 +412,7 @@
   color: #fff;
   font-family: var(--mira-font-family-latin, sans-serif);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
 }
 
@@ -464,7 +464,7 @@
   color: var(--mira-color-violet, #7565fb);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 13px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -577,7 +577,7 @@
   color: var(--mira-color-ink, #010035);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   line-height: 1;
   letter-spacing: 0.03em;
   text-overflow: ellipsis;
@@ -605,7 +605,7 @@
   color: var(--mira-color-violet, #7565fb);
   font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
   font-size: 20px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   letter-spacing: -0.03em;
   white-space: nowrap;
@@ -614,7 +614,7 @@
 .deviceGoodTime small {
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   letter-spacing: 0;
 }
 
@@ -656,7 +656,7 @@
   color: rgb(1 0 53 / 50%);
   font-family: var(--mira-font-family-japanese, sans-serif);
   font-size: 13px;
-  font-weight: var(--mira-font-weight-regular);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   white-space: nowrap;
 }

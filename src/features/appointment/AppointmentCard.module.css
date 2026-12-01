@@ -46,7 +46,7 @@
 
 .clinic {
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-heading);
 }
 
@@ -62,7 +62,7 @@
   margin-top: 6px !important;
   color: var(--mira-color-green);
   font-size: var(--mira-font-size-11);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .status i {
@@ -74,13 +74,13 @@
 
 .datetime {
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
 }
 
 .datetime small {
   font-size: var(--mira-font-size-10);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .none {
@@ -95,7 +95,7 @@
   background: linear-gradient(180deg, #9a8dff 0%, var(--mira-color-violet) 100%);
   color: var(--mira-color-white);
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-heading);
   text-align: center;
 }

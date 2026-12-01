@@ -45,7 +45,7 @@
   color: var(--mira-color-white);
   font-family: var(--mira-font-family-japanese);
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   line-height: var(--mira-line-height-tight);
   text-align: center;
   white-space: nowrap;

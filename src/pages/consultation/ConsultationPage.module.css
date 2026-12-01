@@ -34,7 +34,7 @@
   margin: 0;
   color: #fff;
   font-size: 32px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
   line-height: 1;
 }
@@ -145,7 +145,7 @@
   align-items: flex-start;
   justify-content: space-between;
   font-size: 14px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .cardTopline img {
@@ -169,13 +169,13 @@
 
 .reading {
   font-size: 13px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   letter-spacing: .03em;
 }
 
 .cardIdentity strong {
   font-size: 22px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: .03em;
 }
 
@@ -202,7 +202,7 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 15px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: .02em;
   transition: transform var(--mira-dur-fast) var(--mira-ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -290,7 +290,7 @@
   margin: 0;
   color: var(--mira-color-ink);
   font-size: 20px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
   line-height: 1.25;
 }
@@ -306,7 +306,7 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .sectionHeading button span {
@@ -359,7 +359,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 17px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: .01em;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -378,7 +378,7 @@
   margin-top: 8px;
   color: var(--mira-color-green);
   font-size: 12px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .reservationStatus i {
@@ -394,7 +394,7 @@
   gap: 4px;
   font-family: var(--mira-font-family-display);
   font-size: 21px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
   white-space: nowrap;
 }
@@ -402,7 +402,7 @@
 .appointmentDate small {
   font-family: var(--mira-font-family-japanese);
   font-size: 12px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .noAppointment {
@@ -425,7 +425,7 @@
   cursor: pointer;
   font-family: inherit;
   font-size: 15px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: .02em;
   transition: transform var(--mira-dur-fast) var(--mira-ease-out), opacity var(--mira-dur-fast) var(--mira-ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -486,7 +486,7 @@
   color: var(--mira-color-ink);
   font-family: var(--mira-font-family-display);
   font-size: 18px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .visionDate {
@@ -535,13 +535,13 @@
 .noteLabel {
   color: var(--mira-color-violet);
   font-size: 11px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .noteCard > p {
   margin: 6px 0 0;
   font-size: 14px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   line-height: 1.55;
 }
 
@@ -614,14 +614,14 @@
 .modalEyebrow {
   color: var(--mira-color-violet);
   font-size: 12px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .qrSheet h2,
 .noteSheet h2 {
   margin: 7px 0 0;
   font-size: 22px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
 }
 
@@ -666,7 +666,7 @@
   background: #e9f8ed;
   color: #14833b;
   font-size: 15px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .noteSheet {
@@ -684,7 +684,7 @@
   margin-top: 7px;
   color: var(--mira-color-ink-50);
   font-size: 12px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .noteSheet textarea {

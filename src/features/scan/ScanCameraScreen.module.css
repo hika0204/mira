@@ -73,7 +73,7 @@
 .iconBtn img { width: 24px; height: 24px; display: block; }
 .iconBtn .chevron { width: 32px; height: 32px; transform: rotate(180deg) scaleY(-1); }
 .titleBox { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.title { margin: 0; font-size: 16px; font-weight: var(--mira-font-weight-medium); line-height: 1; }
+.title { margin: 0; font-size: 16px; font-weight: var(--mira-weight-body); line-height: 1; }
 .steps { display: flex; gap: 4px; }
 .stepOn, .stepOff { width: 40px; height: 4px; border-radius: 32px; }
 .stepOn { background: #fff; }
@@ -106,6 +106,6 @@
   line-height: 1;
   text-align: center;
 }
-.status { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 24px; font-weight: var(--mira-font-weight-demi); }
-.sub { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 16px; font-weight: var(--mira-font-weight-medium); letter-spacing: 0.03em; color: rgb(255 255 255 / 50%); }
+.status { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 24px; font-weight: var(--mira-weight-strong); }
+.sub { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 16px; font-weight: var(--mira-weight-body); letter-spacing: 0.03em; color: rgb(255 255 255 / 50%); }
 .hint { margin: 0; font-size: 11px; color: rgb(255 255 255 / 40%); }

@@ -66,7 +66,7 @@
   margin: 0;
   color: var(--mira-color-ink);
   font-size: var(--mira-font-size-17);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-heading);
 }
 

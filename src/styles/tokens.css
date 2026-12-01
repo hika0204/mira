@@ -13,15 +13,14 @@
   --mira-color-surface: #f6f7fb;
   --mira-color-glass: rgb(255 255 255 / 25%);
   --mira-color-glass-strong: rgb(255 255 255 / 80%);
+  --mira-status-bar-height: 62px;
 
   /* Inter first, then Adobe Fonts kit sza7xlm, then platform fallbacks. */
   --mira-font-family-japanese: "Inter", "fot-udkakugo-large-pr6n", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
   --mira-font-family-latin: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
   --mira-font-family-display: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
-  --mira-font-weight-regular: 400;
-  --mira-font-weight-medium: 500;
-  --mira-font-weight-demi: 600;
-  --mira-font-weight-bold: 700;
+  --mira-weight-body: 500;
+  --mira-weight-strong: 600;
   font-synthesis: none;
 
   /* Pixel sizes and spacing observed in home frame 5:1544. */

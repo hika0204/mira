@@ -25,7 +25,7 @@
   margin: 0;
   color: #fff;
   font-size: 30px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -67,14 +67,14 @@
 .periodTitle strong {
   color: #fff;
   font-size: 32px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   letter-spacing: -0.04em;
   line-height: 1;
 }
 
 .periodTitle span {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
 }
 
 .segmentedControl {
@@ -115,7 +115,7 @@
   color: rgb(255 255 255 / 58%);
   font-family: var(--mira-font-family-latin);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
 }
 
@@ -173,7 +173,7 @@
   color: #fff;
   font-family: var(--mira-font-family-display);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   pointer-events: none;
 }
@@ -191,7 +191,7 @@
 .yearControls > span {
   color: #fff;
   font-size: 20px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
 }
 
 .monthControls button,
@@ -244,7 +244,7 @@
   color: #fff;
   font-family: var(--mira-font-family-latin);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   line-height: 1;
   text-align: center;
 }
@@ -373,7 +373,7 @@
   margin: 0;
   color: var(--mira-color-ink);
   font-size: 18px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: -0.03em;
 }
 
@@ -387,7 +387,7 @@
   background: transparent;
   color: #7565fb;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -454,7 +454,7 @@
 
 .doseCopy strong {
   font-size: 16px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   line-height: 1.2;
 }
 
@@ -572,7 +572,7 @@
   margin: 0;
   color: var(--mira-color-ink);
   font-size: 17px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   line-height: 1.25;
 }
 
@@ -598,14 +598,14 @@
 
 .remainingRow strong {
   font-size: 13px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   white-space: nowrap;
 }
 
 .remainingRow b {
   font-family: var(--mira-font-family-display);
   font-size: 25px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   letter-spacing: -0.04em;
 }
 
@@ -651,7 +651,7 @@
   background: linear-gradient(100deg, #8772ff, #7e79fa);
   color: #fff;
   font-size: 14px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   cursor: pointer;
 }
 
@@ -732,7 +732,7 @@
 .settingsHeader h1 {
   margin: 0;
   font-size: 24px;
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .settingsHeader > span {
@@ -790,7 +790,7 @@
   background: #fff;
   color: #7565fb;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
   cursor: pointer;
 }
 

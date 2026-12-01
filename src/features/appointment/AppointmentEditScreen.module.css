@@ -24,7 +24,7 @@
   margin: 0;
   color: var(--mira-color-white);
   font-size: var(--mira-font-size-17);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-heading);
 }
 
@@ -77,7 +77,7 @@
 .card h2 {
   margin: 0;
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .card p {
@@ -91,7 +91,7 @@
 
 .clinic {
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .doctor {
@@ -130,7 +130,7 @@
   border-radius: 16px;
   color: var(--mira-color-ink-50);
   font-size: var(--mira-font-size-13);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   text-align: center;
   transition: background var(--mira-dur-base) var(--mira-ease-inout), color var(--mira-dur-base) var(--mira-ease-inout);
 }
@@ -145,7 +145,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
 }
 
 .arrow {
@@ -179,7 +179,7 @@
   height: 38px;
   border-radius: 19px;
   font-size: var(--mira-font-size-13);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   text-align: center;
   transition: background var(--mira-dur-fast) var(--mira-ease-out), color var(--mira-dur-fast) var(--mira-ease-out);
 }
@@ -204,7 +204,7 @@
   border-radius: 12px;
   background: var(--mira-color-surface);
   font-size: var(--mira-font-size-13);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   text-align: center;
   transition: background var(--mira-dur-fast) var(--mira-ease-out), color var(--mira-dur-fast) var(--mira-ease-out);
 }
@@ -227,7 +227,7 @@
   background: linear-gradient(180deg, #9a8dff 0%, var(--mira-color-violet) 100%);
   color: var(--mira-color-white);
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   text-align: center;
 }
 
@@ -240,7 +240,7 @@
   height: 44px;
   color: #d6453d;
   font-size: var(--mira-font-size-13);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   text-align: center;
 }
 
@@ -261,7 +261,7 @@
   height: 48px;
   border-radius: 24px;
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   text-align: center;
 }
 

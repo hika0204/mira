@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 20:08 JST | Codex | 作業再開時にページ一覧を再取得。`main`（0:1）のトップレベル画面ID・寸法を確認し、home `5:1544` のデザインコンテキスト／スクリーンショットとStatus Bar `5:1750` のメタデータ／コンテキストを再取得。Status Barはx=0,y=0,402×62px、homeの上余白は62px。home `5:1544`、records `5:1806`、medication `18:4742`、consultation `20:11289` は402×874px。 |
 | 2026-12-01 19:29 JST | Codex | T100着手時にページ一覧（`main` 0:1）とトップレベルフレームを再取得。home 5:1544、records 5:1806、medication 18:4742、consultation 20:11289 はすべて402×874で維持。4画面のdesign context／スクリーンショットと文字スタイルを再確認し、A P-OTF UD Shin Go Pr6N R/M/DB、Inter Regular/Medium/Semi Bold/Boldを観測。Adobe kitはユーザー指定のFOT-UDKakugoへ差し替え、既存Figmaウェイト差は維持する。 |
 | 2026-12-01 18:41 JST | Codex | `main` ページの目薬月カレンダー（18:4742）を再確認。使用中の目薬カード `Medication Summary` 内 `Product Image`（18:5189）は128×128px、角丸16px、object-cover。ユーザー提供の点眼製品画像をこの領域へ割り当てた。 |
 | 2026-12-01 19:16 JST | Codex | T99用に `home` のToDo／デバイス（5:1410、5:1429）と読み取り結果（20:14251）を再取得し、各アイコン枠とサイズを確認。各SVG素材は24×24の原寸を保持して使う。 |
@@ -110,8 +111,14 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 ## T100 タイポグラフィ再確認（2026-12-01 19:29 JST）
 
 - 最新のFigmaページ一覧は `main`（0:1）の1ページ。トップレベルの対象フレームIDは維持され、home `5:1544`、records day `5:1806`、medication `18:4742`、consultation `20:11289` はすべて402×874。
-- 各画面のFigma contextを再取得。ホームと記録のプロフィール名はUD Shin Go Medium、点眼セレクターはUD Shin Go Medium、年表示はInter Semi Bold、診察券のラベル／氏名はUD Shin Go Regularのレイヤーを確認。Figma既存のRegular/Semi Bold/Bold指定は保持し、ユーザー指定の本文500・見出し600を共通の基準にする。
+- 各画面のFigma contextを再取得。ホームと記録のプロフィール名はUD Shin Go Medium、点眼セレクターはUD Shin Go Medium、年表示はInter Semi Bold、診察券のラベル／氏名はUD Shin Go Regularのレイヤーを確認。R6以降はユーザー指定の本文500・太字／見出し600を全画面で優先する。
 - 実装familyはユーザー提供の `fot-udkakugo-large-pr6n` に変更。Figmaの現行指定ファミリーと異なるため、画面全体の文字幅・改行位置はローカル表示確認後にtasksへ結果を記録する。
+
+## T103 R5 Figma実測（2026-12-01 20:08 JST）
+
+- Figmaページ `main`（`0:1`）のStatus Bar `5:1750` は x=0, y=0, **402×62px**。home `5:1544` のrootも `pt-[62px]` を持ち、ヘッダー `5:1546` はその下に配置される。
+- 対象画面はhome `5:1544`、records `5:1806`、medication `18:4742`、consultation `20:11289`（すべて402×874px）。実装ではアプリ内のiOSステータス表示を置かず、62px分を詰める。iPhoneのSafe Area分だけは保持する。
+- R5では画面上端からの共通シフトをCSS変数 `--mira-top-inset` で行い、画面下端は維持する。診察画面に独自の時刻表示は見つからず、追加削除は不要。
 
 ## PF参照フレーム（旧ファイル `9AE2zyceyqWyfGdOfHOfKk`）
 

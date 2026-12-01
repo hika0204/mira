@@ -59,7 +59,7 @@
   color: #fff;
   font-family: var(--mira-font-family-display);
   font-size: 13px;
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   line-height: 1;
   pointer-events: none;
 }

@@ -199,7 +199,7 @@
   margin: 0;
   color: var(--mira-color-white);
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   line-height: 1.5;
   letter-spacing: 1px;
   text-align: center;
@@ -237,7 +237,7 @@
 .badgeNumber {
   font-family: var(--mira-font-family-latin);
   font-size: var(--mira-font-size-32);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   line-height: var(--mira-line-height-tight);
   font-variant-numeric: tabular-nums;
 }
@@ -245,13 +245,13 @@
 .badgePercent {
   font-family: var(--mira-font-family-latin);
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-demi);
+  font-weight: var(--mira-weight-strong);
   line-height: var(--mira-line-height-tight);
 }
 
 .badgeCaption {
   font-size: var(--mira-font-size-12);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   letter-spacing: 0.6px;
   line-height: var(--mira-line-height-tight);
   white-space: nowrap;
@@ -312,7 +312,7 @@
 
 .hintTitle {
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   line-height: var(--mira-line-height-copy);
 }
 
@@ -325,7 +325,7 @@
 .hintAction {
   margin-top: 12px;
   font-size: var(--mira-font-size-12);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

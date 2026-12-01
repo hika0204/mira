@@ -14,10 +14,15 @@
 body {
   color: var(--mira-color-ink);
   font-family: var(--mira-font-family-japanese);
-  font-weight: var(--mira-font-weight-medium);
+  font-weight: var(--mira-weight-body);
+}
+
+.appShell :is(h1, h2, h3, h4, h5, h6, b, strong) {
+  font-weight: var(--mira-weight-strong);
 }
 
 .appShell {
+  --mira-top-inset: calc(env(safe-area-inset-top, 0px) - var(--mira-status-bar-height));
   box-sizing: border-box;
   display: flex;
   flex: none;
@@ -39,7 +44,9 @@ body {
 .homeScroll {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  inset: var(--mira-top-inset) 0 0;
+  box-sizing: border-box;
+  height: calc(100% - var(--mira-top-inset));
   overflow: clip;
   padding-top: 142px;
   padding-bottom: 128px;
@@ -57,6 +64,29 @@ body {
 
 .homeScroll > section:first-child {
   margin-top: 0;
+}
+
+.appShell[data-screen='home'] > header[data-node-id='5:1546'] {
+  top: calc(var(--mira-status-bar-height) + var(--mira-top-inset));
+}
+
+.appShell[data-screen='records'] > :first-child,
+.appShell[data-screen='medication'] > :first-child,
+.appShell[data-screen='medication-settings'] > :first-child,
+.appShell[data-screen='appointment-edit'] > :first-child,
+.appShell[data-screen='appointment-online'] > :first-child,
+.appShell[data-screen='vision-history'] > :first-child,
+.appShell[data-screen='vision-detail'] > :first-child,
+.appShell[data-screen='scan-camera'] > :first-child,
+.appShell[data-screen='scan-result'] > div > :first-child {
+  top: var(--mira-top-inset);
+  bottom: 0;
+  height: calc(100% - var(--mira-top-inset));
+}
+
+.appShell[data-screen='records'] [data-node-id='5:2211'] {
+  top: calc(103px + var(--mira-top-inset));
+  height: calc(100% - 103px - var(--mira-top-inset));
 }
 
 .appShell[data-screen='home'] > .homeScroll,

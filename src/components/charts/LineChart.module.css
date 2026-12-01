@@ -19,7 +19,7 @@
 .meanLabel {
   fill: rgb(255 255 255 / 88%);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: var(--mira-weight-body);
 }
 
 .axisValue {
@@ -110,13 +110,13 @@
 .tooltip text {
   fill: #fff;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--mira-weight-strong);
   pointer-events: none;
 }
 
 .tooltip .tooltipSecondary {
   font-size: 9px;
-  font-weight: 400;
+  font-weight: var(--mira-weight-body);
 }
 
 .tooltip:focus-visible rect {
@@ -125,7 +125,7 @@
 
 .meanLabel {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--mira-weight-body);
 }
 
 @keyframes draw-line {
