@@ -325,9 +325,10 @@
   height: 258px;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
-  background: rgb(249 248 255 / 90%);
+  background: rgb(255 255 255 / 80%);
   color: var(--mira-color-ink);
-  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   transition: height var(--mira-dur-base) var(--mira-ease-sheet);
 }
 
@@ -418,18 +419,19 @@
 }
 
 .doseList {
-  overflow: hidden;
+  padding-inline: 16px;
   border-radius: 16px;
   background: #fff;
 }
 
 .doseRow {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 80px;
   align-items: center;
   gap: 16px;
-  padding: 12px 16px;
+  padding: 16px 0;
   border: 0;
   background: #fff;
   color: var(--mira-color-ink);
@@ -439,15 +441,14 @@
   transition: background-color var(--mira-dur-fast) ease, opacity var(--mira-dur-fast) ease;
 }
 
-.doseRow + .doseRow::before {
+.doseRow:not(:last-child)::after {
   position: absolute;
-  height: 1px;
-  margin-top: -80px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.5px;
+  background: rgb(1 0 53 / 10%);
   content: '';
-}
-
-.doseRow:not(:last-child) {
-  border-bottom: 1px solid rgb(1 0 53 / 6%);
 }
 
 .doseIcon {
@@ -554,11 +555,18 @@
 
 .medicineCard {
   display: flex;
-  min-height: 144px;
+  flex-direction: column;
   gap: 16px;
+  overflow: hidden;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: 24px;
   background: #fff;
+}
+
+.medicineSummary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .productImageWrap {
@@ -573,7 +581,13 @@
   background: linear-gradient(135deg, #edeaff, #f8f7ff);
 }
 
-.productImageWrap img {
+.productImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholderImage {
   width: 88px;
   height: 88px;
   object-fit: contain;
@@ -600,7 +614,7 @@
 .medicineInfo h3 {
   margin: 0;
   color: var(--mira-color-ink);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: var(--mira-weight-strong);
   line-height: 1.25;
 }
@@ -667,6 +681,12 @@
   font-size: 11px;
 }
 
+.appointmentAction {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .onlineLink {
   display: flex;
   width: 100%;
@@ -674,18 +694,21 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 12px;
+  padding: 16px 0;
+  overflow: hidden;
   border: 0;
-  border-radius: 14px;
-  background: linear-gradient(100deg, #8772ff, #7e79fa);
+  border-radius: 16px;
+  background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff;
+  box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
+  line-height: 1;
   color: #fff;
   font-size: 14px;
   font-weight: var(--mira-weight-body);
   cursor: pointer;
 }
 
-.onlineLink > span {
-  font-size: 17px;
+@supports (corner-shape: squircle) {
+  .doseList, .medicineCard, .onlineLink { corner-shape: squircle; }
 }
 
 .expanded .pageHeader {
@@ -925,9 +948,8 @@
     height: 6px;
   }
 
-  .medicineCard {
+  .medicineSummary {
     gap: 10px;
-    padding: 12px;
   }
 
   .productImageWrap {
@@ -940,8 +962,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 12px 0 0;
+  gap: 8px;
+  margin: 0;
   color: #7565fb;
-  font-size: 12px;
+  font-size: 13px;
 }
