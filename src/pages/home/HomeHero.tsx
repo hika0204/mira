@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Glass } from 'glisse'
 import { selectGoodRatio } from '../../store/selectors'
@@ -61,7 +61,8 @@ function useAnimatedRatio(ratio: number | null, profileId: string, reducedMotion
   const [progress, setProgress] = useState(0)
   const [percent, setPercent] = useState<number | null>(null)
 
-  useEffect(() => {
+  // 切替時に旧値のまま1フレーム描かれて 0 に戻る「始点の飛び」を防ぐため、描画前に 0 へ戻す
+  useLayoutEffect(() => {
     const targetPercent = ratio === null ? null : Math.round(ratio * 100)
     if (reducedMotion || targetPercent === null) {
       setProgress(ratio ?? 0)
@@ -284,8 +285,10 @@ function DistanceBadge({ percent }: { percent: number | null }) {
       }
     >
       <div className={styles.badgeValue} aria-hidden="true">
-        <span className={styles.badgeNumber}>{value}</span>
-        <span className={styles.badgePercent}>%</span>
+        <span className={styles.badgeLine}>
+          <span className={styles.badgeNumber}>{value}</span>
+          <span className={styles.badgePercent}>%</span>
+        </span>
       </div>
       <span className={styles.badgeCaption}>目にやさしい距離</span>
     </Glass>
