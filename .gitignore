@@ -4,3 +4,7 @@ dist
 *.local
 /”/
 /app_portfolio.pdf
+
+# 並行開発のロック・連絡（docs/parallel-dev.md）
+/.agent-locks/
+/.agent-handoff/

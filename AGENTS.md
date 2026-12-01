@@ -778,17 +778,16 @@ mira/
 └── vite.config.ts
 
 
-## 15. 開発体制（2026-12-01確定）
+## 15. 開発体制（2026-12-01 更新）
 
-- 実装：codex_luna が担当する。2026-12-01（ユーザー承認）以降は、
-  luna が統合役になり、サブエージェントを上限数まで起動して並行実装する。
-  担当の分け方は docs/luna-parallel-plan.md に従う。
-- PM・レビュー：Claude Code が手順書・タスク・受け入れ確認を担当する。
+- PM・レビュー：Claude Code（Opus 5.5）。手順書・割り当て・受け入れ確認を担当し、`src/` は書かない。
+- 実装：codex_luna（サブエージェント含む）と Claude Code（Sonnet 5.5）のセッション。
+  1エージェント＝1レーン。レーンの割り当て・書いてよいファイル・ロック・連絡方法は
+  **docs/parallel-dev.md** に従う。
+- 統合役：codex_luna（親）だけが `main` にマージ・pushする。他の実装エージェントは
+  ローカルのレーン用ブランチ（`agent/<lane>`／`sonnet/<lane>`）で作業し、pushしない。
 - デザイン：ユーザーが新Figmaへ画面を移行しながらプロトタイプを作る。
-- 公開ブランチは `main` 1本。サブエージェントはローカルのworktree（`agent/<レーン名>`）で作業し、
-  統合役の luna だけが `main` へマージ・pushする。agent ブランチはpushしない。
-- 作業の進め方は docs/luna-runbook.md、
-  タスクの順番と状態は docs/tasks.md に従う。
+- 作業の進め方は docs/luna-runbook.md、タスクの状態は docs/tasks.md に従う。
 
 以下の「並行開発」の記述は、将来エージェントを増やす場合の
 参考として残す。今回の担当分けには使わない。
