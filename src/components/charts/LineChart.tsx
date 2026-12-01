@@ -149,7 +149,7 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
             y={Math.max(10, yForValue(selectedPoint.value) - 45)}
             width="82"
             height="37"
-            rx="9"
+            rx="8"
           />
           <text
             x={Math.min(CHART_WIDTH - 84, Math.max(2, xForAge(selectedPoint.age) - 41)) + 41}

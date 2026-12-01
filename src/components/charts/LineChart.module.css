@@ -10,7 +10,7 @@
 
 .gridLine {
   stroke: rgb(255 255 255 / 38%);
-  stroke-width: 0.8;
+  stroke-width: 1;
 }
 
 .axisValue,
@@ -18,21 +18,21 @@
 .futureAge,
 .meanLabel {
   fill: rgb(255 255 255 / 88%);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
 }
 
 .axisValue {
-  fill: rgb(255 255 255 / 76%);
+  fill: rgb(255 255 255 / 50%);
 }
 
 .axisAge {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .futureAge {
-  fill: rgb(255 255 255 / 46%);
-  font-size: 12px;
+  fill: rgb(255 255 255 / 50%);
+  font-size: 13px;
 }
 
 .meanLine {
@@ -102,20 +102,21 @@
 }
 
 .tooltip rect {
-  fill: #7565fb;
-  stroke: rgb(255 255 255 / 94%);
-  stroke-width: 0.8;
+  fill: rgb(255 255 255 / 25%);
+  stroke: #fff;
+  stroke-width: 1;
 }
 
 .tooltip text {
   fill: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: var(--mira-weight-strong);
   pointer-events: none;
 }
 
 .tooltip .tooltipSecondary {
-  font-size: 9px;
+  fill: rgb(255 255 255 / 75%);
+  font-size: 11px;
   font-weight: var(--mira-weight-body);
 }
 
@@ -124,7 +125,8 @@
 }
 
 .meanLabel {
-  font-size: 11px;
+  fill: #fff;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
 }
 
