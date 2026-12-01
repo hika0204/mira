@@ -7,16 +7,18 @@
 | ナビ 1:3749 | #010035 10%、白25% inside 1px、角999/smoothing0、Glass Frost20、Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 276×72 gap4 padding0 clip | 276×72、同fill/stroke、radius36、blur20 | 色・形は一致、Glisseの角36は72px高の半円として代替、追加rimは要確認 |
 | 選択・非選択ナビ | 白100%・紫icon／#010035 25%・白icon、各64×64角99 | gap4 | 64×64、同色 | 選択色・非選択色を確認 |
 | icon-btn 5:1267 | 白25%、白25% inside 1px、角32/smoothing0、Glass Frost15 Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 48×48 gap0 padding0 clip off | 48×48 同fill/stroke、radius32、blur15、overflow visible、gap8 | 色・寸法一致、Glisseのハイライト／外周0.5pxは近似、gap差あり |
-| ホームバッジ 20:14931 | 白25%、白25% inside1、角16/16/16/2 smoothing60%、Glass Frost15他icon-btn同 | 141×71 gap8 padding14/20 clip off | 141×71、同色・角、blur15、gap8 padding13/19 clip | inside strokeの寸法分をpaddingから減算。clip差あり |
+| ホームバッジ 20:14931 | 白25%、白25% inside1、角16/16/16/2 smoothing60%、Glass Frost15他icon-btn同 | 141×71 gap8 padding14/20 clip off | WebKit/Chromium 141×71、同fill/stroke/radius・blur15・gap8・padding13/19・overflow visible。値56×23/説明101×12 | Figmaのinside stroke分だけpadding減算。文字値56.72×23／100.81×12と最大1px未満差（3c5f2aa）、屈折・smoothing近似 |
 | ホームsheet 5:1575 | 白80%、strokeなし、角32/32/0/0 smoothing60%、blur30 | 402×312 gap32 padding32/16/128/16 clip | 390幅 白80% blur30 同角、overflow hidden | 色・blur一致、寸法は可変、smoothing代替 |
 | 記録sheet 5:2211 | 白80%、strokeなし、角32/32/0/0 smoothing60%、blur30、gap32 padding32/16/128/16 clip off | 可変 | WebKit/Chromium 390幅で白80%、blur30、角32、gap32。overflow hidden/clip-path | 値を修正（6e5d3ea/2e58689）。clip offとの差はシートのドラッグ/スクロール機構のため維持 |
 | 目薬sheet 18:5168 | #FFFFFF 80%、strokeなし、角32/32/0/0 smoothing60%、blur30（ユーザー指定）、clip off | 可変 | #FFFFFF 80%、blur30、角32/32/0/0、clip off | 指定値一致（90f9413）。smoothingは通常radius近似 |
 | シートハンドル 5:1749 / 5:2392 | #000135 25%、54×4、角2 | clip true | WebKit/Chromium 54×4、#000135 25%、角2 | Figma値一致（2e58689、home checkを追加監査中） |
-| ホーム記録カード 5:1581 | 白、角16 smoothing60%、stroke/effectなし | 370×108 gap12 padding16 clip | 358×108、白、角16 gap12 padding16 clip | 可変幅・smoothing代替 |
+| ホーム記録カード 5:1581 | 白、角16 smoothing60%、stroke/effectなし | 370×108 gap12 padding16 clip | WebKit/Chromium 390幅358×108、白・角16・gap12・padding16。score32px/%24px | widthはresponsive。score表示はFigmaサイズ値へ調整（3c5f2aa）、smoothing通常radius |
+| ホームtimeline 5:1595/1596 | track24px高、gap4、紫/橙・未計測#01003525%・未来線#01003520% 2px/gap4 | 402幅338×38、clip | 390幅326×38、track326×24、labels高10、紫白下地＋inner white50% blur5 | 色・track/effect修正（3c5f2aa）。実データ連動のためFigma固定segment長17/53/35/115とは異なる |
 | ToDoカード 5:1676 | 白、角16 smoothing60% | 370×160 gap0 padding0/16 clip off、各行80px | 390px WebKit/Chromiumで358×160、角16 padding0/16 clip visible | 高さ・clipを修正（8bd6e6d）。402pxで370×160 |
 | ToDo未チェック I5:1677;35297:53828 | #F6F7FB、#010035 25% inside1、角16 | 32×32 clip | 32×32、同fill/stroke/角 | 一致 |
+| ToDoチェック済 1:4544/1:4553 | #35C759 10%、緑1px stroke、16×16 check、文字25%・取り消し線 | icon32×32、ToDo行326×80 gap16 | WebKit/Chromium 32×32、#35C75910、緑stroke、check16×16、文字25%・line-through | Figma値一致（3c5f2aa）。汎用病院iconはタスク種別のpipette/scan iconを維持 |
 | デバイスカード 5:1695 | 白、角24 smoothing60% | 370×263 gap16 padding20/16 clip、各行53px | 390px WebKit/Chromiumで358×263、白、角24 gap16 padding20/16 clip hidden | 行高・区切り線を修正（8bd6e6d）。402pxで370×263 |
-| デバイスバー 5:1706 | 高8 gap4、紫50%→100%と#FFA100、角32 smoothing60% | 幅274 clip | 幅262×8 gap4、角100、背景#F6F7FB | 可変幅。色・gradient追加比較待ち |
+| デバイスバー 5:1706 | 高8 gap4、紫50%→100%と#FFA100、角32 smoothing60% | 幅274 clip | WebKit/Chromium 390幅262×8 gap4、紫50%→100%＋#FFA100、角32、紫線下地白 | fill/角を修正（3c5f2aa）。幅はresponsive、区間長は記録データに連動 |
 | 記録selector 5:2080 | 白25%、角20 smoothing60%、Glass Frost15 Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 370×40 gap0 padding4 clip | WebKit/Chromium 390幅358×40、白25%、角20 blur15 padding4 clip、対応環境はsquircle | 値・clip一致（6e5d3ea、2e58689）。Safariは通常radius代替 |
 | 記録棒／凡例 5:2110/2111/2112/18:3601〜3603/2173 | 白／#FFA100、棒角3.965 smoothing60%、gap2；凡例8×8角2 | 日幅13.667、凡例8×8 | WebKit/Chromium 390幅の日棒14.33・週棒24、角4・gap2、白／橙；凡例8×8角2 | 色・角・gap一致、responsive幅。新Figmaの未計測縞は識別不能 |
 | 記録吹き出し 5:2184 | 白25%・白25% inside1・角32 smoothing0、Glass Frost15他icon-btn同 | 290×40 padding0 clip off | 390pxで278×40、白25%・白25% border・角32・blur15・padding0 | 指定値一致（6adffb4）、Glassの屈折はGlisse近似 |
