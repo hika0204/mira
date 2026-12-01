@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
 import { SCAN_FOLLOW_UPS, SCAN_SAMPLE, scanAsset } from './scanSample'
+import { applyScanTodos } from './applyScanTodos'
 import styles from './ScanResultScreen.module.css'
 
 type EyeValues = { right: string; left: string }
@@ -46,11 +47,13 @@ function ValueInput({ value, onChange, label, invalid }: { value: string; onChan
 /** 画面ID: `scan-result`。読み取り結果の確認・修正・やることリスト追加・登録。 */
 export function ScanResultScreen() {
   const s = SCAN_SAMPLE
+  const profile = useMiraStore((state) => state.profiles.find((x) => x.id === state.activeProfileId))
+  const profileId = profile?.id ?? 'yuki'
   const [examDate, setExamDate] = useState<string>(s.examDate)
   const [uncorrected, setUncorrected] = useState<EyeValues>({ right: fmt(s.uncorrected.right), left: fmt(s.uncorrected.left) })
   const [corrected, setCorrected] = useState<EyeValues>({ right: fmt(s.corrected.right), left: fmt(s.corrected.left) })
   const [glasses, setGlasses] = useState<EyeValues>({ right: fmt(s.glasses.right), left: fmt(s.glasses.left) })
-  const [follow, setFollow] = useState<Record<string, boolean>>({ submit: true, bedtime: true, reserve: true })
+  const [follow, setFollow] = useState<Record<string, boolean>>({ submit: true, reserve: true })
   const [registered, setRegistered] = useState(false)
 
   const parsed = {
@@ -62,14 +65,19 @@ export function ScanResultScreen() {
   const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(examDate)
   const disabled = invalid || dateInvalid || registered
 
+  const goMedication = () => {
+    const { switchTab, pushScreen } = useMiraStore.getState()
+    switchTab('medication')
+    pushScreen('medication-settings')
+  }
   const back = () => useMiraStore.getState().popScreen()
 
   const register = () => {
     if (disabled) return
     const clean = (g: { right: number | null | undefined; left: number | null | undefined }) => ({ right: g.right ?? null, left: g.left ?? null })
     const record: VisionRecord = {
-      id: `${s.profileId}_${examDate}_clinic`,
-      profileId: s.profileId,
+      id: `${profileId}_${examDate}_clinic`,
+      profileId,
       examDate,
       source: 'clinic',
       clinicName: s.clinicName,
@@ -78,23 +86,17 @@ export function ScanResultScreen() {
       glasses: clean(parsed.glasses),
       registeredVia: 'scan',
     }
-    // 同じ id は上書きされ、履歴は増えない
+    // 同じ検査（同じ id）の再登録では履歴を増やさず上書きする
+    const todos: Todo[] = SCAN_FOLLOW_UPS.filter((t) => follow[t.key]).map((t) => ({
+      id: `${profileId}_scan_${examDate}_${t.key}`,
+      profileId,
+      kind: 'scanFollowUp',
+      title: t.title,
+      date: useMiraStore.getState().demoDateTime.slice(0, 10),
+      done: false,
+    }))
     useMiraStore.getState().addVisionRecordFromScan(record)
-
-    // TODO(root): addVisionRecordFromScan(record, { todos }) に移す（現在のストアは todo を受け取らない）。
-    useMiraStore.setState((state) => {
-      const date = state.demoDateTime.slice(0, 10)
-      const ids = SCAN_FOLLOW_UPS.map((t) => `${s.profileId}_scan_${examDate}_${t.key}`)
-      const keep = state.todos.filter((t) => !ids.includes(t.id))
-      const added: Todo[] = SCAN_FOLLOW_UPS.filter((t) => follow[t.key]).map((t) => {
-        const id = `${s.profileId}_scan_${examDate}_${t.key}`
-        const prev = state.todos.find((x) => x.id === id)
-        return { id, profileId: s.profileId, kind: 'scanFollowUp', title: t.title, date, done: prev?.done ?? false }
-      })
-      // シードの「眼科検診の結果を登録」は登録済みにする
-      const todos = keep.map((t) => (t.kind === 'scanFollowUp' && t.profileId === s.profileId && t.title === '眼科検診の結果を登録' ? { ...t, done: true } : t))
-      return { todos: [...todos, ...added] }
-    })
+    applyScanTodos(profileId, todos)
 
     setRegistered(true)
     window.setTimeout(back, 900)
@@ -170,13 +172,18 @@ export function ScanResultScreen() {
                     <span className={styles.itemIcon}><img src={scanAsset('icon-smartphone.svg')} alt="" width={24} height={24} /></span>
                     <div className={styles.itemText}>
                       <p className={styles.itemTitle}>{t.title}</p>
-                      <p className={styles.itemNote}>{t.note}</p>
+                      <p className={styles.itemNote}>{t.note.replace('ゆき', profile?.displayName ?? 'ゆき')}</p>
                     </div>
                   </div>
                   <Toggle on={follow[t.key]} label={t.title} onChange={() => setFollow((f) => ({ ...f, [t.key]: !f[t.key] }))} />
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className={styles.medNote}>
+            <p>点眼の予定は目薬タブで確認・設定してください（報告書には処方が書かれていないため、ここでは追加しません）。</p>
+            <button type="button" onClick={goMedication}>点眼の設定を開く</button>
           </div>
 
           <button className={`${styles.submit} ${registered ? styles.submitDone : ''}`} type="button" disabled={disabled && !registered} onClick={register}>

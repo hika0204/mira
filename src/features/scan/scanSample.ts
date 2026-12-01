@@ -1,7 +1,6 @@
 // TODO(root): data-schema の `src/data/scanSample.ts` ができたらそちらに移す。
 // デモスキャン用に「読み取ったことにする」結果。受診報告書に記載のある項目だけを持つ（処方情報は含めない）。
 export const SCAN_SAMPLE = {
-  profileId: 'yuki' as const,
   examDate: '2026-10-27',
   clinicName: 'さくら眼科',
   uncorrected: { right: 0.8, left: 0.7 },
@@ -10,15 +9,15 @@ export const SCAN_SAMPLE = {
 }
 
 export interface ScanFollowUpTemplate {
-  key: 'submit' | 'bedtime' | 'reserve'
+  key: 'submit' | 'reserve'
   title: string
   note: string
 }
 
-// Figma 20:14251 の文言
+// Figma 20:14251 の文言。報告書に書かれた内容（担任への提出・再診の目安）だけを ToDo にする。
+// 点眼は報告書に処方が無いため、スキャンからは作らない（目薬タブで利用者が設定する）。
 export const SCAN_FOLLOW_UPS: ScanFollowUpTemplate[] = [
   { key: 'submit', title: '受診報告書を担任に提出', note: '用紙をゆきに持たせる' },
-  { key: 'bedtime', title: '寝る前の点眼', note: '毎晩21:00ごろにお知らせ' },
   { key: 'reserve', title: '次の診断を予約', note: '医師の目安は3か月後' },
 ]
 
