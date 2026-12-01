@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import Pressable from '../../components/common/Pressable'
 import DemoResetSheet from '../../components/common/DemoResetSheet'
 import { useSheetDrag } from '../../components/common/useSheetDrag'
@@ -11,7 +12,34 @@ import styles from './HomeDetails.module.css'
 
 const DAY_START_HOUR = 6
 const DAY_END_HOUR = 24
+const TIMELINE_MINUTES = (DAY_END_HOUR - DAY_START_HOUR) * 60
 const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
+
+type TimelineStatus = 'good' | 'tooClose' | 'unmeasured' | 'future'
+interface TimelineSegment {
+  status: TimelineStatus
+  start: number
+  end: number
+}
+
+interface HomeDragAnchor {
+  pointerId: number
+  startY: number
+  startOffset: number
+  expandedOffset: number
+  scale: number
+}
+
+function appendTimelineSegment(segments: TimelineSegment[], status: TimelineStatus, start: number, duration: number) {
+  if (duration <= 0) return
+  const end = start + duration
+  const last = segments.at(-1)
+  if (last?.status === status && last.end === start) {
+    last.end = end
+    return
+  }
+  segments.push({ status, start, end })
+}
 
 function formatDuration(minutes: number) {
   const safeMinutes = Math.max(0, Math.round(minutes))
@@ -85,6 +113,7 @@ const RAISED_SHEET_TOP = 99 // Figma 5:1278
 /** H07 「直近の記録」シート。ドラッグ処理は共通フックに集約する。 */
 function useHomeSheet() {
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const dragAnchor = useRef<HomeDragAnchor | null>(null)
   const [stage, setStage] = useState<SheetStage>('normal')
   const [sheetHeight, setSheetHeight] = useState<number | undefined>()
   const sheet = useSheetDrag<HTMLElement>({
@@ -118,12 +147,63 @@ function useHomeSheet() {
     if (stage === 'normal' && scrollerRef.current) scrollerRef.current.scrollTop = 0
   }, [stage])
 
+  const setHeroOpacity = useCallback((progress: number) => {
+    const element = sheet.ref.current
+    const homeScroll = element?.closest<HTMLElement>('.homeScroll')
+    if (!homeScroll) return
+    homeScroll.style.setProperty('--home-hero-opacity', String(1 - Math.max(0, Math.min(1, progress))))
+  }, [sheet.ref])
+
+  useEffect(() => {
+    setHeroOpacity(stage === 'raised' ? 1 : 0)
+  }, [setHeroOpacity, stage])
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const element = sheet.ref.current
+    if (!element || (stage === 'raised' && (scrollerRef.current?.scrollTop ?? 0) > 0)) return
+    const expandedOffset = -Math.max(0, element.offsetTop - RAISED_SHEET_TOP)
+    const bounds = element.getBoundingClientRect()
+    const scale = bounds.width / element.offsetWidth || 1
+    const currentOffset = Number.parseFloat(getComputedStyle(element).getPropertyValue('--sheet-offset'))
+    dragAnchor.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startOffset: Number.isFinite(currentOffset) ? currentOffset : stage === 'raised' ? expandedOffset : 0,
+      expandedOffset,
+      scale,
+    }
+    element.closest<HTMLElement>('.homeScroll')?.setAttribute('data-sheet-dragging', 'true')
+    sheet.handlers.onPointerDown(event)
+  }
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    sheet.handlers.onPointerMove(event)
+    const anchor = dragAnchor.current
+    if (!anchor || anchor.pointerId !== event.pointerId) return
+    const offset = Math.max(anchor.expandedOffset, Math.min(0, anchor.startOffset + (event.clientY - anchor.startY) / anchor.scale))
+    const progress = anchor.expandedOffset === 0 ? 0 : offset / anchor.expandedOffset
+    setHeroOpacity(progress)
+  }
+
+  const finishPointer = (event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
+    if (cancelled) sheet.handlers.onPointerCancel(event)
+    else sheet.handlers.onPointerUp(event)
+    const anchor = dragAnchor.current
+    if (anchor?.pointerId === event.pointerId) dragAnchor.current = null
+    sheet.ref.current?.closest<HTMLElement>('.homeScroll')?.removeAttribute('data-sheet-dragging')
+    setHeroOpacity(cancelled ? (stage === 'raised' ? 1 : 0) : (stage === 'raised' ? 0 : 1))
+  }
+
   return {
     ...sheet,
     scrollerRef,
     stage,
     sheetHeight,
     toggle: () => setStage((current) => current === 'raised' ? 'normal' : 'raised'),
+    onPointerDown,
+    onPointerMove,
+    onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event),
+    onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event, true),
   }
 }
 
@@ -142,8 +222,30 @@ export default function HomeDetails() {
     .sort((a, b) => a.at.localeCompare(b.at))[0]
   const nextAppointmentDate = nextAppointment && dateFromDateTime(nextAppointment.at)
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
+    .filter((device) => device.totalMin > 0)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
   const bucketByHour = new Map(dailyBuckets.map((bucket) => [Number(bucket.key), bucket]))
+  const timelineSegments: TimelineSegment[] = []
+  for (let hour = DAY_START_HOUR; hour < DAY_END_HOUR; hour += 1) {
+    const bucket = bucketByHour.get(hour)
+    const futureMinutes = Math.max(0, Math.min(60, bucket?.notYet ?? 60))
+    const elapsedMinutes = 60 - futureMinutes
+    const good = Math.min(bucket?.good ?? 0, elapsedMinutes)
+    const tooClose = Math.min(bucket?.tooClose ?? 0, Math.max(0, elapsedMinutes - good))
+    const unmeasured = Math.max(0, elapsedMinutes - good - tooClose)
+    const start = (hour - DAY_START_HOUR) * 60
+    let cursor = start
+    appendTimelineSegment(timelineSegments, 'good', cursor, good)
+    cursor += good
+    appendTimelineSegment(timelineSegments, 'tooClose', cursor, tooClose)
+    cursor += tooClose
+    appendTimelineSegment(timelineSegments, 'unmeasured', cursor, unmeasured)
+    cursor += unmeasured
+    appendTimelineSegment(timelineSegments, 'future', cursor, futureMinutes)
+  }
+  const alertEvents = state.distanceEvents.filter((event) =>
+    event.profileId === activeProfileId && event.at.slice(0, 10) === today && event.type === 'alert',
+  )
   const changeLabel = formatChange(weekChange)
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
@@ -167,7 +269,10 @@ export default function HomeDetails() {
         aria-label={sheet.stage === 'raised' ? '直近の記録を下げる' : '直近の記録を引き上げる'}
         aria-expanded={sheet.stage === 'raised'}
         onClick={sheet.toggle}
-        {...sheet.handlers}
+        onPointerDown={sheet.onPointerDown}
+        onPointerMove={sheet.onPointerMove}
+        onPointerUp={sheet.onPointerUp}
+        onPointerCancel={sheet.onPointerCancel}
       />
       <div className={styles.scroller} ref={sheet.scrollerRef}>
       <section className={styles.section} aria-labelledby="home-today-record-title">
@@ -187,28 +292,19 @@ export default function HomeDetails() {
             </div>
           </div>
           <div className={styles.timeline} role="img" aria-label="今日の距離記録。紫は目にやさしい距離、オレンジは近すぎる距離、灰色は未計測、縞模様はこれからの時間です。">
-            <div className={styles.timelineTrack}>
-              {Array.from({ length: DAY_END_HOUR - DAY_START_HOUR }, (_, index) => {
-                const hour = DAY_START_HOUR + index
-                const bucket = bucketByHour.get(hour)
-                const futureMinutes = bucket?.notYet ?? 0
-                const elapsedMinutes = 60 - futureMinutes
-                const good = Math.min(bucket?.good ?? 0, elapsedMinutes)
-                const tooClose = Math.min(bucket?.tooClose ?? 0, Math.max(0, elapsedMinutes - good))
-                const recordedUnmeasured = Math.min(bucket?.unmeasured ?? 0, Math.max(0, elapsedMinutes - good - tooClose))
-                const noRecord = Math.max(0, elapsedMinutes - good - tooClose - recordedUnmeasured)
-                const unmeasured = recordedUnmeasured + noRecord
-                const statusTotal = good + tooClose + unmeasured + futureMinutes
-
-                return (
-                  <span className={styles.timelineHour} key={hour} title={`${hour}:00 — 目にやさしい ${formatDuration(good)}、近すぎる ${formatDuration(tooClose)}、未計測 ${formatDuration(unmeasured)}${futureMinutes > 0 ? `、これから ${formatDuration(futureMinutes)}` : ''}`} aria-hidden="true">
-                    {good > 0 && <i className={styles.timelineGood} style={{ flexGrow: good }} />}
-                    {tooClose > 0 && <i className={styles.timelineClose} style={{ flexGrow: tooClose }} />}
-                    {unmeasured > 0 && <i className={styles.timelineUnmeasured} style={{ flexGrow: unmeasured }} />}
-                    {futureMinutes > 0 && <i className={styles.timelineFuture} style={{ flexGrow: futureMinutes }} />}
-                    {statusTotal === 0 && <i className={styles.timelineUnmeasured} />}
-                  </span>
-                )
+            <div className={styles.timelineTrack} data-node-id="5:1596" aria-hidden="true">
+              {timelineSegments.map((segment) => (
+                <i
+                  className={`${styles.timelineSegment} ${styles[`timeline${segment.status[0].toUpperCase()}${segment.status.slice(1)}`]}`}
+                  key={`${segment.status}-${segment.start}`}
+                  style={{ left: `${(segment.start / TIMELINE_MINUTES) * 100}%`, width: `${((segment.end - segment.start) / TIMELINE_MINUTES) * 100}%` }}
+                />
+              ))}
+              {alertEvents.map((event) => {
+                const [hour, minute] = event.at.slice(11, 16).split(':').map(Number)
+                const eventMinute = (hour - DAY_START_HOUR) * 60 + minute
+                if (eventMinute < 0 || eventMinute > TIMELINE_MINUTES) return null
+                return <i className={styles.timelineEvent} key={event.id} style={{ left: `${(eventMinute / TIMELINE_MINUTES) * 100}%` }} />
               })}
             </div>
             <div className={styles.timelineLabels} aria-hidden="true"><span>6:00</span><span>12:00</span><span>18:00</span><span>0:00</span></div>

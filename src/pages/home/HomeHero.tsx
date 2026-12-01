@@ -339,7 +339,7 @@ export default function HomeHero() {
   if (slideDirection === 'right') messageClass = styles.slideFromLeft
 
   return (
-    <section className={styles.homeHero} aria-label="今日の距離の記録">
+    <section className={styles.homeHero} data-home-hero aria-label="今日の距離の記録">
       <div className={styles.visual}>
         <DistanceRing progress={progress} />
         <img
