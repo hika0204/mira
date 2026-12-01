@@ -26,26 +26,13 @@ function formatPercent(ratio: number | null) {
 
 function getStatuses(
   bucket: ReturnType<typeof selectDistanceBuckets>[number],
-  period: DistancePeriod,
 ): BucketStatus {
-  const rawGood = Math.max(0, bucket.good)
-  const rawTooClose = Math.max(0, bucket.tooClose)
-  const rawUnmeasured = Math.max(0, bucket.unmeasured)
-  const notYet = Math.max(0, bucket.notYet)
-
-  if (period !== 'day') {
-    return { good: rawGood, tooClose: rawTooClose, unmeasured: rawUnmeasured, notYet }
+  return {
+    good: Math.max(0, bucket.good),
+    tooClose: Math.max(0, bucket.tooClose),
+    unmeasured: Math.max(0, bucket.unmeasured),
+    notYet: Math.max(0, bucket.notYet),
   }
-
-  // Match the home timeline: overlapping device records are bounded to each
-  // clock hour, and elapsed time without a distance status is shown as unmeasured.
-  const elapsedMinutes = Math.max(0, 60 - notYet)
-  const good = Math.min(rawGood, elapsedMinutes)
-  const tooClose = Math.min(rawTooClose, Math.max(0, elapsedMinutes - good))
-  const recordedUnmeasured = Math.min(rawUnmeasured, Math.max(0, elapsedMinutes - good - tooClose))
-  const missingElapsedTime = Math.max(0, elapsedMinutes - good - tooClose - recordedUnmeasured)
-
-  return { good, tooClose, unmeasured: recordedUnmeasured + missingElapsedTime, notYet }
 }
 
 function niceScaleMaximum(value: number, period: DistancePeriod) {
@@ -117,7 +104,7 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
   const { activeProfileId } = state
   const buckets = selectDistanceBuckets(activeProfileId, period, state)
   const visibleBuckets = getVisibleBuckets(buckets, period)
-  const statuses = visibleBuckets.map((bucket) => getStatuses(bucket, period))
+  const statuses = visibleBuckets.map(getStatuses)
   const selectedRatio = showSummary ? selectGoodRatio(activeProfileId, period, state) : null
   const scaleMaximum = niceScaleMaximum(
     Math.max(0, ...statuses.map((status) => status.good + status.tooClose + status.unmeasured + status.notYet)),
