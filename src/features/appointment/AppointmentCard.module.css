@@ -1,0 +1,101 @@
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--mira-color-white);
+  color: var(--mira-color-ink);
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+}
+
+.photo {
+  display: flex;
+  width: 104px;
+  height: 104px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--mira-color-ink-25);
+  border-radius: 12px;
+  background: var(--mira-color-violet-10);
+  color: var(--mira-color-ink-50);
+  font-size: var(--mira-font-size-11);
+}
+
+.info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info p {
+  margin: 0;
+}
+
+.kana {
+  color: var(--mira-color-ink-50);
+  font-size: var(--mira-font-size-11);
+}
+
+.clinic {
+  font-size: var(--mira-font-size-16);
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-heading);
+}
+
+.doctor {
+  color: var(--mira-color-ink-50);
+  font-size: var(--mira-font-size-11);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px !important;
+  color: var(--mira-color-green);
+  font-size: var(--mira-font-size-11);
+  font-weight: var(--mira-font-weight-demi);
+}
+
+.status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: currentcolor;
+}
+
+.datetime {
+  font-size: var(--mira-font-size-20);
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-tight);
+}
+
+.datetime small {
+  font-size: var(--mira-font-size-10);
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.none {
+  margin-top: 8px !important;
+  color: var(--mira-color-ink-50);
+  font-size: var(--mira-font-size-13);
+}
+
+.button {
+  height: 44px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #9a8dff 0%, var(--mira-color-violet) 100%);
+  color: var(--mira-color-white);
+  font-size: var(--mira-font-size-16);
+  font-weight: var(--mira-font-weight-demi);
+  letter-spacing: var(--mira-letter-spacing-heading);
+  text-align: center;
+}

@@ -1,18 +1,67 @@
 .details {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
   width: 100%;
-  padding: 32px 16px 128px;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
   -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
+  /* 通常位置では指で引き上げる。縦パンはブラウザに渡さない */
+  touch-action: none;
+  transition: transform 300ms var(--mira-ease-sheet);
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
+.raised {
+  touch-action: auto;
+}
+
+.dragging {
+  transition: none;
+}
+
+.scroller {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 32px 16px 128px;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* 引き上げ中はシート内だけスクロールする */
+.raised .scroller {
+  overflow-y: auto;
+}
+
+/* つかむ範囲（上端40px）。見た目の棒は ::before で従来と同じ位置・大きさ */
 .sheetHandle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheetHandle::before {
   position: absolute;
   top: 8px;
   left: 50%;
@@ -20,7 +69,14 @@
   height: 4px;
   border-radius: 999px;
   background: rgb(1 0 53 / 28%);
+  content: '';
   transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details {
+    transition: none;
+  }
 }
 
 .section {

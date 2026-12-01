@@ -6,6 +6,11 @@ import BottomNavigation from './components/navigation/BottomNavigation'
 import HomeDetails from './pages/home/HomeDetails'
 import HomeHero from './pages/home/HomeHero'
 import RecordsPage from './pages/records/RecordsPage'
+import { MedicationPage, MedicationSettingsScreen } from './pages/medication/MedicationPage'
+import { ConsultationPage } from './pages/consultation/ConsultationPage'
+import { AppointmentEditScreen } from './features/appointment'
+import { VisionHistoryScreen } from './features/vision/VisionHistoryScreen'
+import { VisionDetailScreen } from './features/vision/VisionDetailScreen'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
@@ -50,7 +55,13 @@ function App() {
           </>
         )}
         {tab === 'records' && stack.length === 0 && <RecordsPage />}
-        <BottomNavigation activeTab={tab} onChange={switchTab} />
+        {tab === 'medication' && stack.length === 0 && <MedicationPage />}
+        {tab === 'consultation' && stack.length === 0 && <ConsultationPage />}
+        {stack.at(-1) === 'medication-settings' && <MedicationSettingsScreen />}
+        {stack.at(-1) === 'appointment-edit' && <AppointmentEditScreen />}
+        {stack.at(-1) === 'vision-history' && <VisionHistoryScreen />}
+        {stack.at(-1) === 'vision-detail' && <VisionDetailScreen />}
+        {stack.length === 0 && <BottomNavigation activeTab={tab} onChange={switchTab} />}
       </main>
     </div>
   )
