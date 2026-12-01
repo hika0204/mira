@@ -54,7 +54,7 @@
   position: absolute;
   inset: 0;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
   padding: 140px 0 calc(128px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior: contain;
   scrollbar-width: none;
