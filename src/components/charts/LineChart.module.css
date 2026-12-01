@@ -1,0 +1,150 @@
+.chart {
+  display: block;
+  width: 100%;
+  height: 176px;
+  overflow: visible;
+  color: #fff;
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  user-select: none;
+}
+
+.gridLine {
+  stroke: rgb(255 255 255 / 38%);
+  stroke-width: 0.8;
+}
+
+.axisValue,
+.axisAge,
+.futureAge,
+.meanLabel {
+  fill: rgb(255 255 255 / 88%);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.axisValue {
+  fill: rgb(255 255 255 / 76%);
+}
+
+.axisAge {
+  font-size: 12px;
+}
+
+.futureAge {
+  fill: rgb(255 255 255 / 46%);
+  font-size: 12px;
+}
+
+.meanLine {
+  fill: none;
+  stroke: rgb(255 255 255 / 74%);
+  stroke-dasharray: 1.5 4;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+  pointer-events: none;
+}
+
+.visionLine {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  stroke-dasharray: 700;
+  stroke-dashoffset: 700;
+  animation: draw-line var(--mira-dur-draw, 900ms) var(--mira-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  pointer-events: none;
+}
+
+.point,
+.selectedPoint {
+  fill: #fff;
+  stroke: rgb(255 255 255 / 18%);
+  stroke-width: 1.5;
+  cursor: pointer;
+  outline: none;
+  opacity: 0;
+  animation: reveal-point 150ms ease-out calc(var(--point-index, 0) * 120ms + 120ms) forwards;
+}
+
+.selectedPoint {
+  fill: #fff;
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+
+.point:focus-visible,
+.selectedPoint:focus-visible {
+  stroke: #d8d0ff;
+  stroke-width: 5;
+}
+
+.selectionLine {
+  stroke: rgb(255 255 255 / 74%);
+  stroke-dasharray: 3 4;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.selectionPointer {
+  fill: rgb(255 255 255 / 92%);
+  pointer-events: none;
+}
+
+.tooltip {
+  cursor: pointer;
+  outline: none;
+}
+
+.tooltip rect {
+  fill: #7565fb;
+  stroke: rgb(255 255 255 / 94%);
+  stroke-width: 0.8;
+}
+
+.tooltip text {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.tooltip .tooltipSecondary {
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.tooltip:focus-visible rect {
+  stroke-width: 2;
+}
+
+.meanLabel {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes reveal-point {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visionLine {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .point,
+  .selectedPoint {
+    animation: none;
+    opacity: 1;
+  }
+}
