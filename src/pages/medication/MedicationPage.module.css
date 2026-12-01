@@ -78,33 +78,22 @@
 }
 
 .segmentedControl {
-  display: grid;
+  --lg-tab-width: 77px;
+  --lg-tab-height: 28px;
+  --lg-tab-inset: 4px;
+  --lg-thumb-inset: 0px;
+  --lg-segment-track: rgb(255 255 255 / 25%);
+  --lg-segment-thumb: #fff;
+  --lg-segment-label: #fff;
+  --lg-segment-lens: rgb(255 255 255 / 16%);
+  --lg-tab-selected: #7565fb;
   width: 162px;
   height: 36px;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  padding: 3px;
-  border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 99px;
-  background: rgb(255 255 255 / 14%);
-  backdrop-filter: blur(8px);
+  padding: 4px;
+  border-radius: 20px;
 }
 
-.segmentedControl button {
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 99px;
-  background: transparent;
-  color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color var(--mira-dur-base) var(--mira-ease-inout), color var(--mira-dur-base) ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.segmentedControl .segmentActive {
-  background: #fff;
+.segmentedControl :global(.lg-tab)[data-selected] {
   color: #7565fb;
 }
 
@@ -880,6 +869,7 @@
   }
 
   .segmentedControl {
+    --lg-tab-width: 67px;
     width: 142px;
   }
 
