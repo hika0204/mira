@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
@@ -60,6 +61,124 @@ function getTodoCopy(kind: TodoKind, refId: string | undefined, title: string) {
   return { title, subtitle: '' }
 }
 
+/** PCでは .appShell が縮小表示されるため、画面上のpxを内部pxに直す */
+function pageScale(el: HTMLElement) {
+  return el.offsetWidth > 0 ? el.getBoundingClientRect().width / el.offsetWidth || 1 : 1
+}
+
+type SheetStage = 'normal' | 'raised'
+const DRAG_THRESHOLD = 6
+const FLICK_VELOCITY = 0.45 // px/ms
+
+/**
+ * H07 「直近の記録」シートの2段階吸着（通常 ⇔ 引き上げ）。
+ * 親の .homeScroll（App側）はスクロールを止め、シート自身が引き上げ時だけスクロールする。
+ * offset = 0 で通常位置、offset = -travel で引き上げ位置。
+ */
+function useSheetStages() {
+  const sheetRef = useRef<HTMLElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<SheetStage>('normal')
+  const [travel, setTravel] = useState(0)
+  const [sheetHeight, setSheetHeight] = useState<number | undefined>()
+  const [dragY, setDragY] = useState<number | null>(null) // ドラッグ中の offset（負）
+  const drag = useRef<{ id: number; startY: number; startOffset: number; moved: boolean; samples: { t: number; y: number }[] } | null>(null)
+  const suppressClick = useRef(false)
+  const lastWheel = useRef(0)
+
+  const measure = useCallback(() => {
+    const sheet = sheetRef.current
+    const parent = sheet?.offsetParent as HTMLElement | null
+    if (!sheet || !parent) return
+    const raisedTop = parseFloat(getComputedStyle(parent).paddingTop) || 0
+    setTravel(Math.max(0, sheet.offsetTop - raisedTop))
+    setSheetHeight(Math.max(0, parent.clientHeight - raisedTop))
+  }, [])
+
+  // 親のスクロールを止め、サイズ変化を追う（共通ファイルは触らず、自レーンから親の overflow を預かる）
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current
+    const parent = sheet?.offsetParent as HTMLElement | null
+    if (!sheet || !parent) return
+    const previous = parent.style.overflowY
+    parent.scrollTop = 0
+    parent.style.overflowY = 'hidden'
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(parent)
+    Array.from(parent.children).forEach((child) => { if (child !== sheet) observer.observe(child) })
+    return () => { observer.disconnect(); parent.style.overflowY = previous }
+  }, [measure])
+
+  useEffect(() => {
+    if (stage === 'normal' && scrollerRef.current) scrollerRef.current.scrollTop = 0
+  }, [stage])
+
+  const targetOffset = stage === 'raised' ? -travel : 0
+  const offset = dragY ?? targetOffset
+
+  const settle = (next: SheetStage) => { setDragY(null); setStage(next) }
+
+  const beginDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'mouse' && event.button > 0) return
+    drag.current = { id: event.pointerId, startY: event.clientY, startOffset: targetOffset, moved: false, samples: [{ t: event.timeStamp, y: event.clientY }] }
+  }
+
+  const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current
+    if (!d || d.id !== event.pointerId) return
+    const delta = (event.clientY - d.startY) / pageScale(event.currentTarget)
+    if (!d.moved) {
+      if (Math.abs(delta) < DRAG_THRESHOLD) return
+      d.moved = true
+      try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* 合成イベントなど。ドラッグ自体は続ける */ }
+    }
+    d.samples.push({ t: event.timeStamp, y: event.clientY })
+    if (d.samples.length > 6) d.samples.shift()
+    setDragY(Math.min(0, Math.max(-travel, d.startOffset + delta)))
+  }
+
+  const endDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current
+    if (!d || d.id !== event.pointerId) return
+    drag.current = null
+    if (!d.moved) return
+    suppressClick.current = true
+    window.setTimeout(() => { suppressClick.current = false }, 0)
+    const first = d.samples[0]
+    const last = d.samples[d.samples.length - 1]
+    const dt = Math.max(1, last.t - first.t)
+    const velocity = (last.y - first.y) / dt / pageScale(event.currentTarget) // 負 = 上向き
+    const current = Math.min(0, Math.max(-travel, d.startOffset + (event.clientY - d.startY) / pageScale(event.currentTarget)))
+    if (Math.abs(velocity) > FLICK_VELOCITY) settle(velocity < 0 ? 'raised' : 'normal')
+    else settle(current < -travel / 2 ? 'raised' : 'normal')
+  }
+
+  const cancelDrag = (event: ReactPointerEvent<HTMLElement>) => {
+    if (drag.current?.id !== event.pointerId) return
+    drag.current = null
+    setDragY(null)
+  }
+
+  const handlers = { onPointerDown: beginDrag, onPointerMove: moveDrag, onPointerUp: endDrag, onPointerCancel: cancelDrag }
+
+  const toggle = () => setStage((current) => (current === 'raised' ? 'normal' : 'raised'))
+
+  // マウスホイール：通常位置で下へ回す＝引き上げ、引き上げ中に先頭でさらに上へ回す＝下げる
+  const onWheel = (event: React.WheelEvent<HTMLElement>) => {
+    const now = event.timeStamp
+    if (now - lastWheel.current < 400) return
+    if (stage === 'normal' && event.deltaY > 4) { lastWheel.current = now; settle('raised') }
+    else if (stage === 'raised' && event.deltaY < -4 && (scrollerRef.current?.scrollTop ?? 0) <= 0) { lastWheel.current = now; settle('normal') }
+  }
+
+  const onClickCapture = (event: React.MouseEvent) => {
+    if (suppressClick.current) { event.stopPropagation(); event.preventDefault() }
+  }
+
+  return { sheetRef, scrollerRef, stage, offset, sheetHeight, dragging: dragY !== null, handlers, toggle, onWheel, onClickCapture }
+}
+
 export default function HomeDetails() {
   const state = useMiraStore()
   const { activeProfileId, demoDateTime, toggleTodo, switchTab, pushScreen } = state
@@ -80,10 +199,29 @@ export default function HomeDetails() {
   const changeLabel = formatChange(weekChange)
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
+  const sheet = useSheetStages()
 
   return (
-    <section className={styles.details} data-node-id="5:1309" aria-label="ホームの詳細">
-      <div className={styles.sheetHandle} aria-hidden="true" />
+    <section
+      ref={sheet.sheetRef}
+      className={`${styles.details} ${sheet.dragging ? styles.dragging : ''} ${sheet.stage === 'raised' ? styles.raised : ''}`}
+      data-node-id="5:1309"
+      data-stage={sheet.stage}
+      aria-label="ホームの詳細"
+      style={{ transform: `translateY(${sheet.offset}px)`, height: sheet.sheetHeight }}
+      onWheel={sheet.onWheel}
+      onClickCapture={sheet.onClickCapture}
+      {...(sheet.stage === 'normal' ? sheet.handlers : {})}
+    >
+      <button
+        className={styles.sheetHandle}
+        type="button"
+        aria-label={sheet.stage === 'raised' ? '直近の記録を下げる' : '直近の記録を引き上げる'}
+        aria-expanded={sheet.stage === 'raised'}
+        onClick={sheet.toggle}
+        {...(sheet.stage === 'raised' ? sheet.handlers : {})}
+      />
+      <div className={styles.scroller} ref={sheet.scrollerRef}>
       <section className={styles.section} aria-labelledby="home-today-record-title">
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} id="home-today-record-title">今日の記録</h2>
@@ -192,6 +330,7 @@ export default function HomeDetails() {
           })}
         </div>
       </section>
+      </div>
     </section>
   )
 }

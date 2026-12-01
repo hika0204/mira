@@ -1,0 +1,28 @@
+.pressable {
+  --press-scale: 0.97; /* motion-spec M01 */
+
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: inherit;
+  touch-action: manipulation;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out), opacity var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pressable:active:not(:disabled):not(.noPress) {
+  transform: scale(var(--press-scale));
+}
+
+.pressable:disabled {
+  cursor: default;
+}
+
+.pressable:focus-visible {
+  outline: 2px solid var(--mira-color-violet);
+  outline-offset: 2px;
+}
