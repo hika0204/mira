@@ -59,10 +59,6 @@ function DeviceGoodTime({ minutes }: { minutes: number }) {
   </span>
 }
 
-function formatPercent(value: number | null) {
-  return value === null ? '—' : `${Math.round(value * 100)}%`
-}
-
 function formatChange(value: number | null) {
   if (value === null) return null
   const rounded = Math.round(value * 1000) / 10
@@ -217,7 +213,7 @@ export default function HomeDetails() {
   const previousDayRatio = selectGoodRatio(activeProfileId, { startDate: previousDate, endDate: previousDate }, state)
   const weekChange = dailyRatio === null || previousDayRatio === null ? null : dailyRatio - previousDayRatio
   const todos = selectTodayTodos(activeProfileId, state)
-    .filter((todo) => todo.kind !== 'appointment' && !todo.done)
+    .filter((todo) => todo.kind !== 'appointment')
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
     .filter((device) => device.totalMin > 0)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
@@ -280,7 +276,7 @@ export default function HomeDetails() {
         <div className={styles.recordCard} data-node-id="5:1315">
           <div className={styles.recordSummary}>
             <div className={styles.scoreGroup}>
-              <p className={styles.score}>{formatPercent(dailyRatio)}</p>
+              <p className={styles.score}>{dailyRatio === null ? '—' : <>{Math.round(dailyRatio * 100)}<span>%</span></>}</p>
               {changeLabel && <div className={styles.weekComparison} title="先週の同じ曜日との比較"><span className={changeClass}>{changeLabel}</span><span>先週より</span></div>}
             </div>
             <div className={styles.legend} aria-label="距離の状態">
@@ -319,13 +315,13 @@ export default function HomeDetails() {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
             const icon = <span className={styles.todoIcon}>{todo.kind === 'medication' ? <PipetteIcon /> : <ScanIcon />}</span>
             const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
-            const rowClass = `${styles.todoRow} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
+            const rowClass = `${styles.todoRow} ${todo.done ? styles.todoDone : ''} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
 
             if (todo.kind === 'medication' || todo.kind === 'custom' || (todo.kind === 'scanFollowUp' && !scanPrompt)) {
               return <div className={rowClass} key={todo.id}>
                 {icon}
                 <span className={styles.todoCopy}><span className={styles.todoTitle}>{copy.title}</span><span className={styles.todoSubtitle}>{copy.subtitle}</span></span>
-                <button className={styles.todoCheckbox} type="button" onClick={() => toggleTodo(todo.id)} aria-label={`${copy.title}を完了する`} aria-pressed={todo.done} />
+                <button className={styles.todoCheckbox} type="button" onClick={() => toggleTodo(todo.id)} aria-label={`${copy.title}を${todo.done ? '未完了に戻す' : '完了する'}`} aria-pressed={todo.done}>{todo.done && <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}</button>
               </div>
             }
 

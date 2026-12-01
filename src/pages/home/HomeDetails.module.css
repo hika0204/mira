@@ -67,10 +67,10 @@
   position: absolute;
   top: 8px;
   left: 50%;
-  width: 52px;
+  width: 54px;
   height: 4px;
-  border-radius: 999px;
-  background: rgb(1 0 53 / 28%);
+  border-radius: 2px;
+  background: rgb(0 1 53 / 25%);
   content: '';
   transform: translateX(-50%);
 }
@@ -162,6 +162,10 @@
   letter-spacing: -0.03em;
 }
 
+.score span {
+  font-size: 24px;
+}
+
 .weekComparison {
   display: flex;
   flex-direction: column;
@@ -217,7 +221,7 @@
 }
 
 .goodMarker {
-  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%);
+  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%), #fff;
 }
 
 .legendItem:first-child {
@@ -256,7 +260,8 @@
 }
 
 .timelineGood {
-  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%);
+  background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%), #fff;
+  box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
 }
 
 .timelineTooClose {
@@ -264,11 +269,11 @@
 }
 
 .timelineUnmeasured {
-  background: rgb(1 0 53 / 24%);
+  background: rgb(1 0 53 / 25%);
 }
 
 .timelineFuture {
-  background: repeating-linear-gradient(90deg, rgb(1 0 53 / 24%) 0 2px, rgb(255 255 255 / 86%) 2px 6px);
+  background: repeating-linear-gradient(90deg, rgb(1 0 53 / 20%) 0 2px, transparent 2px 6px);
 }
 
 .timelineEvent {
@@ -632,11 +637,11 @@
   display: block;
   min-width: 0;
   height: 8px;
-  border-radius: 100px;
+  border-radius: 32px;
 }
 
 .deviceGoodSegment {
-  background: linear-gradient(270deg, rgb(117 101 251 / 50%) 0%, #7565fb 100%);
+  background: linear-gradient(270deg, rgb(117 101 251 / 50%) 0%, #7565fb 100%), #fff;
 }
 
 .deviceCloseSegment {
@@ -721,4 +726,30 @@
   cursor: pointer;
   font-size: 12px;
   text-decoration: underline;
+}
+
+.todoCheckbox[aria-pressed='true'] {
+  border-color: #35c759;
+  background: rgb(53 199 89 / 10%);
+  color: #35c759;
+}
+
+.todoCheckbox svg {
+  width: 16px;
+  height: 16px;
+}
+
+.todoDone .todoTitle,
+.todoDone .todoSubtitle {
+  color: rgb(1 0 53 / 25%);
+  text-decoration: line-through;
+}
+
+.todoDone .todoIcon {
+  background: #f6f7fb;
+}
+
+.todoDone .pipetteIcon path,
+.todoDone .scanIcon path {
+  stroke: rgb(1 0 53 / 25%);
 }

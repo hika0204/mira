@@ -225,6 +225,7 @@
   gap: 8px;
   /* Figma は padding 14/20 に stroke 1px が内側。border 分を引いて全体 141x71 に合わせる */
   padding: 13px 19px;
+  overflow: visible;
   border-radius: 16px 16px 16px 2px;
   color: var(--mira-color-white);
 }
