@@ -72,7 +72,7 @@
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
 | T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
-| T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | TODO | T105完了後に着手 |
+| T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DOING | O-019開始。共通`useSheetDrag`を画面全体のpointer/touch/wheel操作へ拡張中。Home/Records/Medicationの各レーンで統合予定 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
