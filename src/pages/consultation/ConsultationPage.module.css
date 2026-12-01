@@ -1,0 +1,797 @@
+.page {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 134px;
+  background: #f6f6fb;
+  color: var(--mira-color-ink);
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+.topGradient {
+  height: 142px;
+  background: linear-gradient(112deg, #1d175e 0%, #292275 100%);
+  color: #fff;
+}
+
+.statusBar {
+  box-sizing: border-box;
+  display: flex;
+  height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px 0;
+  font-family: var(--mira-font-family-latin);
+  font-size: 15px;
+  font-weight: var(--mira-font-weight-demi);
+  letter-spacing: 0;
+}
+
+.statusIcons {
+  display: flex;
+  height: 16px;
+  align-items: center;
+  gap: 4px;
+}
+
+.statusIcons i {
+  display: block;
+  width: 4px;
+  height: 8px;
+  border-radius: 3px;
+  background: #fff;
+  opacity: .96;
+}
+
+.statusIcons i:nth-child(2) {
+  width: 14px;
+  height: 9px;
+  clip-path: polygon(0 25%, 50% 0, 100% 25%, 82% 48%, 50% 24%, 18% 48%, 50% 75%, 82% 48%, 100% 65%, 50% 100%, 0 65%);
+}
+
+.statusIcons i:nth-child(3) {
+  width: 21px;
+  height: 10px;
+  border: 1px solid #fff;
+  background: transparent;
+  border-radius: 3px;
+  position: relative;
+}
+
+.statusIcons i:nth-child(3)::after {
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 2px 2px 0;
+  background: #fff;
+  content: '';
+}
+
+.header {
+  box-sizing: border-box;
+  display: flex;
+  height: 70px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.header h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 32px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-tight);
+  line-height: 1;
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+}
+
+.headerActions button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+  cursor: pointer;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out), background var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.headerActions button:active {
+  transform: scale(.97);
+}
+
+.headerActions button:focus-visible,
+.qrOpenButton:focus-visible,
+.appointmentButton:focus-visible,
+.sectionHeading button:focus-visible,
+.carouselDots button:focus-visible,
+.noteActions button:focus-visible,
+.closeButton:focus-visible,
+.primaryButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.headerActions svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.carousel {
+  position: relative;
+  box-sizing: border-box;
+  height: 244px;
+  padding-top: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #292275 0%, #e3e1ff 214px, #f6f6fb 244px);
+  touch-action: pan-y;
+}
+
+.insuranceCard,
+.peekCard {
+  box-sizing: border-box;
+  position: relative;
+  width: min(344px, calc(100% - 58px));
+  height: 214px;
+  border-radius: 16px;
+}
+
+.insuranceCard {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 16px;
+  overflow: hidden;
+  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
+  box-shadow: 0 12px 22px rgb(22 15 91 / 16%);
+  color: #fff;
+}
+
+.cardGlow {
+  position: absolute;
+  top: -91px;
+  right: -68px;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  background: rgb(185 171 255 / 76%);
+}
+
+.cardTopline,
+.cardIdentity,
+.qrOpenButton {
+  position: relative;
+  z-index: 1;
+}
+
+.cardTopline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: var(--mira-font-weight-demi);
+}
+
+.cardTopline img {
+  display: block;
+  width: 57px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}
+
+.cardTopline span {
+  padding: 2px 0;
+}
+
+.cardIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 18px;
+  line-height: 1.25;
+}
+
+.reading {
+  font-size: 13px;
+  font-weight: var(--mira-font-weight-medium);
+  letter-spacing: .03em;
+}
+
+.cardIdentity strong {
+  font-size: 22px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: .03em;
+}
+
+.cardNumber {
+  margin-top: 2px;
+  font-family: var(--mira-font-family-latin);
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+
+.qrOpenButton {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--mira-color-violet);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--mira-font-weight-demi);
+  letter-spacing: .02em;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qrOpenButton:active,
+.appointmentButton:active,
+.primaryButton:active {
+  transform: scale(.97);
+}
+
+.qrOpenButton svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.peekCard {
+  position: absolute;
+  top: 0;
+  left: -326px;
+  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
+}
+
+.peekCard::after {
+  position: absolute;
+  top: 0;
+  right: -707px;
+  width: 344px;
+  height: 214px;
+  border-radius: 16px;
+  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
+  content: '';
+}
+
+.carouselDots {
+  display: flex;
+  height: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.carouselDots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(1 0 53 / 24%);
+  cursor: pointer;
+  transition: width var(--mira-dur-base) var(--mira-ease-inout), background var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+.carouselDots .activeDot {
+  width: 18px;
+  background: var(--mira-color-violet);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 0 16px;
+}
+
+.section {
+  min-width: 0;
+}
+
+.sectionHeading {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 8px 12px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  color: var(--mira-color-ink);
+  font-size: 20px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-tight);
+  line-height: 1.25;
+}
+
+.sectionHeading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--mira-color-violet);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.sectionHeading button span {
+  font-size: 23px;
+  line-height: .7;
+}
+
+.appointmentCard {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--mira-color-ink);
+}
+
+.appointmentRow {
+  display: flex;
+  min-width: 0;
+  gap: 16px;
+}
+
+.clinicPhoto {
+  display: block;
+  width: 128px;
+  height: 128px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.appointmentDetails {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.eyebrow,
+.clinicSubline {
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.clinicName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: .01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clinicSubline {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.reservationStatus {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--mira-color-green);
+  font-size: 12px;
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.reservationStatus i {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.appointmentDate {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--mira-font-family-display);
+  font-size: 21px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-tight);
+  white-space: nowrap;
+}
+
+.appointmentDate small {
+  font-family: var(--mira-font-family-japanese);
+  font-size: 12px;
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.noAppointment {
+  margin-top: 12px;
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+}
+
+.appointmentButton,
+.primaryButton {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #9a8dff 0%, #7565fb 100%);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--mira-font-weight-demi);
+  letter-spacing: .02em;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out), opacity var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visionCard {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 13px 16px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--mira-color-ink);
+  cursor: pointer;
+  text-align: left;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visionCard:active {
+  transform: scale(.99);
+}
+
+.visionTable {
+  display: grid;
+  gap: 7px;
+}
+
+.visionHeader,
+.visionRow {
+  display: grid;
+  grid-template-columns: minmax(112px, 1fr) 1fr 1fr;
+  align-items: center;
+  gap: 7px;
+}
+
+.visionHeader {
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  text-align: center;
+}
+
+.visionRow > span:first-child {
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.visionRow strong {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #f1f0f5;
+  color: var(--mira-color-ink);
+  font-family: var(--mira-font-family-display);
+  font-size: 18px;
+  font-weight: var(--mira-font-weight-bold);
+}
+
+.visionDate {
+  display: block;
+  margin-top: 12px;
+  color: var(--mira-color-ink-50);
+  font-size: 11px;
+}
+
+.visionChevron {
+  position: absolute;
+  right: 17px;
+  bottom: 14px;
+  color: var(--mira-color-violet);
+  font-size: 21px;
+}
+
+.notesHint {
+  margin: -2px 8px 12px;
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.emptyNotes {
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--mira-color-ink-50);
+  font-size: 13px;
+  text-align: center;
+}
+
+.noteList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.noteCard {
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.noteLabel {
+  color: var(--mira-color-violet);
+  font-size: 11px;
+  font-weight: var(--mira-font-weight-demi);
+}
+
+.noteCard > p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: var(--mira-font-weight-medium);
+  line-height: 1.55;
+}
+
+.answerBlock {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #f6f5ff;
+}
+
+.answerBlock span {
+  color: var(--mira-color-ink-50);
+  font-size: 11px;
+}
+
+.answerBlock p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.noteActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.noteActions button {
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--mira-color-violet);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.noteActions button:last-child {
+  color: #9e4b6a;
+}
+
+.qrSheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.closeButton {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f3f2f7;
+  color: var(--mira-color-ink-50);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.modalEyebrow {
+  color: var(--mira-color-violet);
+  font-size: 12px;
+  font-weight: var(--mira-font-weight-demi);
+}
+
+.qrSheet h2,
+.noteSheet h2 {
+  margin: 7px 0 0;
+  font-size: 22px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: var(--mira-letter-spacing-tight);
+}
+
+.qrSheet > p {
+  max-width: 310px;
+  margin: 9px 0 16px;
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.qrCode {
+  display: block;
+  width: 184px;
+  height: 184px;
+  margin: 0 auto 18px;
+  padding: 8px;
+  border: 1px solid #ecebf1;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.primaryButton {
+  flex: none;
+  min-height: 48px;
+  border-radius: 18px;
+}
+
+.primaryButton:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.checkedInMessage {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #e9f8ed;
+  color: #14833b;
+  font-size: 15px;
+  font-weight: var(--mira-font-weight-demi);
+}
+
+.noteSheet {
+  position: relative;
+}
+
+.noteSheet form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.noteSheet label {
+  margin-top: 7px;
+  color: var(--mira-color-ink-50);
+  font-size: 12px;
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.noteSheet textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 12px 13px;
+  border: 1px solid rgb(1 0 53 / 14%);
+  border-radius: 12px;
+  background: #fafaff;
+  color: var(--mira-color-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.noteSheet textarea:focus {
+  border-color: var(--mira-color-violet);
+  outline: 2px solid rgb(117 101 251 / 18%);
+}
+
+.noteSheet textarea::placeholder {
+  color: rgb(1 0 53 / 34%);
+}
+
+.noteSheet .primaryButton {
+  margin-top: 16px;
+}
+
+@media (max-width: 380px) {
+  .insuranceCard,
+  .peekCard {
+    width: calc(100% - 32px);
+  }
+
+  .clinicPhoto {
+    width: 112px;
+    height: 112px;
+  }
+
+  .appointmentRow {
+    gap: 12px;
+  }
+
+  .appointmentDate {
+    font-size: 18px;
+  }
+
+  .clinicSubline {
+    font-size: 10px;
+  }
+
+  .visionHeader,
+  .visionRow {
+    grid-template-columns: minmax(102px, 1fr) 1fr 1fr;
+    gap: 5px;
+  }
+
+  .visionRow > span:first-child {
+    font-size: 11px;
+  }
+}
