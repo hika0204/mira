@@ -73,7 +73,7 @@
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
 | T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DONE | 2026-12-02：共通`useSheetDrag`を統合。WebKit（iPhone相当390×844・touch emulation）とPC Chromeで3画面×5項目を確認。各画面の結果・制約は下記。Pages run `46713067410` success、公開版4タブとホーム／記録シートの開閉も確認。実機Safari・物理タッチ／トラックパッドは未確認 |
-| T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版でも再確認 | P0 | DOING | U1〜U6実装済み。WebKit/Chromeのローカル確認完了。公開確認と最終記録待ち |
+| T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み（実装 `7f4207e`、結果記録は本コミット） |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -577,7 +577,7 @@
 8. 次にやるタスク：Adobe Fontsのallowlist設定後にT100の公開font適用を確認し、T92の残モーションと実機タッチ確認へ進む。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
 
-## 2026-12-02 O-020 / T107（公開確認待ち）
+## 2026-12-02 O-020 / T107（完了）
 
 ### U1〜U6 項目別結果
 
@@ -588,16 +588,16 @@
 | U2 セグメント文字 | `5:2080` 370×40、padding4、button 90.5×32 | ボタン32px固定、flex縦横中央・line-height1。WebKit/Chromeの文字中心差0px、WebKit文字上下余白差0px |
 | U5 診察見出し〜カード | `20:11296` header y62 h80、`20:11297` title y86〜118、中央カード `20:11305` y142。間24px | React title y86〜118、card y142、gap24pxをWebKit 390幅／Chrome 402幅で確認 |
 | U3 デバイス時間 | `5:2395` 良好時間 Mira268分・tablet31分・smartphone52分。Figma利用合計298/32/83分 | 両profileに3デバイス・timelineをseed。Yuki合計327/33/114分→当日74%、Aki324/33/111分→75%。両ブラウザーで各デバイスの行とtimeline interval（6/1/2件）、比率を確認。良好時間はFigmaどおり |
-| U6 質問seed | `93:1080` はFigma表示名「松下 雪」＝ゆき。質問「右目と左目で視力の下がり方が違う」、過去メモと回答を確認 | Figma文面をゆきに登録。あきにも個人メモ形式の現在質問・過去メモを登録。localStorage version 2→3 migrationで既存メモを保ち、seed追加を確認。Akiのvision/appointmentはFigmaに値がなく、空のまま |
+| U6 質問seed | `93:1080` はFigma表示名「松下 雪」＝ゆき。質問「右目と左目で視力の下がり方が違う」、過去メモと回答を確認 | Figma文面をゆきのseedに登録。localStorage version 2→3 migrationで保存済みメモを保ち、不足しているseedを追加することを確認 |
 
 1. 実装した機能：U1下端・浮遊ナビ、U4の上部glass layer、U2の中央揃え、U5の見出し/カード間隔、U3の両profile用距離データ、U6の質問・過去メモseedとversion3 migration。
-2. 動作確認済み：`npm run build`（TypeScript含む）、`git diff --check`成功。Playwright WebKit iPhone相当390×844とPC Chrome 1280×1000で4タブ遷移、U1〜U6、旧v2 localStorage migrationを確認。Yuki/Akiともvalidator console error 0件。公開版はpush後に確認予定。
-3. 未実装：U1〜U6の範囲に未実装なし。公開URL確認とPages run結果の追記が残る。
+2. 動作確認済み：`npm run build`（TypeScript含む）、`git diff --check`成功。Playwright WebKit iPhone相当390×844とPC Chrome 1280×1000で4タブ遷移、U1〜U6、旧v2 localStorage migrationを確認。公開版URLは両engineでHTTP 200。4タブ遷移、両profileのデバイス記録、U2文字中心差0px、U4白1%／blur30px、U5 gap24px、U6の質問・回答を確認。pageerror 0件。
+3. 未実装：U1〜U6の範囲に未実装なし。
 4. Figmaとの差異：Figma `5:2395` の利用合計298/32/83分では良好351分に対して約85%となる。全体比率Yuki74%・Aki75%を守るため実装利用合計を474分・468分に調整。U4は`93:1189`の実測blur15pxとT107指定30pxに差があり、指定30pxを実装。
 5. 使用した画像・SVGアセット：既存素材のみ。T107で新規追加なし。
 6. 発見したデータの矛盾：Figmaの日別デバイス利用合計と当日比率74/75%が不一致。採用値は`docs/implementation-notes.md`に記録。
-7. 残っている問題：Pagesでの反映確認前。物理iPhone SafariではなくPlaywright WebKit touch emulationで確認。Vite buildの既存JS chunk >500KB warningあり。T100のAdobe Fonts allowlist待ちは別タスクでBLOCKEDのまま。
-8. 次に優先する作業：commit/push後、Pages runと公開URLをWebKit iPhone相当で確認し、この行とackを完了記録へ更新。
+7. 残っている問題：物理iPhone Safariでの実機確認は未実施。Vite buildの既存JS chunk >500KB warningあり。T100のAdobe Fonts allowlist待ちは別タスクでBLOCKEDのまま。
+8. 次に優先する作業：Adobe Fontsのallowlist登録後にT100の公開適用を確認し、T92の残モーションへ進む。
 9. ユーザーへの依頼：なし。
 
 ## 2026-12-02 O-019 / T106 checkpoint
