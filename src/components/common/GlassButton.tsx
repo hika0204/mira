@@ -13,7 +13,7 @@ export default function GlassButton({ children, size = 'lg', style, ...buttonPro
       icon={children}
       size={size}
       className={['mira-glass-default', buttonProps.className].filter(Boolean).join(' ')}
-      style={{ width: 48, height: 48, borderRadius: 24, color: 'inherit', ...style }}
+      style={{ width: 48, height: 48, borderRadius: 32, color: 'inherit', ...style }}
     />
   )
 }
