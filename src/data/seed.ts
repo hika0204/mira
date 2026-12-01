@@ -53,6 +53,16 @@ function activityHours(profileId: ProfileId, weekday: number, deviceId: 'mira' |
   return []
 }
 
+/**
+ * 週ごとの傾向（デモ用）。今週は目にやさしい距離の割合を上げ、前週は少し下げて、
+ * 「先週より +x%」が自然に出るようにする。今週の割合はホームの当日値（74%）に近づける。
+ */
+function weeklyRateShift(date: string) {
+  if (date >= '2026-10-26') return 0.02
+  if (date >= '2026-10-19') return -0.02
+  return 0
+}
+
 function goodDistanceRate(profileId: ProfileId, deviceId: 'mira' | 'smartphone' | 'tablet') {
   if (profileId === 'yuki') {
     if (deviceId === 'mira') return 0.78
@@ -70,7 +80,7 @@ function createDistanceRecord(
   hour: number,
   usedMin: number,
   random: () => number,
-  rate = goodDistanceRate(profileId, deviceId),
+  rate = goodDistanceRate(profileId, deviceId) + weeklyRateShift(date),
 ): DistanceRecord {
   const unmeasuredMin = random() < 0.08 ? Math.min(usedMin, 2 + Math.floor(random() * 5)) : 0
   const measuredMin = usedMin - unmeasuredMin
@@ -173,9 +183,9 @@ function createDistanceRecords() {
 function createMedicationLogs(schedules: MedicationSchedule[]): MedicationLog[] {
   const logs: MedicationLog[] = []
   const times: Record<DoseSlot, string> = {
-    morning: '08:00',
+    morning: '07:00',
     noon: '12:00',
-    night: '21:00',
+    night: '19:00',
   }
 
   schedules.forEach((schedule, scheduleIndex) => {
@@ -344,7 +354,7 @@ export function createSeedData(): MiraState {
         id: 'yuki-note-2025-10-27',
         profileId: 'yuki',
         question: '点眼のあと、眩しそうにしている',
-        answer: '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。',
+        answer: '診察で聞いた話を家族がメモしたものです（デモ用の架空の記録）。まぶしそうな日は、外に出るときに帽子をかぶせて様子を見ました。',
         createdAt: '2025-10-27T10:00:00+09:00',
         updatedAt: '2025-10-27T10:15:00+09:00',
       },

@@ -1,8 +1,9 @@
 import type { DoseSlot, MiraState, ProfileId } from '../types'
-import { dateFromDateTime, dayOfWeek, minutesElapsedInDay } from './date'
+import { addDays, dateFromDateTime, dayOfWeek, minutesElapsedInDay, startOfWeek } from './date'
 import { doseSlotsOnDate } from './medication'
 import {
   selectDeviceTotals,
+  selectGoodRatio,
   selectDistanceBuckets,
   selectDoseStatus,
   selectTodayTodos,
@@ -140,6 +141,91 @@ export function validateDemoData(state: MiraState): string[] {
       issues.push(`Today's dose status and heatmap disagree for ${profileId}.`)
     }
   }
+
+  issues.push(...validateAgainstSpec(state, today))
+  return issues
+}
+
+/** AGENTS §9 のデモデータ基準との照合、プロフィール別の整合、前週比が出ることの確認。 */
+function validateAgainstSpec(state: MiraState, today: string): string[] {
+  const issues: string[] = []
+  const profileIds = new Set(state.profiles.map((profile) => profile.id))
+  const near = (a: number | null | undefined, b: number) => typeof a === 'number' && Math.abs(a - b) < 1e-9
+
+  if (state.demoDateTime !== '2026-10-29T17:42:00+09:00') issues.push('demoDateTime must be 2026-10-29 17:42 (AGENTS §9).')
+  if (state.profiles.length !== 2 || !profileIds.has('yuki') || !profileIds.has('aki')) issues.push('Profiles must be yuki and aki.')
+
+  // 17:42 以降のイベント・点眼・予定外の記録がない
+  const nowMs = Date.parse(state.demoDateTime)
+  for (const event of state.distanceEvents) {
+    if (!profileIds.has(event.profileId)) issues.push(`Distance event has unknown profile: ${event.id}`)
+    if (Date.parse(event.at) > nowMs) issues.push(`Distance event is after demo time: ${event.id}`)
+  }
+
+  // 視力：ゆきの最新診察（AGENTS §9）
+  const clinicRecords = state.visionRecords.filter((record) => record.source === 'clinic')
+  const examKeys = new Set<string>()
+  for (const record of state.visionRecords) {
+    const key = `${record.profileId}/${record.examDate}/${record.source}`
+    if (examKeys.has(key)) issues.push(`Duplicate vision record: ${key}`)
+    examKeys.add(key)
+  }
+  const yukiLatest = clinicRecords
+    .filter((record) => record.profileId === 'yuki')
+    .sort((a, b) => b.examDate.localeCompare(a.examDate))[0]
+  if (!yukiLatest || yukiLatest.examDate !== '2026-10-27') issues.push('Yuki latest vision record must be 2026-10-27.')
+  else {
+    if (!near(yukiLatest.uncorrected?.right, 0.8) || !near(yukiLatest.uncorrected?.left, 0.7)) issues.push('Yuki uncorrected vision must be 0.80/0.70.')
+    if (!near(yukiLatest.corrected?.right, 1.2) || !near(yukiLatest.corrected?.left, 1.2)) issues.push('Yuki corrected vision must be 1.2/1.2.')
+    if (yukiLatest.glasses?.right != null || yukiLatest.glasses?.left != null) issues.push('Yuki glasses/CL vision must be empty (―/―).')
+    if (yukiLatest.clinicName !== 'さくら眼科') issues.push('Yuki latest clinic must be さくら眼科.')
+  }
+  if (clinicRecords.some((record) => record.profileId === 'aki')) issues.push('Aki must have no clinic vision records in the seed.')
+
+  // 予約：ゆきの次回予約（AGENTS §9）、あきは予約なし
+  const yukiNext = state.appointments.filter((item) => item.profileId === 'yuki' && item.status === 'scheduled' && item.at > state.demoDateTime)
+  if (yukiNext.length !== 1 || yukiNext[0].at !== '2027-01-27T10:30:00+09:00') issues.push('Yuki next appointment must be 2027-01-27 10:30.')
+  if (state.appointments.some((item) => item.profileId === 'aki')) issues.push('Aki must have no appointments in the seed.')
+
+  // 点眼：両プロフィール1日3回・1回1滴、あきはジクアスLX
+  for (const profileId of ['yuki', 'aki'] as const) {
+    const schedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId)
+    if (schedules.length !== 1 || schedules[0].timesPerDay !== 3 || schedules[0].dropsPerDose !== 1) {
+      issues.push(`${profileId}: medication must be 3 times/day, 1 drop per dose.`)
+    }
+  }
+  const akiMedication = state.medications.find((item) => item.id === state.medicationSchedules.find((s) => s.profileId === 'aki')?.medicationId)
+  if (akiMedication?.name !== 'ジクアスLX点眼液3%') issues.push('Aki medication must be ジクアスLX点眼液3%.')
+
+  // 点眼ログは当日の未到来スロットを含まない（朝・昼まで）
+  for (const log of state.medicationLogs) {
+    if (log.date === today && log.slot === 'night') issues.push(`Night dose is logged before it is due in the seed: ${log.id}`)
+  }
+
+  // ToDo の重複なし
+  const todoIds = new Set<string>()
+  for (const todo of state.todos) {
+    if (todoIds.has(todo.id)) issues.push(`Duplicate todo: ${todo.id}`)
+    todoIds.add(todo.id)
+  }
+  const noteIds = new Set<string>()
+  for (const note of state.consultationNotes) {
+    if (noteIds.has(note.id)) issues.push(`Duplicate consultation note: ${note.id}`)
+    noteIds.add(note.id)
+  }
+
+  // 距離の割合：ホーム（当日）と記録（今週）が丸めて一致し、前週比が 0.0 にならない
+  const rounded = (value: number | null) => (value === null ? null : Math.round(value * 100))
+  const weekStart = startOfWeek(today)
+  const prevWeek = { startDate: addDays(weekStart, -7), endDate: addDays(weekStart, -1) }
+  for (const profileId of ['yuki', 'aki'] as const) {
+    const week = selectGoodRatio(profileId, 'week', state)
+    const previous = selectGoodRatio(profileId, prevWeek, state)
+    if (week === null || previous === null) issues.push(`${profileId}: week or previous week has no distance records.`)
+    else if (Math.round((week - previous) * 1000) === 0) issues.push(`${profileId}: week-over-week change rounds to 0.0%.`)
+  }
+  if (rounded(selectGoodRatio('yuki', 'day', state)) !== 74) issues.push('Yuki today ratio must be 74% (home baseline).')
+  if (rounded(selectGoodRatio('yuki', 'week', state)) !== 74) issues.push('Yuki week ratio must round to 74% to match home.')
 
   return issues
 }
