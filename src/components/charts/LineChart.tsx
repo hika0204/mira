@@ -17,12 +17,12 @@ interface LineChartProps {
 
 const AGE_TICKS = [6, 7, 8, 9, 10, 11]
 const VALUE_TICKS = [1.2, 0.9, 0.6, 0.3]
-const PLOT = { left: 30, right: 364, top: 8, bottom: 137 }
+const PLOT = { left: 30, right: 370, top: 6.5, bottom: 141.5 }
 const CHART_WIDTH = 370
 const CHART_HEIGHT = 176
 
 function xForAge(age: number) {
-  return PLOT.left + ((age - 6) / 5) * (PLOT.right - PLOT.left)
+  return 39 + (age - 6) * 62
 }
 
 function yForValue(value: number) {
@@ -87,8 +87,8 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
 
       <defs>
         <linearGradient id={areaGradientId} x1="0" x2="0" y1={PLOT.top} y2={PLOT.bottom} gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#a59aff" stopOpacity="0.42" />
-          <stop offset="100%" stopColor="#7565fb" stopOpacity="0.02" />
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
       </defs>
 
@@ -119,7 +119,7 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
             style={{ '--point-index': index } as CSSProperties}
             cx={xForAge(point.age)}
             cy={yForValue(point.value)}
-            r={selected ? 4.5 : 3.7}
+            r={3}
             role="button"
             tabIndex={0}
             aria-label={`${point.age}歳の検査、視力${formatVisionValue(point.value)}。選択して詳細を表示`}
@@ -144,28 +144,17 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
             }
           }}
         >
-          <rect
-            x={Math.min(CHART_WIDTH - 84, Math.max(2, xForAge(selectedPoint.age) - 41))}
+          <foreignObject
+            x={Math.min(CHART_WIDTH - 78, Math.max(2, xForAge(selectedPoint.age) - 39))}
             y={Math.max(10, yForValue(selectedPoint.value) - 45)}
-            width="82"
-            height="37"
-            rx="9"
-          />
-          <text
-            x={Math.min(CHART_WIDTH - 84, Math.max(2, xForAge(selectedPoint.age) - 41)) + 41}
-            y={Math.max(10, yForValue(selectedPoint.value) - 45) + 15}
-            textAnchor="middle"
+            width="78"
+            height="38"
           >
-            視力 {formatVisionValue(selectedPoint.value)}
-          </text>
-          <text
-            className={styles.tooltipSecondary}
-            x={Math.min(CHART_WIDTH - 84, Math.max(2, xForAge(selectedPoint.age) - 41)) + 41}
-            y={Math.max(10, yForValue(selectedPoint.value) - 45) + 29}
-            textAnchor="middle"
-          >
-            平均 {meanAtAge(selectedPoint.age)?.toFixed(2) ?? '—'}
-          </text>
+            <div className={styles.tooltipPanel}>
+              <span>視力 {formatVisionValue(selectedPoint.value)}</span>
+              <small>平均 {meanAtAge(selectedPoint.age)?.toFixed(2) ?? '—'}</small>
+            </div>
+          </foreignObject>
         </g>
       )}
 

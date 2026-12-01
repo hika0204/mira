@@ -9,8 +9,8 @@
 }
 
 .gridLine {
-  stroke: rgb(255 255 255 / 38%);
-  stroke-width: 0.8;
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 1;
 }
 
 .axisValue,
@@ -18,29 +18,28 @@
 .futureAge,
 .meanLabel {
   fill: rgb(255 255 255 / 88%);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
 }
 
 .axisValue {
-  fill: rgb(255 255 255 / 76%);
+  fill: rgb(255 255 255 / 50%);
 }
 
 .axisAge {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .futureAge {
-  fill: rgb(255 255 255 / 46%);
-  font-size: 12px;
+  fill: rgb(255 255 255 / 50%);
+  font-size: 13px;
 }
 
 .meanLine {
   fill: none;
-  stroke: rgb(255 255 255 / 74%);
-  stroke-dasharray: 1.5 4;
-  stroke-linecap: round;
-  stroke-width: 1.7;
+  stroke: #fff;
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
   pointer-events: none;
 }
 
@@ -53,7 +52,7 @@
   stroke: #fff;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.8;
+  stroke-width: 1;
   stroke-dasharray: 700;
   stroke-dashoffset: 700;
   animation: draw-line var(--mira-dur-draw, 900ms) var(--mira-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
@@ -63,8 +62,8 @@
 .point,
 .selectedPoint {
   fill: #fff;
-  stroke: rgb(255 255 255 / 18%);
-  stroke-width: 1.5;
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 2;
   cursor: pointer;
   outline: none;
   opacity: 0;
@@ -73,8 +72,8 @@
 
 .selectedPoint {
   fill: #fff;
-  stroke: rgb(255 255 255 / 45%);
-  stroke-width: 4;
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 2;
   paint-order: stroke;
 }
 
@@ -85,8 +84,8 @@
 }
 
 .selectionLine {
-  stroke: rgb(255 255 255 / 74%);
-  stroke-dasharray: 3 4;
+  stroke: #fff;
+  stroke-dasharray: 4 4;
   stroke-width: 1;
   pointer-events: none;
 }
@@ -101,21 +100,44 @@
   outline: none;
 }
 
-.tooltip rect {
-  fill: #7565fb;
-  stroke: rgb(255 255 255 / 94%);
-  stroke-width: 0.8;
+.tooltipPanel {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 25%);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  color: white;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.tooltipPanel small {
+  color: rgb(255 255 255 / 75%);
+  font-size: 11px;
+}
+
+@supports (corner-shape: squircle) {
+  .tooltipPanel { corner-shape: squircle; }
 }
 
 .tooltip text {
   fill: #fff;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: var(--mira-weight-strong);
   pointer-events: none;
 }
 
 .tooltip .tooltipSecondary {
-  font-size: 9px;
+  fill: rgb(255 255 255 / 75%);
+  font-size: 11px;
   font-weight: var(--mira-weight-body);
 }
 
@@ -124,7 +146,8 @@
 }
 
 .meanLabel {
-  font-size: 11px;
+  fill: #fff;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
 }
 

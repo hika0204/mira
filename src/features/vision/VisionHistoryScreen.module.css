@@ -101,8 +101,9 @@
   height: 290px;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
-  background: linear-gradient(180deg, rgb(255 255 255 / 88%) 0%, #f5f5ff 100%);
-  box-shadow: 0 -5px 24px rgb(54 42 148 / 9%);
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   color: var(--mira-color-ink, #010035);
   transition: height var(--mira-dur-slow, 400ms) var(--mira-ease-sheet, cubic-bezier(.32, .72, 0, 1));
 }
@@ -124,10 +125,10 @@
 
 .sheetHandle span {
   display: block;
-  width: 53px;
+  width: 54px;
   height: 4px;
-  border-radius: 5px;
-  background: rgb(1 0 53 / 28%);
+  border-radius: 2px;
+  background: rgb(0 1 53 / 25%);
 }
 
 .historyTitle {
@@ -214,7 +215,7 @@
   min-width: 0;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .recordInfo strong {
@@ -222,18 +223,18 @@
   font-family: var(--mira-font-family-display, var(--mira-font-family-latin, sans-serif));
   font-size: 16px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.1;
-  letter-spacing: -.025em;
+  line-height: 1;
+  letter-spacing: .03em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .recordInfo small {
   overflow: hidden;
-  color: rgb(1 0 53 / 54%);
-  font-size: 12px;
+  color: rgb(1 0 53 / 50%);
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
-  line-height: 1.1;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -248,27 +249,27 @@
 .acuityPair > span {
   display: inline-flex;
   align-items: baseline;
-  gap: 3px;
+  gap: 4px;
 }
 
 .acuityPair small {
-  color: rgb(1 0 53 / 48%);
-  font-size: 12px;
+  color: rgb(1 0 53 / 50%);
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
 }
 
 .acuityPair strong {
   min-width: 22px;
   font-family: var(--mira-font-family-display, var(--mira-font-family-latin, sans-serif));
-  font-size: 19px;
+  font-size: 20px;
   font-weight: var(--mira-weight-strong);
   line-height: 1;
   text-align: right;
 }
 
 .cardChevron {
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   flex: none;
   margin-left: 1px;
   color: rgb(1 0 53 / 30%);
@@ -285,4 +286,8 @@
   .historySheet {
     transition: none;
   }
+}
+
+@supports (corner-shape: squircle) {
+  .historySheet, .recordCard { corner-shape: squircle; }
 }
