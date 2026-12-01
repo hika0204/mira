@@ -212,6 +212,18 @@ function Character({
     }
   }, [blinkAllowed, profileId, expression.id])
 
+  // H03: 段階が変わったら、前の表情を残してフェードアウトさせながら新しい表情をフェードイン
+  const [outgoing, setOutgoing] = useState<ExpressionId | null>(null)
+  const shown = useRef({ profileId, id: expression.id })
+  useEffect(() => {
+    const prev = shown.current
+    shown.current = { profileId, id: expression.id }
+    if (prev.profileId !== profileId || prev.id === expression.id || reducedMotion) return
+    setOutgoing(prev.id)
+    const timer = window.setTimeout(() => setOutgoing(null), motionDurationMs.base)
+    return () => window.clearTimeout(timer)
+  }, [profileId, expression.id, reducedMotion])
+
   let slideClass = ''
   if (slideDirection === 'left') slideClass = styles.slideFromRight
   if (slideDirection === 'right') slideClass = styles.slideFromLeft
@@ -223,14 +235,21 @@ function Character({
   ].filter(Boolean).join(' ')
 
   return (
-    <div
-      key={profileId + '-' + expression.id}
-      className={classes}
-      role="img"
-      aria-label={'目のキャラクター：' + expression.label}
-    >
-      <CharacterEyes expression={expression.id} blinking={blinking} />
-    </div>
+    <>
+      {outgoing && (
+        <div className={styles.character + ' ' + styles.expressionLeave} aria-hidden="true">
+          <CharacterEyes expression={outgoing} blinking={false} />
+        </div>
+      )}
+      <div
+        key={profileId + '-' + expression.id}
+        className={classes}
+        role="img"
+        aria-label={'目のキャラクター：' + expression.label}
+      >
+        <CharacterEyes expression={expression.id} blinking={blinking} />
+      </div>
+    </>
   )
 }
 
