@@ -8,6 +8,7 @@ import { selectLatestVision } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ConsultationPage.module.css'
 import GlassButton from '../../components/common/GlassButton'
+import { Glass } from 'glisse'
 
 type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
 
@@ -52,27 +53,32 @@ function DemoQrCode({ profileId }: { profileId: ProfileId }) {
 function ProfileInsuranceCard({ profile, onOpenQr }: { profile: Profile; onOpenQr: () => void }) {
   const isYuki = profile.id === 'yuki'
   return (
-    <article className={styles.insuranceCard} aria-label={profile.displayName + 'のデモ診察券'}>
-      <div className={styles.cardGlow} />
-      <div className={styles.cardTopline}>
-        <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="57" height="16" />
-        <span>デモ診察券</span>
-      </div>
-      <div className={styles.cardIdentity}>
-        <span className={styles.reading}>{isYuki ? 'すずき ゆき' : 'さとう あき'}</span>
-        <strong>{profile.fullName}</strong>
-        <span className={styles.cardNumber}>DEMO No. {isYuki ? '0000-0001' : '0000-0002'}</span>
-      </div>
-      <button className={styles.qrOpenButton} type="button" onClick={onOpenQr}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM14 9h2M14 12h3M9 15v2M14 16h3" />
-        </svg>
-        <span>受付のQRコードを読み取る</span>
-      </button>
+    <article
+      className={styles.insuranceCard}
+      aria-label={profile.displayName + 'のデモ診察券'}
+      data-glisse-backdrop=""
+    >
+      <Glass className={styles.insuranceSurface} tint="rgba(255, 255, 255, 0.08)">
+        <div className={styles.cardGlow} />
+        <div className={styles.cardTopline}>
+          <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="57" height="16" />
+          <span>デモ診察券</span>
+        </div>
+        <div className={styles.cardIdentity}>
+          <span className={styles.reading}>{isYuki ? 'すずき ゆき' : 'さとう あき'}</span>
+          <strong>{profile.fullName}</strong>
+          <span className={styles.cardNumber}>DEMO No. {isYuki ? '0000-0001' : '0000-0002'}</span>
+        </div>
+        <button className={styles.qrOpenButton} type="button" onClick={onOpenQr}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM14 9h2M14 12h3M9 15v2M14 16h3" />
+          </svg>
+          <span>受付のQRコードを読み取る</span>
+        </button>
+      </Glass>
     </article>
   )
 }
-
 function AppointmentCard({ appointment, onOpen }: { appointment: Appointment | undefined; onOpen: () => void }) {
   const formatted = appointment ? splitDateTime(appointment.at) : null
 

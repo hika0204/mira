@@ -106,13 +106,20 @@
 
 .insuranceCard {
   z-index: 1;
-  display: flex;
-  flex-direction: column;
   margin: 0 auto;
-  padding: 16px;
   overflow: hidden;
   background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
   box-shadow: 0 12px 22px rgb(22 15 91 / 16%);
+  color: #fff;
+}
+
+.insuranceSurface {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: inherit;
   color: #fff;
 }
 
