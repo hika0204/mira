@@ -200,8 +200,13 @@
   min-width: 0;
   min-height: 40px;
   flex: 1 1 0;
-  padding: 0 12px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 32px;
+  --lg-glass: rgb(255 255 255 / 25%);
+  --lg-edge: rgb(255 255 255 / 25%);
+  --lg-blur: 15px;
   font-family: var(--mira-font-family-japanese);
   font-size: 16px;
   font-weight: var(--mira-weight-strong);
