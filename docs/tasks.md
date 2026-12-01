@@ -71,7 +71,7 @@
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
-| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DOING | home card `8bd6e6d`、診察 `c77191d`＋寸法補正`fe5d8ee`、記録`6adffb4`、目薬`90f9413`を統合。typecheck/build成功。公開home/診察/記録をWebKit・Chromium確認。全画面の残差監査と最新pushの目薬確認を継続。項目別実測は`docs/figma-styles.md` |
+| T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DOING | 公開`50ab40f`をWebKit/Chromiumで確認済み。Records `2e58689`・consultation `29b20e6` を統合しtypecheck/build成功、次push待ち。Home `3b8c529`・medication `c946681`・scan `0fcc72b` もREADY_TO_MERGE。視力グラフ等の残監査継続。詳細は`docs/figma-styles.md` |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | TODO | T105完了後に着手 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
@@ -81,11 +81,12 @@
 
 - `agent/home-cards-round4` (`8bd6e6d`) を統合。Figma MCP実測 `5:1676` ToDo 370×160px／各行80px、`5:1695` device card 370×263px／各行53pxに対し、402px基準で同寸法、390pxでは幅358px・高さ一致をWebKit/Chromiumで確認。ToDoは点眼完了後に80pxへ縮む。
 - 公開WebKit（390×844）とChromiumで4タブ、nav 276×72・#010035 10%・白25% border、非選択丸#010035 25%、icon button 48×48・白25% fill/border、視力表358×189pxと履歴遷移、エラー0件を確認。
-- 追加監査で、記録助言吹き出し（白25% fill/stroke、blur15、padding0）をFigma値へ修正し、390pxで278×40pxを確認（`6adffb4`）。診察QRの紫10%枠・padding12/12/12/0・角8・clip、質問一覧の白外枠と#F6F7FBの角16/16/16/0カード構造も修正（`c77191d`）。WebKit/ChromiumでQRと質問の追加・編集・削除を確認。
+- 追加監査で、記録助言吹き出し（白25% fill/stroke、blur15、padding0）をFigma値へ修正し、390pxで278×40pxを確認（`6adffb4`）。診察QRは390/402px幅で301/313×50pxに修正（`fe5d8ee`）。質問一覧は白外枠と#F6F7FBの角16/16/16/0カード構造を実装し、質問文/行間と視力表列間隔を修正（`29b20e6`）。外枠は390px幅で422→396px。WebKit/ChromiumでQRとメモの追加・編集・削除を確認。
 - 目薬sheetのユーザー指定白80%／blur30px、予定カードのpadding/clip、商品カード内のCTA構造を目薬レーンで修正済み。残る検討点は商品カードの可変高（Figma256px／実装282px）と全画面の未収集項目。
-- 目薬レーン `90f9413` はsheet白80%／blur30、予定カード左右padding16・clip off、商品card内CTAとFigmaのgradient/inner shadowを適用。WebKit/Chromiumで予定358×240、CTA326×48、点眼checkと予約遷移を確認。商品カードは残量目安の注記等を含み282px（Figma256px比+26px）で、可変高を維持。
-- 65afd7dの公開Pages run `46694876675` は成功。Playwright WebKit 390×844とChromium PCで4タブ遷移・QRシート・homeカード358×160/358×263・診察QR/質問カード computed を確認し、エラー0件。初回のQR計測299pxはcarousel内の非表示カードを誤認していたことが分かり、中央カードで301px/313px（390/402幅）になるよう余白を補正（`fe5d8ee`）。新しいpushの公開確認待ち。
-- スキャン確認表は入力欄各44pxを保ち、静的なFigma行40pxに対して高さ12px差が残る（タッチ操作を維持）。全画面全状態の測定も継続中。
+- 目薬レーン `90f9413` はsheet白80%／blur30、予定カード左右padding16・clip off、商品card内CTAとFigmaのgradient/inner shadowを適用。公開WebKit 390幅で予定358×240、行326×80、CTA326×48、商品カード358×258（Yuki）、点眼checkと予約遷移を確認。Aki表示はメーカー名を含み282px。
+- `50ab40f` のPages run `46696452596` 成功。Playwright WebKit 390×844とChromium PCで4タブ遷移を検証。WebKitでhome ToDo358×160/device358×263、目薬sheet白80%・blur30・予定358×240・CTA326×48、診察QR301×50を確認、両エンジンでエラー0件。追加の記録・診察修正（`2e58689`・`29b20e6`）は統合後の次pushで公開確認する。
+- scan lane `0fcc72b` は入力欄をFigmaの40pxにし、表358×189へ調整。WebKit/Chromiumで入力・登録を確認。main統合後に公開確認する。カメラ画面の全サブ要素computedは未完了。
+- 全画面の未収集・保留は`docs/figma-styles.md`末尾に列挙。現在はFigmaに対応レイヤーがない記録の未計測stripe／月年グラフを一致扱いせず、視力graph path、scan camera、予約専用画面とhomeの子要素を追加監査する。
 
 ### T101 Figma MCP 実測・項目別結果
 
