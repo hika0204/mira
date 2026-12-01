@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 18:41 JST | Codex | `main` ページの目薬月カレンダー（18:4742）を再確認。使用中の目薬カード `Medication Summary` 内 `Product Image`（18:5189）は128×128px、角丸16px、object-cover。ユーザー提供の点眼製品画像をこの領域へ割り当てた。 |
 | 2026-12-01 17:27 JST | Codex | T101でページ `main`（0:1）と全トップレベルフレームを再取得。home初期 `5:1544`・引き上げ `5:1278`、navigation `1:3748`、距離スコア `5:1556`、記録カード `5:1575`、ToDo `5:1410`、デバイス `5:1429` のコンテキストとスクリーンショットを取得し、実測値をtasks.mdに転記。 |
 | 2026-12-01 17:07 JST | Codex | T96対象画面 `18:4742`（目薬）、`20:11289`（診察）、`20:9981`（視力履歴）の最新コンテキストとスクリーンショットを取得。ページ構成・画面IDは変更なし。|
 | 2026-12-01 16:47 JST | Codex | 最新ページ一覧・`main` のトップレベルフレームを再取得。T96対象の `Distance Percentage` `5:1300`、記録の `Time Range Selector` `5:2080`、`toggl` `20:14615`、`Patient Card Carousel` `20:12069` をスクリーンショット付きで確認。|
@@ -180,6 +181,7 @@ Figma MCP sessionで現行 `main` ページ（0:1）を再取得し、画面フ�
 | Figma `MIRA` logo | `public/assets/logos/mira.svg` | home header中央ロゴ | 5:1548 |
 | Figma `lucide/scan-line` | `public/assets/icons/scan-line.svg` | home header右側のスキャンアイコン | 5:1554 |
 | Figma `icon-btn` chevron | `public/assets/icons/profile-chevron-left.svg` | homeプロフィール切替の左右ボタン（右は左右反転して表示） | 5:1571 / 5:1574 |
+| `assets/calender_eyedrop-img.jpg`（ユーザー提供） | `public/assets/medications/eye-drop-product.jpg` | あきの「使用中の目薬」カード画像（Figma `Product Image` 128×128、角丸16px） | 18:4742 / 18:5189 |
 | 仮枠（SVG） | `public/assets/profiles/profile-placeholder.svg`、`public/assets/medications/medication-placeholder.svg` | 素材未提供時のプロフィール／目薬画像 | — |
 | Figma character expressions | `public/assets/characters/eye-*.svg`（9点） | ホーム表情・瞳・きらめき | 1:3600 |
 
