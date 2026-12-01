@@ -79,7 +79,7 @@
 
 .segmentedControl {
   --lg-tab-width: 77px;
-  --lg-tab-height: 28px;
+  --lg-tab-height: 29px;
   --lg-tab-inset: 4px;
   --lg-thumb-inset: 0px;
   --lg-segment-track: rgb(255 255 255 / 25%);
@@ -87,10 +87,28 @@
   --lg-segment-label: #fff;
   --lg-segment-lens: rgb(255 255 255 / 16%);
   --lg-tab-selected: #7565fb;
+  --lg-glass: rgb(255 255 255 / 25%);
+  --lg-field-glass: rgb(255 255 255 / 25%);
+  --lg-blur: 15px;
   width: 162px;
-  height: 36px;
+  height: 37px;
   padding: 4px;
   border-radius: 20px;
+}
+
+/* Figma calendar selector: white 25% and Frost 15. Glisse's regular
+   variant otherwise replaces these with its own field tint and blur. */
+.segmentedControl :global(.lg-tab-bar-glass.lg-glass) {
+  --lg-glass: rgb(255 255 255 / 25%);
+  --lg-blur: 15px;
+  background-color: rgb(255 255 255 / 25%);
+}
+
+@supports (corner-shape: squircle) {
+  .segmentedControl,
+  .segmentedControl :global(.lg-tab-bar-glass) {
+    corner-shape: squircle;
+  }
 }
 
 .segmentedControl :global(.lg-tab)[data-selected] {
