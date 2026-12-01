@@ -6,6 +6,7 @@ import BottomNavigation from './components/navigation/BottomNavigation'
 import HomeDetails from './pages/home/HomeDetails'
 import HomeHero from './pages/home/HomeHero'
 import RecordsPage from './pages/records/RecordsPage'
+import { AppointmentEditScreen } from './features/appointment'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
@@ -50,6 +51,7 @@ function App() {
           </>
         )}
         {tab === 'records' && stack.length === 0 && <RecordsPage />}
+        {stack.at(-1) === 'appointment-edit' && <AppointmentEditScreen />}
         <BottomNavigation activeTab={tab} onChange={switchTab} />
       </main>
     </div>
