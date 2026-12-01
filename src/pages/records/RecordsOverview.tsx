@@ -23,11 +23,11 @@ const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
 const TIMELINE_ORDER: DeviceId[] = ['smartphone', 'mira', 'tablet']
 function getRanges(period: DistancePeriod, today: ISODate): { current: Range; previous: Range; previousLabel: string } {
   if (period === 'day') {
-    const previousDate = addDays(today, -1)
+    const previousDate = addDays(today, -7)
     return {
       current: { startDate: today, endDate: today },
       previous: { startDate: previousDate, endDate: previousDate },
-      previousLabel: '前日より',
+      previousLabel: '先週より',
     }
   }
 
@@ -142,11 +142,18 @@ export function RecordsAdvice({ period }: { period: DistancePeriod }) {
   const state = useMiraStore()
   const { activeProfileId, demoDateTime, distanceRecords } = state
   const today = dateFromDateTime(demoDateTime)
-  const range = getRanges(period, today).current
+  const ranges = getRanges(period, today)
+  const range = ranges.current
   const records = distanceRecords.filter((record) =>
     record.profileId === activeProfileId && record.date >= range.startDate && record.date <= range.endDate,
   )
   const closeMinutes = records.reduce((sum, record) => sum + record.tooCloseMin, 0)
+  const smartphoneCloseMinutes = records
+    .filter((record) => record.deviceId === 'smartphone')
+    .reduce((sum, record) => sum + record.tooCloseMin, 0)
+  const currentRatio = selectGoodRatio(activeProfileId, ranges.current, state)
+  const previousRatio = selectGoodRatio(activeProfileId, ranges.previous, state)
+  const weeklyImproved = currentRatio !== null && previousRatio !== null && currentRatio > previousRatio
   const hourTotals = records.reduce((totals, record) => {
     totals[record.hour] = (totals[record.hour] ?? 0) + record.tooCloseMin
     return totals
@@ -158,15 +165,25 @@ export function RecordsAdvice({ period }: { period: DistancePeriod }) {
       ? '午後に、机との距離が近い状態が多くなっています'
       : '日中に、机との距離が近い状態が多くなっています'
 
-  if (closeMinutes === 0) return null
+  if (period === 'week') {
+    if (smartphoneCloseMinutes === 0) return null
+  } else if (period !== 'day' || closeMinutes === 0) {
+    return null
+  }
 
-  return <section className={styles.insight} aria-label="記録からのアドバイス" data-node-id="5:2181">
+  const isWeekly = period === 'week'
+
+  return <section className={styles.insight} aria-label="記録からのアドバイス" data-period={period} data-node-id="5:2181">
     <div className={styles.insightHeader}>
       <EyePair />
-      <div className={styles.insightMessage} data-node-id="5:2184">椅子の高さを見直すとイイかも？</div>
+      <div className={styles.insightMessage} data-node-id="5:2184">
+        {isWeekly ? 'スマホの距離も意識してみて！' : '椅子の高さを見直すとイイかも？'}
+      </div>
       <span className={styles.sparkles} aria-hidden="true"><i /><i /><i /></span>
     </div>
-    <p className={styles.insightDescription}>{timeOfDay}</p>
+    {isWeekly
+      ? weeklyImproved && <p className={styles.insightDescription}>今週も少しずつ目に優しい距離が増えています。</p>
+      : <p className={styles.insightDescription}>{timeOfDay}</p>}
   </section>
 }
 
