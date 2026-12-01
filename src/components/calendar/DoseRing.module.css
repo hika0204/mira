@@ -1,0 +1,82 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  transition: transform var(--mira-dur-fast) var(--mira-ease-out), box-shadow var(--mira-dur-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ring svg {
+  display: block;
+  overflow: visible;
+}
+
+.track,
+.completed {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3.6;
+}
+
+.track {
+  stroke: rgb(255 255 255 / 24%);
+}
+
+.completed {
+  stroke: #fff;
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: opacity var(--mira-dur-fast) ease, stroke-dashoffset var(--mira-dur-slow) var(--mira-ease-out);
+}
+
+.completed[data-taken='true'] {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+.ring[data-kind='future'] .track,
+.ring[data-kind='future'] .noSchedule {
+  stroke: rgb(255 255 255 / 15%);
+}
+
+.ring[data-kind='past'] .track {
+  stroke: rgb(255 255 255 / 22%);
+}
+
+.noSchedule {
+  fill: none;
+  stroke: rgb(255 255 255 / 20%);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+
+.center {
+  position: absolute;
+  color: #fff;
+  font-family: var(--mira-font-family-display);
+  font-size: 13px;
+  font-weight: var(--mira-font-weight-medium);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.center:empty {
+  display: none;
+}
+
+.selected {
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 72%);
+}
+
+.animate {
+  animation: completed-bounce 300ms var(--mira-ease-out);
+}
+
+@keyframes completed-bounce {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+}
