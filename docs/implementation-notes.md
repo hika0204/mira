@@ -68,6 +68,12 @@
 
 - PMの共通修正：週の範囲を日曜日始まりへ変更。点眼の予定表示を朝8:00・昼12:00・寝る前21:00に揃えた。過去の表記メモは更新日時点の記録として残し、この行で現行値を訂正する。
 - 視力グラフに、測定点を結ぶ白線の下へ紫のグラデーション面を追加。平均点線はFigmaの折れ方を目視でなぞって更新した（6〜11歳：1.08、0.95、0.72、0.70、0.60、0.52）。統計の出典は未確認のため、参考用デモ値として表示する。
+
+## 2026-12-01 23:53 JST Codex — T104 S0–S11
+
+- Figmaの`glass-default`／`glass-card`値を`src/styles/tokens.css`へ集約し、GlisseのGlass／Button／TabBar／SegmentedControlへ割り当てた。Refraction→`--lg-glass-bend`、Depth→`--lg-glass-depth`、Dispersion→`--lg-glass-dispersion`、Frost→blur(px)、Light -45°→135°の左上ハイライトとrim shine、Splay→専用tokenに対応。Safariは`backdrop-filter`、半透明fill、ハイライト、内外の縁で表現する。
+- Figma records `5:2077` は数字48px（tracking -5%）／`%`32px（tracking -3%）。Time Range Selector `5:2080` は370×40、各ボタン90.5×32。点眼アイコンは各48×48フレーム（`I18:6791...`、`I18:6792...`）で、状態背景の色も実測した。
+- Consultation Main Content `20:11361` はスクリーン内y=292、402×1188、上角32px。O-016ではR5の`--mira-top-inset`を反映し、診察券の下からスクロール内容に沿う半透明パネルを置いた。Figmaでは背景画像fillと白80%の重ね。Web実装は暗い上部背景に白80%のぼかしパネルを重ねる。
 - 診察ヘッダーにのみ入っていた模擬ステータスバーを削除。ヘッダーのタイトル、ボタン、グラデーション領域は維持。
 - FigmaのglassEffectレイヤー一覧は `docs/figma-map.md` のT96欄に記録。共通GlassButtonはicon-btnに対応する操作ボタンだけに適用し、SafariはCSS `backdrop-filter` を使用。
 - ホームと記録のシートを共通 `useSheetDrag` へ移行。ポインター位置をrefに保持し、フレームごとにrequestAnimationFrameでCSS transformのみ更新する。
@@ -97,3 +103,12 @@
 
 - R5のFigma MCP実測はStatus Bar `5:1750` = 402×62px。仕様書の「約54px」より8px大きいため、実測の62pxを採用。Webアプリではステータスバー自体を描画せず、4タブとサブ画面を62px詰める。Safe Area分は残す。診察画面に独自ステータスバーは既に無い。
 - R6/T100はユーザー指定の統一ルールを優先し、FigmaでInter Bold 700だった大きな数値なども600へ寄せる。実装ウェイトは500/600のみ。Figmaとの差は意図した仕様差として記録する。
+
+## 2026-12-02 T104 最終確認
+
+- S0のdefault/card presetは`GlassSurface`とGlisse tokensに集約。Safari WebKit computedはdefault blur15px／白25%、card blur50px／#7565FB 50%・白25%stroke・0/4/30/#00025%。Safariは`backdrop-filter`を使用する。
+- S3はshell縮小時に`getBoundingClientRect()`の変換後幅を使っていたため、PC Chromeの選択ピルが最右で1.91pxずれた。Glisseが使うCSS layout pixels（`offsetWidth`）で幅を計算するよう修正。WebKitとChromeの4状態を再計測し、中心差0px。
+- S1 WebKit badge141×71、上下余白14／14px。S5目とリング中心差はWebKit−0.945/−0.076px、Chrome−0.885/−0.008px。S7のSVG glow filterをWebKit screenshotで確認。
+- S2の旧v1 localStorage migrationでマスター画像をseedへ戻し、点眼schedule/log各1件と完了状態を保持。S9はWebKit/Chromeの全期間で数字48px／%32px。
+- S8 WebKitの診察券は333×214px（390幅）、角丸16px、blur50px、fill rgba(117,101,251,.5)、白25%stroke、shadow rgba(0,0,0,.25) 0 4px 30px。QR 24px、setting assetを配置。S10 panelは画面内y230px（Figma y292pxからR5の62px insetを反映）、白80%／blur30px／上角32px。S11 viewport padding40px、中央カードの影を表示。
+- 公開Playwright WebKit iPhone相当（390×844 DPR3）で4タブ各844/760高・横overflowなし・scroll到達を確認。PC Chrome1440×900でも4期間の選択中心差0px。公開Pages run `46684005818` は成功。実機iPhone Safariは未確認。

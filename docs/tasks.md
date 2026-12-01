@@ -70,6 +70,7 @@
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
+| T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -524,3 +525,32 @@
 7. 残っている問題：T98の実機タッチ確認。Vite production JS chunkの500kB超警告。
 8. 次にやるタスク：実機Safariで縦スクロール／スワイプを確認。T100はAdobe Fontsのドメイン登録待ちでBLOCKEDのまま。
 9. ユーザーへの依頼：なし。
+
+## 2026-12-02 00:54 JST T104 O-015/O-016
+
+### S0〜S11 項目別結果
+
+| 項目 | Figma MCP実測・指定 | 実装・確認結果 |
+|---|---|---|
+| S0 共通ガラス | `glass-default`: 白25%・白stroke・Frost15px・Light -45°。`glass-card`: #7565FB 50%・白25%内側stroke 1px・角丸16px・Frost50px・Splay100・影0/4/30/#00025%。 | `tokens.css`のプリセットと共通Glisse `GlassSurface` に集約。Safariは`backdrop-filter`＋fill／ハイライト／rimを使用。公開WebKitでdefault blur15px/fill白25%、card blur50px/fill紫50%を計測。 |
+| S1 ホーム割合バッジ | Home `5:1300`: 141×71px、数字32px・%20px・説明12px。 | 公開WebKitで141×71px、値上14px／説明下14px、左右中央一致。数字tracking -0.02em。 |
+| S2 目薬 | Schedule行 `I18:6791;35351:107064`／`I18:6792;35297:53852`: アイコン枠48×48px、完了背景#F6F7FB。 | SVGアイコン24pxを48px丸枠へ配置。公開旧v1 localStorageをv2へ移行し、薬マスターの古いplaceholderをseedから再読込。既存schedule 1件・log 1件と完了状態を保持、画像alt「ジクアスLX点眼液3%の商品画像」、完了背景rgb(246,247,251)を確認。 |
+| S3 記録期間セグメント | `5:2080`: 370×40px、各ボタン90.5×32px。 | WebKit 390px幅ではroot358px・各87.5px、4状態の選択面／文字中心差0px。PC shell縮小時はlayout width370pxを使い、描画幅各89.879px・4状態の中心差0px。offsetWidth基準へ修正して縮小による累積ずれを解消。 |
+| S4 iPhone表示 | 画面下部・safe areaまでスクロール可能。 | 公開WebKitで390×844／390×760を4画面すべて確認。shell高843.984／760px、document width390px、横overflowなし。記録・目薬・診察の最終内容までscroll可。 |
+| S5 目とリング位置 | Home `5:1544`／hero `5:1556`。 | 公開WebKitで目の中心−リング中心＝x−0.945px、y−0.076px。PC Chromeはx−0.885px、y−0.008px。両方1px以内。 |
+| S6 目の色 | 表情set `1:3600`、6段階。 | wink／smile／sleepy／teary／crossは虹彩・pupilを#5B72FFで統一（sleepy・tearyの左右SVGと共有pupil CSSを確認）。涙やまぶたなど虹彩以外のFigma色は維持。sparkleは共有pupil色。 |
+| S7 リングの光 | Home `5:1544`。 | リングにSVG `feGaussianBlur`／`feMerge` filter、目に白いglowを実装。公開WebKit screenshotで光を確認、filter URLが適用されconsole errorなし。 |
+| S8 診察券・アイコン | Card `20:11963`: 345×214px、角丸16px、fill #7565FB 50%、白25%stroke、0/4/30/#00025%。QRアイコン24px。 | 公開WebKitで390px幅カード333×214px、角丸16px、blur50px、指定fill／stroke／shadowを確認。QR SVG 24px。ユーザー追加の`assets/icon/setting.svg`をコピーして右上に配置（原本保持）。 |
+| S9 記録の% | Percentage `5:2077`: 数字48px・tracking−5%、%32px・tracking−3%。 | 公開WebKit／PC Chromeで日・週・月・年すべて数字48px／%32px。 |
+| S10 診察背景 | Main Content `20:11361`: 402×1188px、画面内y=292px、上角32px、白80%の重ね。 | 紺のheader面と白80%／blur30px／上角32pxのスクロール連動panelを分離。R5 status inset62pxを反映し、WebKit実測の画面内panel開始y=230px（292−62）。Figmaの背景画像fillはCSSレイヤーで代替。 |
+| S11 カード影 | Carousel `20:12069`／Card `20:11963`: 影0/4/30/#00025%。 | Embla viewport上下padding40px（余白をmarginで相殺）。WebKitでshadow値を確認し、中央カードの上下の影が切れずに見える。 |
+
+1. 実装した機能：Figmaガラスpreset、iPhone Safari相当のsafe-area／スクロール修正、記録selector・数値・ホームの目とリング、目薬画像移行、診察カード／背景／アイコン／影をS0〜S11に沿って修正。
+2. 動作確認済み：typecheck/build成功。公開Playwright WebKit（iPhone 13相当390×844 DPR3）とChromium（1440×900）で4タブ遷移、各selector、v1 localStorage移行、scroll、Glass値、アイコン、4期間の表示を確認。両engineのconsole/pageerror 0件。GitHub Pages run `46684005818` success。公開URLは https://hika0204.github.io/mira/。
+3. 未実装：T104 S0〜S11に未実装なし。実機iPhone Safariと実機タッチ操作は未確認。
+4. Figmaとの差異：診察背景のFigma画像fillは白80%・blur30pxのCSSレイヤーで表現。R5の62px insetを除き、panel y=230px。スクリーンショットはFigmaとの目視比較で、ピクセル差分ツールは未実施。
+5. 使用アセット：Figma由来の眼のSVG、`assets/icon/eye-drop.svg`、`assets/icon/scan-line.svg`、ユーザー提供`assets/icon/setting.svg`（原本を残し`src/assets/icons/`へコピー）。
+6. データの矛盾：T104で新規なし。v1 localStorageはschedule/logを維持し、seedの薬マスターへ移行することを確認。
+7. 残っている問題：実機iPhone Safari未確認。Vite buildは成功するがJS chunk 568.54kBで500kB warning。T100 Adobe Fonts kitはdomain allowlist待ちでBLOCKED（既知）。
+8. 次にやるタスク：Adobe Fontsのallowlist設定後にT100の公開font適用を確認し、T92の残モーションと実機タッチ確認へ進む。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
