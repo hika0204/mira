@@ -20,7 +20,7 @@ export default function RecordsPage() {
   const setActiveProfile = useMiraStore((state) => state.setActiveProfile)
   const activeProfile = profiles.find((profile) => profile.id === activeProfileId) ?? profiles[0]
   const activeIndex = Math.max(0, profiles.findIndex((profile) => profile.id === activeProfileId))
-  const [period, setPeriod] = useState<DistancePeriod>('week')
+  const [period, setPeriod] = useState<DistancePeriod>('day')
   const [expanded, setExpanded] = useState(false)
 
   const moveProfile = (offset: number) => {
