@@ -6,13 +6,18 @@ import type {
   MedicationSchedule,
   ProfileId,
 } from '../types'
+import { addDays, startOfWeek } from '../utils/date'
 
 export const DEMO_DATE_TIME = '2026-10-29T17:42:00+09:00'
 export const DEMO_DATE = DEMO_DATE_TIME.slice(0, 10)
+export const DEMO_PAST_NOTE_ID = 'yuki-note-2025-10-27'
+export const DEMO_PAST_NOTE_ANSWER = 'まぶしそうにしていた場面を記録しました。次の受診でこのメモを見せる予定です。'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const FIRST_DAY = Date.parse('2025-10-30T00:00:00.000Z')
 const LAST_DAY = Date.parse(`${DEMO_DATE}T00:00:00.000Z`)
+const THIS_WEEK_START = startOfWeek(DEMO_DATE)
+const PREVIOUS_WEEK_START = addDays(THIS_WEEK_START, -7)
 
 function seededRandom(seed: number) {
   let state = seed >>> 0
@@ -156,7 +161,9 @@ function createDistanceRecords() {
           const maxMinutes = date === DEMO_DATE && hour === 17 ? 42 : 60
           const minMinutes = Math.min(34, maxMinutes)
           const usedMin = minMinutes + Math.floor(random() * (maxMinutes - minMinutes + 1))
-          records.push(createDistanceRecord(profileId, deviceId, date, hour, usedMin, random))
+          const demoWeekOffset = date >= PREVIOUS_WEEK_START && date < THIS_WEEK_START ? 0.045 : 0
+          const rate = goodDistanceRate(profileId, deviceId) - demoWeekOffset
+          records.push(createDistanceRecord(profileId, deviceId, date, hour, usedMin, random, rate))
         }
       }
     }
@@ -341,10 +348,10 @@ export function createSeedData(): MiraState {
         updatedAt: '2026-10-28T12:00:00+09:00',
       },
       {
-        id: 'yuki-note-2025-10-27',
+        id: DEMO_PAST_NOTE_ID,
         profileId: 'yuki',
         question: '点眼のあと、眩しそうにしている',
-        answer: '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。',
+        answer: DEMO_PAST_NOTE_ANSWER,
         createdAt: '2025-10-27T10:00:00+09:00',
         updatedAt: '2025-10-27T10:15:00+09:00',
       },

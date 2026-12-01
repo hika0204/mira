@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import Pressable from '../../components/common/Pressable'
-import Sheet from '../../components/common/Sheet'
+import DemoResetSheet from '../../components/common/DemoResetSheet'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
-import { addDays, dateFromDateTime, dayOfWeek, startOfWeek } from '../../utils/date'
+import { addDays, dateFromDateTime, dayOfWeek } from '../../utils/date'
+import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME } from '../../utils/medication'
 import styles from './HomeDetails.module.css'
 
 const DAY_START_HOUR = 6
@@ -36,7 +37,7 @@ function formatPercent(value: number | null) {
 function formatChange(value: number | null) {
   if (value === null) return null
   const rounded = Math.round(value * 1000) / 10
-  return `${rounded >= 0 ? '+' : ''}${rounded.toFixed(1)}%`
+  return `${rounded > 0 ? '+' : ''}${rounded.toFixed(1)}%`
 }
 
 function ChevronIcon({ className }: { className?: string }) {
@@ -54,9 +55,9 @@ function AlertIcon() {
 function getTodoCopy(kind: TodoKind, refId: string | undefined, title: string) {
   if (kind === 'medication') {
     const slot = refId?.slice(refId.lastIndexOf('_') + 1)
-    if (slot === 'night') return { title: '寝る前の点眼', subtitle: '夜の点眼' }
-    if (slot === 'noon') return { title: '昼の点眼', subtitle: '昼の点眼' }
-    if (slot === 'morning') return { title: '朝の点眼', subtitle: '朝の点眼' }
+    if (slot === 'night' || slot === 'noon' || slot === 'morning') {
+      return { title: DOSE_SLOT_LABEL[slot], subtitle: DOSE_SLOT_TIME[slot] }
+    }
   }
   if (kind === 'scanFollowUp' && title === '眼科検診の結果を登録') return { title, subtitle: 'カメラでスキャンする' }
   if (kind === 'appointment') return { title, subtitle: '予約を確認する' }
@@ -181,17 +182,13 @@ function useSheetStages() {
 
 export default function HomeDetails() {
   const state = useMiraStore()
-  const { activeProfileId, demoDateTime, toggleTodo, switchTab, pushScreen, resetDemo } = state
+  const { activeProfileId, demoDateTime, toggleTodo, switchTab, pushScreen } = state
   const today = dateFromDateTime(demoDateTime)
   const dailyBuckets = selectDistanceBuckets(activeProfileId, 'day', state)
   const dailyRatio = selectGoodRatio(activeProfileId, 'day', state)
-  const currentWeekRatio = selectGoodRatio(activeProfileId, 'week', state)
-  const weekStart = startOfWeek(today)
-  const previousWeekRatio = selectGoodRatio(activeProfileId, {
-    startDate: addDays(weekStart, -7),
-    endDate: addDays(weekStart, -1),
-  }, state)
-  const weekChange = currentWeekRatio === null || previousWeekRatio === null ? null : currentWeekRatio - previousWeekRatio
+  const previousDate = addDays(today, -7)
+  const previousDayRatio = selectGoodRatio(activeProfileId, { startDate: previousDate, endDate: previousDate }, state)
+  const weekChange = dailyRatio === null || previousDayRatio === null ? null : dailyRatio - previousDayRatio
   const todos = selectTodayTodos(activeProfileId, state).filter((todo) => !todo.done)
   const nextAppointment = state.appointments
     .filter((appointment) => appointment.profileId === activeProfileId && appointment.status === 'scheduled' && appointment.at > demoDateTime)
@@ -236,7 +233,7 @@ export default function HomeDetails() {
           <div className={styles.recordSummary}>
             <div className={styles.scoreGroup}>
               <p className={styles.score}>{formatPercent(dailyRatio)}</p>
-              {changeLabel && <div className={styles.weekComparison}><span className={changeClass}>{changeLabel}</span><span>先週より</span></div>}
+              {changeLabel && <div className={styles.weekComparison} title="先週の同じ曜日との比較"><span className={changeClass}>{changeLabel}</span><span>先週より</span></div>}
             </div>
             <div className={styles.legend} aria-label="距離の状態">
               <span className={styles.legendItem}><i className={styles.goodMarker} /><span>目にやさしい</span></span>
@@ -349,15 +346,9 @@ export default function HomeDetails() {
       </section>
         <Pressable className={styles.resetDemo} onClick={() => setConfirmReset(true)}>デモデータをリセット</Pressable>
       </div>
-      <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="デモデータをリセット">
-        <p>点眼記録・予約・メモなどを初期状態に戻しますか？</p>
-        <Pressable className={styles.resetDemo} onClick={() => {
-          resetDemo()
-          setConfirmReset(false)
-          if (sheet.stage === 'raised') sheet.toggle()
-        }}>初期状態に戻す</Pressable>
-        <Pressable className={styles.resetDemo} onClick={() => setConfirmReset(false)}>キャンセル</Pressable>
-      </Sheet>
+      <DemoResetSheet open={confirmReset} onClose={() => setConfirmReset(false)} onReset={() => {
+        if (sheet.stage === 'raised') sheet.toggle()
+      }} />
     </section>
   )
 }

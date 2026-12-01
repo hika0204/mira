@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { createSeedData } from '../data/seed'
+import { createSeedData, DEMO_PAST_NOTE_ANSWER, DEMO_PAST_NOTE_ID } from '../data/seed'
 import { doseSlotsOnDate } from '../utils/medication'
 import type {
   Appointment,
@@ -14,7 +14,8 @@ import type {
   VisionRecord,
 } from '../types'
 
-type PersistedMiraState = Omit<MiraState, 'nav'>
+type PersistedMiraState = Omit<MiraState, 'nav' | 'distanceRecords'>
+const LEGACY_DEMO_PAST_NOTE = '点眼によって瞳孔が広がり、光をまぶしく感じることがあります。外出時は帽子やサングラスなどで光を遮るとよいです。'
 
 export interface MiraActions {
   setActiveProfile: (id: ProfileId) => void
@@ -176,7 +177,6 @@ export const useMiraStore = create<MiraStore>()(
         activeProfileId: state.activeProfileId,
         profiles: state.profiles,
         devices: state.devices,
-        distanceRecords: state.distanceRecords,
         distanceEvents: state.distanceEvents,
         medications: state.medications,
         medicationSchedules: state.medicationSchedules,
@@ -186,12 +186,21 @@ export const useMiraStore = create<MiraStore>()(
         consultationNotes: state.consultationNotes,
         todos: state.todos,
       }),
-      merge: (persistedState, currentState) => ({
-        ...currentState,
-        ...(persistedState as Partial<PersistedMiraState>),
-        visionRecords: mergeVisionRecords(currentState.visionRecords, (persistedState as Partial<PersistedMiraState> | undefined)?.visionRecords),
-        nav: { tab: 'home', stack: [] },
-      }),
+      merge: (persistedState, currentState) => {
+        const saved = persistedState as Partial<PersistedMiraState> | undefined
+        return {
+          ...currentState,
+          ...saved,
+          distanceRecords: currentState.distanceRecords,
+          visionRecords: mergeVisionRecords(currentState.visionRecords, saved?.visionRecords),
+          consultationNotes: (saved?.consultationNotes ?? currentState.consultationNotes).map((note) =>
+            note.id === DEMO_PAST_NOTE_ID && note.answer === LEGACY_DEMO_PAST_NOTE
+              ? { ...note, answer: DEMO_PAST_NOTE_ANSWER }
+              : note,
+          ),
+          nav: { tab: 'home', stack: [] },
+        }
+      },
     },
   ),
 )

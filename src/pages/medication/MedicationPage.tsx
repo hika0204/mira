@@ -3,10 +3,9 @@ import type { DoseSlot, ProfileId } from '../../types'
 import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
+import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
 
-const SLOT_LABEL: Record<DoseSlot, string> = { morning: '朝の点眼', noon: '昼の点眼', night: '夜の点眼' }
-const SLOT_TIME: Record<DoseSlot, string> = { morning: '7:00', noon: '12:00', night: '19:00' }
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 
@@ -227,7 +226,7 @@ export function MedicationPage() {
             <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>
           </div>
           <div className={styles.doseList}>
-            {activeSchedules.flatMap((schedule) => [...schedule.slots].sort((left, right) => ['night', 'morning', 'noon'].indexOf(left) - ['night', 'morning', 'noon'].indexOf(right)).map((slot) => {
+            {activeSchedules.flatMap((schedule) => [...doseSlotsOnDate(schedule, selectedDate)].sort((left, right) => ['night', 'morning', 'noon'].indexOf(left) - ['night', 'morning', 'noon'].indexOf(right)).map((slot) => {
               const slotStatus = selectedStatus.slots.find((item) => item.scheduleId === schedule.id && item.slot === slot)
               const isTaken = slotStatus?.taken ?? false
               const canEdit = selectedDate <= today
@@ -242,8 +241,8 @@ export function MedicationPage() {
                 >
                   <span className={styles.doseIcon}><DropIcon /></span>
                   <span className={styles.doseCopy}>
-                    <strong>{SLOT_LABEL[slot]}</strong>
-                    <small>{SLOT_TIME[slot]}</small>
+                    <strong>{DOSE_SLOT_LABEL[slot]}</strong>
+                    <small>{DOSE_SLOT_TIME[slot]}</small>
                   </span>
                   <span className={`${styles.checkCircle} ${isTaken ? styles.checkDone : ''}`} aria-hidden="true">{isTaken && <CheckIcon />}</span>
                 </button>
@@ -333,7 +332,7 @@ export function MedicationSettingsScreen({ onBack }: { onBack?: () => void } = {
                 ))}
               </div>
               <div className={styles.slotSummary}>
-                {schedule.slots.map((slot) => <span key={slot}>{SLOT_LABEL[slot]} <small>{SLOT_TIME[slot]}</small></span>)}
+                {schedule.slots.map((slot) => <span key={slot}>{DOSE_SLOT_LABEL[slot]} <small>{DOSE_SLOT_TIME[slot]}</small></span>)}
               </div>
               <p className={styles.settingsNote}>この設定はカレンダーと残量の目安に反映されます。過去の点眼記録は保持されます。</p>
             </section>

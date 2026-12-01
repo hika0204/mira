@@ -1,12 +1,14 @@
 import { useState, type FormEvent, type TouchEvent } from 'react'
 import { Sheet } from '../../components/common/Sheet'
+import DemoResetSheet from '../../components/common/DemoResetSheet'
+import { DEMO_PAST_NOTE_ANSWER, DEMO_PAST_NOTE_ID } from '../../data/seed'
 import type { Appointment, ConsultationNote, Profile, ProfileId } from '../../types'
 import { splitDateTime } from '../../features/appointment/format'
 import { selectLatestVision } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ConsultationPage.module.css'
 
-type ModalState = { kind: 'qr' } | { kind: 'note'; note?: ConsultationNote } | null
+type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
 
 function displayVision(value: number | null | undefined) {
   if (value == null) return '―'
@@ -289,7 +291,7 @@ export function ConsultationPage() {
                   <p>{note.question}</p>
                   {note.answer && (
                     <div className={styles.answerBlock}>
-                      <span>受診後のメモ</span>
+                      <span>{note.id === DEMO_PAST_NOTE_ID && note.answer === DEMO_PAST_NOTE_ANSWER ? '受診後のメモ（デモ例）' : '受診後のメモ'}</span>
                       <p>{note.answer}</p>
                     </div>
                   )}
@@ -302,8 +304,19 @@ export function ConsultationPage() {
             </div>
           )}
         </section>
+
+        <div className={styles.resetArea}>
+          <button
+            className={styles.resetLink}
+            type="button"
+            onClick={() => setModal({ kind: 'reset' })}
+          >
+            デモデータを初期状態に戻す
+          </button>
+        </div>
       </div>
 
+      <DemoResetSheet open={modal?.kind === 'reset'} onClose={() => setModal(null)} />
       <Sheet open={modal?.kind === 'qr'} onClose={() => setModal(null)} label="デモ受付QRコード">
         <div className={styles.qrSheet}>
           <button className={styles.closeButton} type="button" aria-label="閉じる" onClick={() => setModal(null)}>×</button>
