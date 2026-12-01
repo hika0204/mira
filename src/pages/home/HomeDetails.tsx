@@ -59,10 +59,6 @@ function DeviceGoodTime({ minutes }: { minutes: number }) {
   </span>
 }
 
-function formatPercent(value: number | null) {
-  return value === null ? '—' : `${Math.round(value * 100)}%`
-}
-
 function formatChange(value: number | null) {
   if (value === null) return null
   const rounded = Math.round(value * 1000) / 10
@@ -280,7 +276,7 @@ export default function HomeDetails() {
         <div className={styles.recordCard} data-node-id="5:1315">
           <div className={styles.recordSummary}>
             <div className={styles.scoreGroup}>
-              <p className={styles.score}>{formatPercent(dailyRatio)}</p>
+              <p className={styles.score}>{dailyRatio === null ? '—' : <>{Math.round(dailyRatio * 100)}<span>%</span></>}</p>
               {changeLabel && <div className={styles.weekComparison} title="先週の同じ曜日との比較"><span className={changeClass}>{changeLabel}</span><span>先週より</span></div>}
             </div>
             <div className={styles.legend} aria-label="距離の状態">
