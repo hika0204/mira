@@ -3,6 +3,7 @@ import type { DoseSlot, ProfileId } from '../../types'
 import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
+import { useSheetDrag } from '../../components/common/useSheetDrag'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
@@ -66,7 +67,17 @@ export function MedicationPage() {
   const previousCompletion = useRef<{ key: string; full: boolean } | null>(null)
   const heatSeen = useRef<Map<string, string>>(new Map())
   const [heatTodayOverride, setHeatTodayOverride] = useState<string | null>(null)
-  const touchStart = useRef<number | null>(null)
+  const sheetScrollRef = useRef<HTMLDivElement | null>(null)
+  const sheet = useSheetDrag<HTMLElement>({
+    expanded,
+    onExpandedChange: setExpanded,
+    scrollerRef: sheetScrollRef,
+    getStops: (element) => ({ collapsed: Math.max(0, element.offsetHeight - 258), expanded: 0 }),
+  })
+  useEffect(() => {
+    if (!expanded && sheetScrollRef.current) sheetScrollRef.current.scrollTop = 0
+  }, [expanded])
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
   const activeSchedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId && schedule.startDate <= selectedDate)
   const selectedStatus = selectDoseStatus(profileId, selectedDate, state)
   const yearDates = selectYearHeatmap(profileId, visibleMonth.year, state)
@@ -138,14 +149,20 @@ export function MedicationPage() {
     setVisibleMonth((current) => monthChange(current, delta))
   }
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    touchStart.current = event.changedTouches[0]?.clientX ?? null
+    const touch = event.changedTouches[0]
+    touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null
   }
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     if (touchStart.current === null) return
-    const delta = (event.changedTouches[0]?.clientX ?? touchStart.current) - touchStart.current
-    if (Math.abs(delta) > 48) moveMonth(delta < 0 ? 1 : -1)
+    const touch = event.changedTouches[0]
+    if (touch) {
+      const deltaX = touch.clientX - touchStart.current.x
+      const deltaY = touch.clientY - touchStart.current.y
+      if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY)) moveMonth(deltaX < 0 ? 1 : -1)
+    }
     touchStart.current = null
   }
+  const onTouchCancel = () => { touchStart.current = null }
 
   return (
     <main className={`${styles.page} ${expanded ? styles.expanded : ''}`} data-node-id="18:4742" data-screen="medication">
@@ -172,7 +189,7 @@ export function MedicationPage() {
         </div>
 
         {view === 'month' ? (
-          <div className={styles.monthCalendar} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          <div className={styles.monthCalendar} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}>
             <div className={styles.weekdays} aria-hidden="true">
               {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
             </div>
@@ -268,11 +285,11 @@ export function MedicationPage() {
         </div>
       )}
 
-      <section className={`${styles.sheet} ${expanded ? styles.sheetExpanded : ''}`} data-node-id="18:6699" aria-label="点眼内容">
+      <section ref={sheet.ref} style={sheet.style} className={`${styles.sheet} ${sheet.dragging ? styles.dragging : ''}`} data-node-id="18:6699" aria-label="点眼内容">
         <button className={styles.sheetHandle} type="button" aria-label={expanded ? '点眼詳細を閉じる' : '点眼詳細を開く'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
           <span />
         </button>
-        <div className={styles.sheetScroll}>
+        <div className={styles.sheetScroll} ref={sheetScrollRef}>
           <div className={styles.sheetHeadingRow}>
             <h2>{activeDisplay}</h2>
             <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>
