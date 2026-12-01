@@ -46,8 +46,10 @@
   stroke-dasharray: 100;
   stroke-dashoffset: var(--ring-offset, 100);
   stroke-linecap: round;
-  /* Figma 20:14924: 弧は3時の位置から時計回りに伸び、12時の手前で終わる */
-  transform: none;
+  /* R3: React のみユーザー指示で 12時始まり・時計回り（Figma は反時計回りのまま・意図的な差）。
+     circle の描画は3時始まり・時計回りなので、-90deg で始点を12時に固定する */
+  transform: rotate(-90deg);
+  transform-origin: 106.062px 106.235px;
   filter: drop-shadow(0 0 3.125px #fff);
 }
 
@@ -212,11 +214,12 @@
   left: min(144.98px, calc(50vw - 56px));
   display: flex;
   width: 141px;
-  height: 71px;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 14px 20px;
+  /* Figma は padding 14/20 に stroke 1px が内側。border 分を引いて全体 141x71 に合わせる */
+  padding: 13px 19px;
   border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 16px 16px 16px 2px;
   color: var(--mira-color-white);
@@ -227,11 +230,18 @@
 }
 
 .badgeValue {
+  /* Figma: 数字の行は cap 高さにトリムされた 23px。32px の行ボックスの中央に cap 中央が来る */
   display: flex;
-  align-items: baseline;
+  height: 23px;
+  align-items: center;
+  justify-content: center;
   gap: 0;
-  min-height: 32px;
   white-space: nowrap;
+}
+
+.badgeLine {
+  display: block;
+  line-height: 1;
 }
 
 .badgeNumber {
