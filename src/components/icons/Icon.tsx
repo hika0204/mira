@@ -4,6 +4,7 @@ import Hospital from '../../assets/icons/hospital.svg?react'
 import LampDesk from '../../assets/icons/lamp-desk.svg?react'
 import ScanLine from '../../assets/icons/scan-line.svg?react'
 import Smartphone from '../../assets/icons/smartphone.svg?react'
+import Setting from '../../assets/icons/setting.svg?react'
 import Tablet from '../../assets/icons/tablet.svg?react'
 
 const icons = {
@@ -12,6 +13,7 @@ const icons = {
   hospital: Hospital,
   'lamp-desk': LampDesk,
   'scan-line': ScanLine,
+  setting: Setting,
   smartphone: Smartphone,
   tablet: Tablet,
 } as const

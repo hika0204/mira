@@ -4,8 +4,8 @@
   inset: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: 134px;
-  background: #f6f6fb;
+  padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(112deg, #1d175e 0%, #292275 100%);
   color: var(--mira-color-ink);
   scrollbar-width: none;
   overscroll-behavior: contain;
@@ -16,12 +16,18 @@
 }
 
 .topGradient {
-  height: 84px;
+  position: relative;
+  z-index: 1;
+  height: 142px;
   background: linear-gradient(112deg, #1d175e 0%, #292275 100%);
   color: #fff;
 }
 
 .header {
+  position: absolute;
+  top: calc(62px + var(--mira-top-inset));
+  right: 0;
+  left: 0;
   box-sizing: border-box;
   display: flex;
   height: 70px;
@@ -50,9 +56,8 @@
   height: 48px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 34%);
+  border-color: var(--mira-glass-default-edge);
   border-radius: 50%;
-  background: rgb(255 255 255 / 15%);
   color: #fff;
   cursor: pointer;
   transition: transform var(--mira-dur-fast) var(--mira-ease-out), background var(--mira-dur-fast) var(--mira-ease-out);
@@ -88,17 +93,16 @@
 .insuranceCard {
   box-sizing: border-box;
   position: relative;
-  width: min(344px, calc(100% - 58px));
+  width: 100%;
   height: 214px;
-  border-radius: 16px;
+  border-radius: var(--mira-glass-card-radius);
 }
 
 .insuranceCard {
   z-index: 1;
-  margin: 0 auto;
-  overflow: hidden;
-  background: linear-gradient(128deg, #6552d4 0%, #4c3ab5 55%, #382894 100%);
-  box-shadow: 0 12px 22px rgb(22 15 91 / 16%);
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
   color: #fff;
 }
 
@@ -108,16 +112,16 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
-  border-radius: inherit;
+  border-radius: var(--mira-glass-card-radius);
   color: #fff;
 }
 
 .cardGlow {
   position: absolute;
-  top: -91px;
-  right: -68px;
-  width: 176px;
-  height: 176px;
+  top: -125.2px;
+  right: -69.34px;
+  width: 237.633px;
+  height: 237.633px;
   border-radius: 50%;
   background: rgb(185 171 255 / 76%);
 }
@@ -204,8 +208,8 @@
 }
 
 .qrOpenButton svg {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -213,8 +217,37 @@
   stroke-linejoin: round;
 }
 
+.qrIcon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.scrollContent {
+  position: relative;
+  z-index: 0;
+  min-height: calc(100% - 142px);
+}
+
+.scrollContent::before {
+  position: absolute;
+  z-index: 0;
+  top: calc(150px + var(--mira-top-inset));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 32px 32px 0 0;
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  content: '';
+  pointer-events: none;
+}
+
 
 .content {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 28px;

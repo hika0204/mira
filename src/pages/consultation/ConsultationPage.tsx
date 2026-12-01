@@ -8,7 +8,8 @@ import { selectLatestVision } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import styles from './ConsultationPage.module.css'
 import GlassButton from '../../components/common/GlassButton'
-import { Glass } from 'glisse'
+import GlassSurface from '../../components/common/GlassSurface'
+import { Icon } from '../../components/icons/Icon'
 import CardCarousel from './CardCarousel'
 
 type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
@@ -59,7 +60,7 @@ function ProfileInsuranceCard({ profile, onOpenQr, interactive = true }: { profi
       aria-label={profile.displayName + 'のデモ診察券'}
       data-glisse-backdrop=""
     >
-      <Glass className={styles.insuranceSurface} tint="rgba(255, 255, 255, 0.08)">
+      <GlassSurface preset="card" className={styles.insuranceSurface}>
         <div className={styles.cardGlow} />
         <div className={styles.cardTopline}>
           <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="57" height="16" />
@@ -71,12 +72,10 @@ function ProfileInsuranceCard({ profile, onOpenQr, interactive = true }: { profi
           <span className={styles.cardNumber}>DEMO No. {isYuki ? '0000-0001' : '0000-0002'}</span>
         </div>
         <button className={styles.qrOpenButton} type="button" tabIndex={interactive ? undefined : -1} onClick={onOpenQr}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h3v3H8zM14 9h2M14 12h3M9 15v2M14 16h3" />
-          </svg>
+          <Icon name="scan-line" className={styles.qrIcon} />
           <span>受付のQRコードを読み取る</span>
         </button>
-      </Glass>
+      </GlassSurface>
     </article>
   )
 }
@@ -219,23 +218,24 @@ export function ConsultationPage() {
             <GlassButton type="button" aria-label="受診報告書をスキャン" onClick={() => pushScreen('scan-camera')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 12h6" /></svg>
             </GlassButton>
-            <GlassButton type="button" aria-label="受付QRコードを表示" onClick={() => setModal({ kind: 'qr' })}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 9h3v3H8zM14 9h2M14 12h3M8 15h2v2H8zM14 16h3" /></svg>
+            <GlassButton type="button" aria-label="デモ設定を開く" onClick={() => setModal({ kind: 'reset' })}>
+              <Icon name="setting" />
             </GlassButton>
           </div>
         </header>
       </div>
 
-      <CardCarousel
-        profiles={profiles}
-        activeProfileId={activeProfile.id}
-        onSelect={setActiveProfile}
-        renderCard={(profile, selected) => (
-          <ProfileInsuranceCard profile={profile} interactive={selected} onOpenQr={() => setModal({ kind: 'qr' })} />
-        )}
-      />
+      <div className={styles.scrollContent}>
+        <CardCarousel
+          profiles={profiles}
+          activeProfileId={activeProfile.id}
+          onSelect={setActiveProfile}
+          renderCard={(profile, selected) => (
+            <ProfileInsuranceCard profile={profile} interactive={selected} onOpenQr={() => setModal({ kind: 'qr' })} />
+          )}
+        />
 
-      <div className={styles.content}>
+        <div className={styles.content}>
         <section className={styles.section}>
           {sectionTitle('眼科の予約', () => pushScreen('appointment-edit'))}
           <AppointmentCard appointment={activeAppointment} onOpen={() => pushScreen('appointment-edit')} />
@@ -284,6 +284,7 @@ export function ConsultationPage() {
           >
             デモデータを初期状態に戻す
           </button>
+        </div>
         </div>
       </div>
 

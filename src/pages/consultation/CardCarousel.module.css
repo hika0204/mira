@@ -2,8 +2,8 @@
   position: relative;
   box-sizing: border-box;
   height: 244px;
-  overflow: hidden;
-  background: linear-gradient(180deg, #292275 0%, #e3e1ff 214px, #f6f6fb 244px);
+  overflow: visible;
+  background: transparent;
   container-type: inline-size;
   --card-w: min(345px, calc(100cqw - 57px));
   /* 隣の券（0.75倍）が左右に少し見えるよう、slide 幅を券より狭くする */
@@ -11,6 +11,10 @@
 }
 
 .viewport {
+  box-sizing: content-box;
+  height: 244px;
+  margin-block: -40px;
+  padding-block: 40px;
   overflow: hidden;
   /* 縦スクロールはブラウザに任せ、横の動きだけ Embla が扱う */
   touch-action: pan-y pinch-zoom;
