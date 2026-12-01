@@ -64,12 +64,12 @@
 | T95 | 【ユーザー指摘】下部ナビのアイコンの不具合：非選択時のアイコンが入れ替わっている（`public/assets/icons/nav-home.svg` の中身がグラフ、`nav-records.svg` の中身が家。selected 側は正しい）。Figma navigation 1:3748 と照合して差し替え、4タブ全部を選択／非選択の両方で確認 | 4タブを順に何度押しても、各タブのアイコンが常に正しい（記録＝グラフ） | P0 | DONE | 2026-12-01 Codex：Figma `1:3748` の Default/Variant2 の順序に合わせて非選択SVGを修正。ブラウザで4タブの選択／非選択を確認 |
 | T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：Figma map上のGlisse対象（Button／TabBar／SegmentedControl／Switch／Glass）を実装・main統合。Chromeでhome/records/medication/consultation/scanと視力履歴の操作を確認。Safari・実機タッチ・ピクセル比較は未確認 |
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
-| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | DOING | `sonnet/carousel-2`（`467fa7c`）統合。typecheck/build後、左右カードのpeek、ゆき→あき→ゆきのloop、中央カードのQRデモシートをローカル確認。レーンでタッチイベントのスワイプ確認済み。Figma `20:11963` は345×214、実装CSS上限は344pxのためSonnetへ修正依頼済み。実機の縦スクロール競合は未確認 |
+| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | DOING | `sonnet/carousel-2`（`467fa7c`）統合。公開版で左右カードのpeek、隣カード選択によるゆき→あき→ゆきのloop、読み取り不可・通信なしのQRデモを確認。Figma `20:11963` は345×214、実装CSS上限は344pxのためSonnetへ修正依頼済み。実機の縦スクロール競合は未確認 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
-| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | DOING | family `fot-udkakugo-large-pr6n` を設定。R6に合わせInterと各画面を500/600へ統一中。Adobe kitのdomain allowlistと公開配信確認は未了 |
+| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | BLOCKED | family `fot-udkakugo-large-pr6n`、Inter優先と500/600の設定を実装済み。公開版の `https://use.typekit.net/sza7xlm.css` は `412 precondition failed`。Adobe Web Projectで `hika0204.github.io`（公開）と`localhost`（ローカル）を許可後、配信・computed font・幅／改行を再確認する |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
-| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合し、R1の初期「日」表示・折りたたみ／展開をローカル確認。R2〜R4は公開版でも確認。R5共通62px上方移動は記録を含む4タブで確認。R6のコードは500/600へ統一済みだがcomputed監査・Adobe Fonts公開適用は未了。R1/T98のpush後に公開再確認する |
+| T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -500,3 +500,15 @@
 7. 残っている問題：buildは成功。Viteのproduction JS chunk 560.43kBで500kB警告あり。Adobe kit allowlistの確認が必要。
 8. 次に優先する作業：2レーン分をpushし、公開URLでR1〜R4とT98を再確認。T98の1px修正をSonnet laneから受け取り、再統合する。その後、T100/R6のfont監査・公開適用確認とR5全画面の最終確認を完了する。
 9. ユーザーへの依頼：Adobe Fonts kit `sza7xlm` に`hika0204.github.io`と`localhost`が登録済みか確認が必要。
+
+## 2026-12-01 20:50 JST O-011〜O-013 root checkpoint
+
+1. 実装した機能：root担当のT100設定・R6ウェイト統一・R5上部余白調整を保持。`sonnet/records-fix`、`sonnet/nav-fix`、`sonnet/home-ring`、`sonnet/carousel-2`をmainへ統合して`20b21e4`までpush済み。
+2. 動作確認済み：統合時にtypecheck/build成功。公開URLで4タブの選択状態と遷移、記録の初期「日」・折りたたみ、診察券のゆき→あき→ゆき切替、読み取り不可・通信なしのQRデモを確認。R5の上部余白は4タブの公開画面で確認。CSSの数値font-weight指定に300/400/700等の残存なし。
+3. 未実装・未確認：T100のAdobe Fonts kit公開適用、全画面のcomputed fontと幅・改行・行高、R1 sheet子レイヤー座標のFigma MCP実測、実機Safari／タッチ、T98の実機縦スクロール競合。
+4. Figmaとの差異：R5はStatus Bar `5:1750` の実測62pxを適用（仕様書の概算54pxとの差）。R3のReactのみ時計回りはユーザー決定による意図的な差。T98中央カードはFigma `20:11963` が345×214に対し、実装上限344pxのためSonnetへ修正依頼中。ホーム比較値はデモデータ由来で+4.4%、Figma例示+4.5%。
+5. 使用アセット：新規なし。
+6. データの矛盾：ホーム比較値の0.1pt差はseedデータ由来。表示は実データに基づく。
+7. 残っている問題：公開kit CSS `https://use.typekit.net/sza7xlm.css` が412 `precondition failed`。Adobe Fontsのdomain allowlistが未確認。Viteのproduction JS chunkは500kB超の警告あり。
+8. 次にやるタスク：Adobe Web Projectに`hika0204.github.io`と`localhost`を登録後、T100の配信・computed font・文字組みを再確認する。Sonnetの345px修正が届いたらcarouselレーンを更新統合する。
+9. ユーザーへの依頼：Adobe Fonts kit `sza7xlm` のdomain allowlistに`hika0204.github.io`（公開）と`localhost`（ローカル）を追加してください。追加後に知らせてもらえれば、配信確認を続けます。
