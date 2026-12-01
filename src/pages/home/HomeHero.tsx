@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { Glass } from 'glisse'
 import { selectGoodRatio } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import { motionDurationMs } from '../../styles/motion'
@@ -272,8 +273,9 @@ function DistanceBadge({ percent }: { percent: number | null }) {
   const value = percent === null ? '—' : String(percent)
 
   return (
-    <div
+    <Glass
       className={styles.badge}
+      variant="regular"
       role="img"
       aria-label={
         percent === null
@@ -286,7 +288,7 @@ function DistanceBadge({ percent }: { percent: number | null }) {
         <span className={styles.badgePercent}>%</span>
       </div>
       <span className={styles.badgeCaption}>目にやさしい距離</span>
-    </div>
+    </Glass>
   )
 }
 
