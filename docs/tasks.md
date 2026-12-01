@@ -64,7 +64,7 @@
 | T95 | 【ユーザー指摘】下部ナビのアイコンの不具合：非選択時のアイコンが入れ替わっている（`public/assets/icons/nav-home.svg` の中身がグラフ、`nav-records.svg` の中身が家。selected 側は正しい）。Figma navigation 1:3748 と照合して差し替え、4タブ全部を選択／非選択の両方で確認 | 4タブを順に何度押しても、各タブのアイコンが常に正しい（記録＝グラフ） | P0 | DONE | 2026-12-01 Codex：Figma `1:3748` の Default/Variant2 の順序に合わせて非選択SVGを修正。ブラウザで4タブの選択／非選択を確認 |
 | T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：Figma map上のGlisse対象（Button／TabBar／SegmentedControl／Switch／Glass）を実装・main統合。Chromeでhome/records/medication/consultation/scanと視力履歴の操作を確認。Safari・実機タッチ・ピクセル比較は未確認 |
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
-| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | DOING | `sonnet/carousel-2`（`467fa7c`）統合。公開版で左右カードのpeek、隣カード選択によるゆき→あき→ゆきのloop、読み取り不可・通信なしのQRデモを確認。Figma `20:11963` は345×214、実装CSS上限は344pxのためSonnetへ修正依頼済み。実機の縦スクロール競合は未確認 |
+| T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | DOING | `sonnet/carousel-2` の幅修正（`4477379`・`90ae288`）を`0cfe202`で統合。公開版402×874で中央カード`getBoundingClientRect().width`／computed widthがともに345px、左右peekを確認。公開版で隣カード選択によるゆき→あき→ゆき、読み取り不可・通信なしのQRデモも確認済み。実機の縦スクロール競合は未確認 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | BLOCKED | family `fot-udkakugo-large-pr6n`、Inter優先と500/600の設定を実装済み。公開版の `https://use.typekit.net/sza7xlm.css` は `412 precondition failed`。Adobe Web Projectで `hika0204.github.io`（公開）と`localhost`（ローカル）を許可後、配信・computed font・幅／改行を再確認する |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
@@ -512,3 +512,15 @@
 7. 残っている問題：公開kit CSS `https://use.typekit.net/sza7xlm.css` が412 `precondition failed`。Adobe Fontsのdomain allowlistが未確認。Viteのproduction JS chunkは500kB超の警告あり。
 8. 次にやるタスク：Adobe Web Projectに`hika0204.github.io`と`localhost`を登録後、T100の配信・computed font・文字組みを再確認する。Sonnetの345px修正が届いたらcarouselレーンを更新統合する。
 9. ユーザーへの依頼：Adobe Fonts kit `sza7xlm` のdomain allowlistに`hika0204.github.io`（公開）と`localhost`（ローカル）を追加してください。追加後に知らせてもらえれば、配信確認を続けます。
+
+## 2026-12-01 21:55 JST O-014 T98 carousel width
+
+1. 実装した機能：`sonnet/carousel-2` の`4477379`・`90ae288`を`0cfe202`でmainへ統合。カード幅は`min(345px, 100cqw - 57px)`。
+2. 動作確認済み：`npm run typecheck`／`npm run build`成功。GitHub Pages Deploy run #46成功。公開URLを402×874にして中央カードの`getBoundingClientRect().width`とcomputed widthが345pxであることを確認。左右peekも表示。
+3. 未実装・未確認：実機での縦スクロールと横スワイプの競合確認。
+4. Figmaとの差異：中央カードはFigma `20:11963` の345×214pxと一致。
+5. 使用アセット：新規なし。
+6. データの矛盾：なし。
+7. 残っている問題：T98の実機タッチ確認。Vite production JS chunkの500kB超警告。
+8. 次にやるタスク：実機Safariで縦スクロール／スワイプを確認。T100はAdobe Fontsのドメイン登録待ちでBLOCKEDのまま。
+9. ユーザーへの依頼：なし。
