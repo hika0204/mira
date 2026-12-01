@@ -284,6 +284,33 @@ export function createSeedData(): MiraState {
     medicationLogs: createMedicationLogs(medicationSchedules),
     visionRecords: [
       {
+        id: 'yuki_2023-10-20_clinic',
+        profileId: 'yuki',
+        examDate: '2023-10-20',
+        source: 'clinic',
+        clinicName: 'さくら眼科',
+        uncorrected: { right: 1.0, left: 0.95 },
+        registeredVia: 'seed',
+      },
+      {
+        id: 'yuki_2024-10-19_clinic',
+        profileId: 'yuki',
+        examDate: '2024-10-19',
+        source: 'clinic',
+        clinicName: 'さくら眼科',
+        uncorrected: { right: 0.95, left: 0.83 },
+        registeredVia: 'seed',
+      },
+      {
+        id: 'yuki_2025-10-18_clinic',
+        profileId: 'yuki',
+        examDate: '2025-10-18',
+        source: 'clinic',
+        clinicName: 'さくら眼科',
+        uncorrected: { right: 0.86, left: 0.71 },
+        registeredVia: 'seed',
+      },
+      {
         id: 'yuki_2026-10-27_clinic',
         profileId: 'yuki',
         examDate: '2026-10-27',
