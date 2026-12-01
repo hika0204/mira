@@ -39,6 +39,7 @@ function App() {
 
   return (
     <div className="appViewport" style={{ '--app-scale': appScale } as CSSProperties}>
+      <div className="mira-status-bar-glass" data-node-id="5:2012" aria-hidden="true" />
       <main
         className="appShell"
         aria-label="mira interactive prototype"

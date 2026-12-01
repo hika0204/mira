@@ -73,7 +73,7 @@
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
 | T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DONE | 2026-12-02：共通`useSheetDrag`を統合。WebKit（iPhone相当390×844・touch emulation）とPC Chromeで3画面×5項目を確認。各画面の結果・制約は下記。Pages run `46713067410` success、公開版4タブとホーム／記録シートの開閉も確認。実機Safari・物理タッチ／トラックパッドは未確認 |
-| T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み（実装 `7f4207e`、結果記録は本コミット） |
+| T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DOING | U1〜U6実装済み。U4はユーザー指摘により、ヘッダー下ではなく最上段Status Bar領域へ修正中 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -584,13 +584,13 @@
 | 項目 | Figma MCP実測 | 実装・ローカル検証 |
 |---|---|---|
 | U1 下端のすき間 | Home `5:1544` 402×874。ナビは下端から34pxで浮く | `.appShell` の下paddingを0にし、中身をviewport下端まで延長。WebKit 390×844でshell/homeContent bottom=843.98、nav bottom=809.98。高さ724でもshell/content bottom=724、nav bottom=690。4タブすべて下端到達を確認 |
-| U4 ヘッダーガラス | 指定 `5:2012` はmetadata上Status Bar 402×62。frame `93:1189` のcontextは白1%・blur15px。T107仕様指定はblur30px | 全画面共通layerを白1%・`backdrop-filter`／`-webkit-backdrop-filter: blur(30px)`に統一。WebKit/Chrome 4タブでcomputed style一致を確認。Figma node/style値の差は仕様指定を優先し記録 |
+| U4 ステータスバーガラス | `5:2012` はx0,y0、402×62のStatus Bar component。T107指定は白1%・背景blur30px | 赤枠の対象であるsafe-area上部だけにviewport固定 `.mira-status-bar-glass` を設置。下の共通header glassはsafe-area分を除いて表示。紫のopaque `theme-color`を除去。WebKit safe-area emulationとChromeで確認後、公開iPhone Safariでも再確認する |
 | U2 セグメント文字 | `5:2080` 370×40、padding4、button 90.5×32 | ボタン32px固定、flex縦横中央・line-height1。WebKit/Chromeの文字中心差0px、WebKit文字上下余白差0px |
 | U5 診察見出し〜カード | `20:11296` header y62 h80、`20:11297` title y86〜118、中央カード `20:11305` y142。間24px | React title y86〜118、card y142、gap24pxをWebKit 390幅／Chrome 402幅で確認 |
 | U3 デバイス時間 | `5:2395` 良好時間 Mira268分・tablet31分・smartphone52分。Figma利用合計298/32/83分 | 両profileに3デバイス・timelineをseed。Yuki合計327/33/114分→当日74%、Aki324/33/111分→75%。両ブラウザーで各デバイスの行とtimeline interval（6/1/2件）、比率を確認。良好時間はFigmaどおり |
 | U6 質問seed | `93:1080` はFigma表示名「松下 雪」＝ゆき。質問「右目と左目で視力の下がり方が違う」、過去メモと回答を確認 | Figma文面をゆきのseedに登録。localStorage version 2→3 migrationで保存済みメモを保ち、不足しているseedを追加することを確認 |
 
-1. 実装した機能：U1下端・浮遊ナビ、U4の上部glass layer、U2の中央揃え、U5の見出し/カード間隔、U3の両profile用距離データ、U6の質問・過去メモseedとversion3 migration。
+1. 実装した機能：U1下端・浮遊ナビ、U4のステータスバー専用glass layer、U2の中央揃え、U5の見出し/カード間隔、U3の両profile用距離データ、U6の質問・過去メモseedとversion3 migration。
 2. 動作確認済み：`npm run build`（TypeScript含む）、`git diff --check`成功。Playwright WebKit iPhone相当390×844とPC Chrome 1280×1000で4タブ遷移、U1〜U6、旧v2 localStorage migrationを確認。公開版URLは両engineでHTTP 200。4タブ遷移、両profileのデバイス記録、U2文字中心差0px、U4白1%／blur30px、U5 gap24px、U6の質問・回答を確認。pageerror 0件。
 3. 未実装：U1〜U6の範囲に未実装なし。
 4. Figmaとの差異：Figma `5:2395` の利用合計298/32/83分では良好351分に対して約85%となる。全体比率Yuki74%・Aki75%を守るため実装利用合計を474分・468分に調整。U4は`93:1189`の実測blur15pxとT107指定30pxに差があり、指定30pxを実装。
