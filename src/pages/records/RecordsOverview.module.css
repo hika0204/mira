@@ -280,8 +280,8 @@
   border-radius: 32px 32px 0 0;
   clip-path: inset(0 0 calc(100% - 181px) 0);
   background: rgb(255 255 255 / 80%);
-  -webkit-backdrop-filter: blur(15px);
-  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
   transform: translate3d(0, var(--sheet-offset, 0px), 0);
   transition: transform 300ms var(--mira-ease-sheet);
   will-change: transform;
