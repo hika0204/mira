@@ -6,7 +6,7 @@ import { useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
-import { addDays, dateFromDateTime, dayOfWeek } from '../../utils/date'
+import { addDays, dateFromDateTime } from '../../utils/date'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME } from '../../utils/medication'
 import styles from './HomeDetails.module.css'
 
@@ -216,11 +216,8 @@ export default function HomeDetails() {
   const previousDate = addDays(today, -7)
   const previousDayRatio = selectGoodRatio(activeProfileId, { startDate: previousDate, endDate: previousDate }, state)
   const weekChange = dailyRatio === null || previousDayRatio === null ? null : dailyRatio - previousDayRatio
-  const todos = selectTodayTodos(activeProfileId, state).filter((todo) => !todo.done)
-  const nextAppointment = state.appointments
-    .filter((appointment) => appointment.profileId === activeProfileId && appointment.status === 'scheduled' && appointment.at > demoDateTime)
-    .sort((a, b) => a.at.localeCompare(b.at))[0]
-  const nextAppointmentDate = nextAppointment && dateFromDateTime(nextAppointment.at)
+  const todos = selectTodayTodos(activeProfileId, state)
+    .filter((todo) => todo.kind !== 'appointment' && !todo.done)
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
     .filter((device) => device.totalMin > 0)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
@@ -317,12 +314,12 @@ export default function HomeDetails() {
           <h2 className={styles.sectionTitle} id="home-todo-title">やることリスト</h2>
           <button className={styles.headerAction} type="button" onClick={openRecords} aria-label="記録タブを開く"><ChevronIcon /></button>
         </div>
-        {(todos.length > 0 || nextAppointment) && <div className={styles.todoCard}>
+        {todos.length > 0 && <div className={styles.todoCard}>
           {todos.map((todo, index) => {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
             const icon = <span className={styles.todoIcon}>{todo.kind === 'medication' ? <PipetteIcon /> : <ScanIcon />}</span>
             const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
-            const rowClass = `${styles.todoRow} ${index < todos.length - 1 || nextAppointment ? styles.todoRowBorder : ''}`
+            const rowClass = `${styles.todoRow} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
 
             if (todo.kind === 'medication' || todo.kind === 'custom' || (todo.kind === 'scanFollowUp' && !scanPrompt)) {
               return <div className={rowClass} key={todo.id}>
@@ -341,17 +338,6 @@ export default function HomeDetails() {
               <ChevronIcon className={styles.todoChevron} />
             </button>
           })}
-          {nextAppointment && nextAppointmentDate && nextAppointmentDate !== today && (
-            <button className={`${styles.todoNavigation} ${styles.todoRow}`} type="button" onClick={() => switchTab('consultation')}>
-              <span className={styles.todoCopy}>
-                <span className={styles.todoTitle}>{nextAppointment.clinicName}の予約</span>
-                <span className={styles.todoSubtitle}>
-                  {Number(nextAppointmentDate.slice(5, 7))}/{Number(nextAppointmentDate.slice(8, 10))}（{'日月火水木金土'[dayOfWeek(nextAppointmentDate)]}） {nextAppointment.at.slice(11, 16)}
-                </span>
-              </span>
-              <ChevronIcon className={styles.todoChevron} />
-            </button>
-          )}
         </div>}
       </section>
 
