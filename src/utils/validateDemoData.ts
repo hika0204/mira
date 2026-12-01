@@ -114,6 +114,15 @@ export function validateDemoData(state: MiraState): string[] {
 
   const profiles = state.profiles.map((profile) => profile.id) as ProfileId[]
   const periods = ['day', 'week', 'month', 'year'] as const
+  const hourMinutes = new Map<string, number>()
+  for (const record of state.distanceRecords) {
+    const key = `${record.profileId}/${record.date}/${record.hour}`
+    hourMinutes.set(key, (hourMinutes.get(key) ?? 0) + record.goodMin + record.tooCloseMin + record.unmeasuredMin)
+  }
+  for (const [key, minutes] of hourMinutes) {
+    if (minutes > 60) issues.push(`Devices overlap: ${key} totals ${minutes} minutes in one hour.`)
+  }
+
   for (const profileId of profiles) {
     for (const period of periods) {
       const buckets = selectDistanceBuckets(profileId, period, state)
@@ -214,7 +223,7 @@ function validateAgainstSpec(state: MiraState, today: string): string[] {
     noteIds.add(note.id)
   }
 
-  // 距離の割合：ホーム（当日）と記録（今週）が丸めて一致し、前週比が 0.0 にならない
+  // 距離の割合：ホーム当日は 74%、前週比・前日比が 0.0 にならない
   const rounded = (value: number | null) => (value === null ? null : Math.round(value * 100))
   const weekStart = startOfWeek(today)
   const prevWeek = { startDate: addDays(weekStart, -7), endDate: addDays(weekStart, -1) }
@@ -225,7 +234,8 @@ function validateAgainstSpec(state: MiraState, today: string): string[] {
     else if (Math.round((week - previous) * 1000) === 0) issues.push(`${profileId}: week-over-week change rounds to 0.0%.`)
   }
   if (rounded(selectGoodRatio('yuki', 'day', state)) !== 74) issues.push('Yuki today ratio must be 74% (home baseline).')
-  if (rounded(selectGoodRatio('yuki', 'week', state)) !== 74) issues.push('Yuki week ratio must round to 74% to match home.')
+  const yukiDayChange = selectGoodRatio('yuki', 'day', state)! - selectGoodRatio('yuki', { startDate: addDays(today, -7), endDate: addDays(today, -7) }, state)!
+  if (Math.round(yukiDayChange * 1000) === 0) issues.push('Yuki day-over-last-week change rounds to 0.0%.')
 
   return issues
 }
