@@ -299,7 +299,7 @@ export function createSeedData(): MiraState {
       {
         id: 'aki-diquas-lx',
         name: 'ジクアスLX点眼液3%',
-        image: 'medications/medication-placeholder.svg',
+        image: 'medications/eye-drop-product.jpg',
         bottleVolumeMl: 5,
         dropsPerBottle: 100,
       },
