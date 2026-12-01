@@ -27,7 +27,8 @@
 .dateText { font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-weight: var(--mira-weight-body); font-size: 16px; line-height: 1; }
 .dateInput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
-.card { background: #fff; border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card { background: #fff; border-radius: 24px; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+@supports (corner-shape: squircle) { .card { corner-shape: squircle; } }
 .row { display: flex; align-items: center; gap: 32px; }
 .rowLabel { margin: 0; font-size: 13px; line-height: 1; color: var(--mira-color-ink-50); white-space: nowrap; }
 .rowLabelFixed { width: 95px; }
