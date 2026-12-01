@@ -37,26 +37,19 @@
   top: 0;
   left: 0;
   display: grid;
-  width: 48px;
-  height: 48px;
-  padding: 0;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 40%);
-  border-radius: 50%;
-  background: rgb(255 255 255 / 16%);
   color: #fff;
-  cursor: pointer;
-  transition: transform var(--mira-dur-fast, 150ms) var(--mira-ease-out, ease-out), background-color var(--mira-dur-fast, 150ms) ease-out;
+  --lg-field-glass: rgb(255 255 255 / 25%);
+  --lg-field-glass-active: rgb(255 255 255 / 35%);
+  --lg-field-outline: rgb(255 255 255 / 25%);
+  --lg-field-shade: transparent;
+  --lg-field-inner: transparent;
 }
 
-.backButton svg {
+/* Figma's 24px arrow is larger than Glisse's 20px default icon slot. */
+:global(.lg-button).backButton > svg {
   width: 24px;
   height: 24px;
-}
-
-.backButton:active {
-  transform: scale(.97);
-  background: rgb(255 255 255 / 28%);
 }
 
 .backButton:focus-visible,
@@ -287,7 +280,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backButton,
   .recordCard,
   .historySheet {
     transition: none;
