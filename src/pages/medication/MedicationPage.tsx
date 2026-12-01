@@ -197,7 +197,7 @@ export function MedicationPage() {
                       }
                     }}
                   >
-                    <DoseRing status={status} selected={selectedDate === cell.date} animate={completedAnimation && selectedDate === cell.date} centerLabel={String(cell.day)} label={`${cell.day}日 ${status.taken}/${status.planned}回`} />
+                    <DoseRing status={status} size={40} selected={selectedDate === cell.date} animate={completedAnimation && selectedDate === cell.date} centerLabel={String(cell.day)} label={`${cell.day}日 ${status.taken}/${status.planned}回`} />
                   </button>
                 )
               })}
@@ -233,6 +233,7 @@ export function MedicationPage() {
                           className={styles.heatDay}
                           data-kind={status.kind}
                           data-today={isToday ? 'true' : undefined}
+                          data-partial-level={shown[1] > 0 && shown[0] > 0 && shown[0] < shown[1] ? (shown[0] / shown[1] <= 1 / 3 ? 'one-third' : 'two-thirds') : undefined}
                           data-completion={shown[1] === 0 ? 'none' : shown[0] === shown[1] ? 'full' : shown[0] > 0 ? 'partial' : 'empty'}
                           aria-label={`${date}、${status.taken}/${status.planned}回`}
                           onClick={() => {

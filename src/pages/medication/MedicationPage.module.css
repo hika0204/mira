@@ -245,53 +245,55 @@
 .yearCalendar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px 9px;
+  gap: 32px 13.111px;
   animation: view-enter var(--mira-dur-base) var(--mira-ease-out) both;
 }
 
 .miniMonth {
   min-width: 0;
-  padding: 6px 4px 8px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 10px;
-  background: rgb(255 255 255 / 9%);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .miniMonth h2 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: #fff;
   font-family: var(--mira-font-family-latin);
-  font-size: 11px;
-  font-weight: var(--mira-weight-strong);
+  font-size: 13px;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
-  text-align: center;
+  text-align: left;
 }
 
 .miniGrid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
-  justify-items: center;
+  gap: 1.639px;
 }
 
 .miniEmpty,
 .heatDay {
-  width: 7px;
-  height: 7px;
+  width: 100%;
+  aspect-ratio: 1;
 }
 
 .heatDay {
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 14%);
+  border-radius: 1.639px;
+  background: rgb(0 0 0 / 25%);
   cursor: pointer;
   transition: background-color var(--mira-dur-slow) var(--mira-ease-out), transform var(--mira-dur-fast) var(--mira-ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 
 .heatDay[data-completion='partial'] {
-  background: rgb(255 255 255 / 58%);
+  background: rgb(255 255 255 / 66%);
+}
+
+.heatDay[data-partial-level='one-third'] {
+  background: rgb(255 255 255 / 33%);
 }
 
 .heatDay[data-completion='full'] {
@@ -353,7 +355,7 @@
   display: block;
   width: 54px;
   height: 4px;
-  border-radius: 99px;
+  border-radius: 2px;
   background: rgb(1 0 53 / 25%);
 }
 
@@ -943,11 +945,6 @@
   }
 
   .miniEmpty,
-  .heatDay {
-    width: 6px;
-    height: 6px;
-  }
-
   .medicineSummary {
     gap: 10px;
   }
