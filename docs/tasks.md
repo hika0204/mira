@@ -65,8 +65,8 @@
 | T96 | 【ユーザー指示】FigmaでLiquid Glassが使われるコンポーネントをGlisseで実装。指定されたMITライブラリとAgent Skillを使い、Glisseの標準Button／TabBar／SegmentedControl／Switch／Glassを利用する。既存画面は再設計せずFigmaの寸法・余白・形状・色に合わせる | Figma glassEffectの全対象をfigma-mapに記録。各対象を適切なGlisseコンポーネントに置換し、背景に`data-glisse-backdrop`を設定。Chrome・Safariで表示、アニメーション中の操作、モバイルタッチを確認 | P1 | DOING | 2026-12-01 Codex：Figma map上のGlisse対象（Button／TabBar／SegmentedControl／Switch／Glass）を実装・main統合。Chromeでhome/records/medication/consultation/scanと視力履歴の操作を確認。Safari・実機タッチ・ピクセル比較は未確認 |
 | T97 | 【ユーザー指摘】ホームと記録（detail）のスライドアップするシートの動きを滑らかにする | ドラッグ中は指に追従してカクつかない（60fps目安）、離すと速さと位置で2段階に吸着、引き上げ時はシート内だけスクロール | P1 | DONE | 2026-12-01 Codex：共通`useSheetDrag`をhome・recordsのシートで利用。ドラッグ中はref＋requestAnimationFrameでtransformのみ更新。実装方針は下記「T97 の方針」 |
 | T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
-| T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | TODO | `assets/icon/` の7素材を確認済み。`vite-plugin-svgr` 追加承認済み。仕様書参照 |
-| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | TODO | kitドメイン `hika0204.github.io`・`localhost` の登録可否も確認。仕様書参照 |
+| T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
+| T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | BLOCKED | ユーザー指定：日本語UD、本文Medium、見出しSemi Bold、英数字Inter。specに従いAdobe CSSのfamily名を推測せず、正確な値を確認中 |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
 | T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
@@ -449,3 +449,9 @@
 - `assets/calender_eyedrop-img.jpg` を `public/assets/medications/eye-drop-product.jpg` として使用し、あきの「使用中の目薬」に表示。実画像は薬名付きalt、プレースホルダー画像は従来どおり仮素材ラベルを表示する。
 - Figma `18:4742` / `18:5189` の製品画像枠（128×128px、角丸16px、object-cover）を使う。Chromeで実画像・alt・仮素材ラベル非表示を確認。
 - `agent/medication` の変更 `debbc78` を `9a5e873` で統合。Node26でtypecheck/build成功。Viteの既存500kB超chunk警告あり。
+
+## 2026-12-01 T99 共通SVGアイコン基盤
+
+- `assets/icon/` の7点を `src/assets/icons/` にコピーし、元素材の形状・24×24寸法を保ったまま単色stroke/fillを`currentColor`対応にした。原本は変更していない。
+- `vite-plugin-svgr`、型宣言 `src/vite-env.d.ts`、共通 `Icon` ラッパーを追加。Figma MCPのhome `5:1410` / `5:1429` とscan result `20:14251` で表示ノード・枠寸法を確認し、figma-mapへ記録。
+- Node26で `npm run typecheck` / `npm run build` 成功。残り：各担当レーンの画面アイコン置換とブラウザ確認。
