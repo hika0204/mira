@@ -1,0 +1,251 @@
+.chartSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  color: var(--mira-color-white, #fff);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+}
+
+.metricSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metricLabel {
+  margin: 0;
+  color: rgb(255 255 255 / 75%);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.metricValue {
+  margin: 0;
+  color: var(--mira-color-white, #fff);
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: var(--mira-font-size-48, 48px);
+  font-weight: var(--mira-font-weight-bold, 700);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+
+.periodSelector {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  gap: 0;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 25%);
+}
+
+.periodButton {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--mira-color-white, #fff);
+  font: inherit;
+  font-size: var(--mira-font-size-13, 13px);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--mira-dur-fast, 120ms) var(--mira-ease-out, ease-out), color var(--mira-dur-fast, 120ms) var(--mira-ease-out, ease-out);
+}
+
+.periodButtonSelected {
+  background: var(--mira-color-white, #fff);
+  color: var(--mira-color-violet, #7565fb);
+}
+
+.periodButton:focus-visible {
+  outline: 2px solid var(--mira-color-white, #fff);
+  outline-offset: -2px;
+}
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.unitLabel {
+  margin: 0;
+  color: var(--mira-color-white, #fff);
+  font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
+  font-size: var(--mira-font-size-13, 13px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.plotRow,
+.xAxisRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 8px;
+  width: 100%;
+}
+
+.axisLabels {
+  display: flex;
+  height: 149px;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--mira-color-white, #fff);
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: var(--mira-font-size-13, 13px);
+  line-height: 1;
+}
+
+.axisLabels span:last-child {
+  transform: translateY(-1px);
+}
+
+.plot {
+  position: relative;
+  height: 149px;
+  min-width: 0;
+}
+
+.gridLines {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gridLines i {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgb(255 255 255 / 50%);
+}
+
+.bars {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 0;
+  display: grid;
+  align-items: end;
+  gap: clamp(4px, 4vw, 24px);
+  padding: 0 10px;
+}
+
+.barGroup {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.barSegment {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  border-radius: 4px;
+}
+
+.goodSegment,
+.legendGood {
+  background: var(--mira-color-white, #fff);
+}
+
+.tooCloseSegment,
+.legendTooClose {
+  background: var(--mira-color-orange, #ffa100);
+}
+
+.unmeasuredSegment,
+.legendUnmeasured {
+  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 72%) 0 1px, rgb(255 255 255 / 18%) 1px 4px);
+}
+
+.notYetSegment,
+.legendNotYet {
+  background: repeating-linear-gradient(45deg, rgb(117 101 251 / 65%) 0 1px, rgb(255 255 255 / 22%) 1px 4px);
+}
+
+.weekBars {
+  gap: clamp(8px, 5.9vw, 24px);
+  padding-inline: 10px;
+}
+
+.dayBars {
+  gap: 4px;
+  padding-inline: 0;
+}
+
+.xAxisRow {
+  min-height: 14px;
+}
+
+.axisSpacer {
+  display: block;
+}
+
+.xAxisLabels {
+  display: grid;
+  align-items: start;
+  color: var(--mira-color-white, #fff);
+  font-family: var(--mira-font-family-japanese, sans-serif);
+  font-size: var(--mira-font-size-13, 13px);
+  line-height: 1;
+  text-align: center;
+}
+
+.dayLabels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mira-font-family-latin, sans-serif);
+  font-size: var(--mira-font-size-11, 11px);
+}
+
+.monthLabels {
+  font-size: var(--mira-font-size-10, 10px);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  color: var(--mira-color-white, #fff);
+  font-size: var(--mira-font-size-11, 11px);
+  line-height: 1;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.legendItem i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .periodButton {
+    transition: none;
+  }
+}
