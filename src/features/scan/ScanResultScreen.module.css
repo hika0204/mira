@@ -35,7 +35,7 @@
 .ghost { visibility: hidden; }
 .pair { flex: 1 0 0; min-width: 0; display: flex; gap: 8px; }
 .eye { flex: 1 0 0; margin: 0; text-align: center; font-size: 13px; line-height: 1; color: var(--mira-color-ink-50); }
-.value { flex: 1 0 0; min-width: 0; box-sizing: border-box; padding: 12px 0; border: 0; border-radius: 8px; background: rgb(1 0 53 / 5%); text-align: center; font-family: var(--mira-font-family-latin); font-size: 16px; font-weight: var(--mira-weight-strong); letter-spacing: -0.03em; line-height: 1; color: var(--mira-color-ink); outline: none; }
+.value { flex: 1 0 0; min-width: 0; height: 40px; box-sizing: border-box; padding: 12px 0; border: 0; border-radius: 8px; background: rgb(1 0 53 / 5%); text-align: center; font-family: var(--mira-font-family-latin); font-size: 16px; font-weight: var(--mira-weight-strong); letter-spacing: -0.03em; line-height: 1; color: var(--mira-color-ink); outline: none; }
 .value:focus { box-shadow: 0 0 0 2px var(--mira-color-violet); }
 .value::placeholder { color: var(--mira-color-ink); opacity: 1; }
 .invalid { box-shadow: 0 0 0 2px #e5484d; }
