@@ -19,16 +19,16 @@
 | デバイスバー 5:1706 | 高8 gap4、紫50%→100%と#FFA100、角32 smoothing60% | 幅274 clip | 幅262×8 gap4、角100、背景#F6F7FB | 可変幅。色・gradient追加比較待ち |
 | 記録selector 5:2080 | 白25%、角20 smoothing60%、Glass Frost15 Refraction80 Depth20 Dispersion50 Light−45°100% Splay0 | 370×40 gap0 padding4 clip | 358×40、白25%、border 0、角20 blur15 padding4 clip off | radius・stroke修正（6e5d3ea、main bb15269）。clip差あり |
 | 記録棒／凡例 5:2110/2173 | 白／#FFA100、棒角3.965 smoothing60%；凡例8×8角2 | 棒幅13.667 | 390幅で棒14.3、白／橙、角4；凡例8×8角2 | 色・凡例一致、棒幅は可変 |
-| 記録吹き出し 5:2184 | 白25%・白25% inside1・角32 smoothing0、Glass Frost15他icon-btn同 | 290×40 padding0 clip off | 未取得 | 要確認 |
+| 記録吹き出し 5:2184 | 白25%・白25% inside1・角32 smoothing0、Glass Frost15他icon-btn同 | 290×40 padding0 clip off | 390pxで278×40、白25%・白25% border・角32・blur15・padding0 | 指定値一致（6adffb4）、Glassの屈折はGlisse近似 |
 | 目薬selector I20:9254;20:8134 | 白25%、角20 smoothing60%、Glass Frost15他icon-btn同 | 162×37 gap0 padding4 clip | 162×37、白25%、blur15、角20 | 色・blur・高さを修正（agent/medication 1306756、main cdb4b0c）。smoothingは対応ブラウザでsquircle近似、Safariはradius代替 |
 | 点眼リング 1:4567 | 3弧、基底黒10%、完了#7565FB、不透明度0〜100%、厚4 | 40×40 | 未取得 | 要確認 |
 | 目薬予定カード 18:5176 | 白、角16 smoothing60% | 370×240 padding0/16 clip off | 未取得 | 要確認 |
 | 目薬商品カード 18:5187 | 白、角24 smoothing60% | 370×256 gap16 padding16 clip | 未取得 | 要確認 |
 | 診察券 20:11963 | #7565FB 50%、白25% inside1、角16 smoothing60%、Glass Frost50 Refraction80 Depth20 Dispersion50 Light−45°100% Splay100、影0/4/30 黒25% | 345×214 gap24 padding20/16/16/16 clip | 333×214、同fill/stroke/角・blur50・影0/4/30黒25% | 可変幅、smoothing代替。padding詳細要確認 |
-| 受付QR 20:11977 | 白、紫10% inside1、角8 smoothing60% | 313×50 gap8 padding12/12/12/0 clip | 390幅で301×50、白、角8 | stroke・padding・clipを要確認 |
+| 受付QR 20:11977 | 白、紫10% inside1、角8 smoothing60% | 313×50 gap8 padding12/12/12/0 clip | 390幅で301×50、白、紫10% border1、角8、padding12/12/12/0、clip hidden | 指定値一致（c77191d）、smoothingは通常radius近似 |
 | 診察予約カード 20:11368 | 白、角24 smoothing60% | 370×224 gap16 padding16 clip | 358×224、白、角24、gap16 padding16、overflow hidden | 幅は可変、clip修正（2fd19bd） |
 | 視力表 20:11399 | 白、角24 smoothing60% | 370×189 gap8 padding16 clip | 358×189、白、角24、padding16、overflow hidden、ヘッダー13・各行40・gap8 | 追加の日付行を除去しFigma構造へ修正（32abc2c）。デモ値と履歴遷移は維持 |
-| 質問カード 20:11434 | 白、角24 smoothing60% | 370×359 gap16 padding16 clip | 未取得 | 要確認 |
+| 質問カード 20:11434 / 20:11435 / 20:11451 | 外側白・角24、内側#F6F7FB・黒5% stroke・角16/16/16/0 smoothing60% | 外側370×359 gap16 padding16 clip、内側padding16 clip | 外側白・角24・padding16/gap16 clip hidden、内側#F6F7FB・黒5% border・角16/16/16/0・padding16 clip hidden | Figma階層・スタイルを再現（c77191d）、高さはメモ内容により可変、smoothingは通常radius近似 |
 | 予約変更／オンライン診療 20:11391 / 18:5205 | 白地に紫100%→75% linear gradient、角16 smoothing60%、inner shadow 0/0/5 白50% | 338×48 padding16/0 clip | 326×48、角16、紫75%→100%、inset白50% 0/0/5 | 可変幅。指定値を修正（2fd19bd） |
 | 視力履歴 20:10316 | 白、角24 smoothing60% | 342×65 gap8 padding16/12/16/20 clip | 330×65、白、角24 gap8 padding16/12/16/20 overflow hidden | 幅は可変。指定値を修正（d0f9161） |
 | スキャン確認表 20:14750 | 白、角24 smoothing60% | 370×189 gap8 padding16 clip | 358×201 白、角24 gap8 padding16 overflow hidden | clip修正（6eb4ce5）。入力欄各44pxのためFigmaの静的40pxに対し高さ12px差 |
