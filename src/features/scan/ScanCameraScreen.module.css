@@ -37,7 +37,7 @@
   100% { transform: translateY(459px); opacity: 0; }
 }
 
-.check { position: absolute; left: 165px; top: 401px; width: 72px; height: 72px; }
+.check { position: absolute; left: 50%; margin-left: -36px; top: 401px; width: 72px; height: 72px; }
 .checkPath {
   stroke-dasharray: 60;
   stroke-dashoffset: 60;
@@ -49,7 +49,7 @@
   position: absolute;
   left: 0;
   top: 62px;
-  width: 402px;
+  width: 100%; max-width: 402px;
   box-sizing: border-box;
   padding: 16px;
   display: flex;
@@ -96,7 +96,7 @@
 .caption {
   position: absolute;
   left: 0;
-  width: 402px;
+  width: 100%; max-width: 402px;
   top: 730px;
   display: flex;
   flex-direction: column;
