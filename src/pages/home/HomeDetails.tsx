@@ -217,7 +217,7 @@ export default function HomeDetails() {
   const previousDayRatio = selectGoodRatio(activeProfileId, { startDate: previousDate, endDate: previousDate }, state)
   const weekChange = dailyRatio === null || previousDayRatio === null ? null : dailyRatio - previousDayRatio
   const todos = selectTodayTodos(activeProfileId, state)
-    .filter((todo) => todo.kind !== 'appointment' && !todo.done)
+    .filter((todo) => todo.kind !== 'appointment')
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
     .filter((device) => device.totalMin > 0)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
@@ -319,13 +319,13 @@ export default function HomeDetails() {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
             const icon = <span className={styles.todoIcon}>{todo.kind === 'medication' ? <PipetteIcon /> : <ScanIcon />}</span>
             const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
-            const rowClass = `${styles.todoRow} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
+            const rowClass = `${styles.todoRow} ${todo.done ? styles.todoDone : ''} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
 
             if (todo.kind === 'medication' || todo.kind === 'custom' || (todo.kind === 'scanFollowUp' && !scanPrompt)) {
               return <div className={rowClass} key={todo.id}>
                 {icon}
                 <span className={styles.todoCopy}><span className={styles.todoTitle}>{copy.title}</span><span className={styles.todoSubtitle}>{copy.subtitle}</span></span>
-                <button className={styles.todoCheckbox} type="button" onClick={() => toggleTodo(todo.id)} aria-label={`${copy.title}を完了する`} aria-pressed={todo.done} />
+                <button className={styles.todoCheckbox} type="button" onClick={() => toggleTodo(todo.id)} aria-label={`${copy.title}を${todo.done ? '未完了に戻す' : '完了する'}`} aria-pressed={todo.done}>{todo.done && <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}</button>
               </div>
             }
 
