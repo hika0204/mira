@@ -35,11 +35,11 @@ function expressionFor(percent: number): Expression {
   return { id: 'cross', label: 'まばたきのない表情' }
 }
 
-function messageFor(percent: number | null): string | null {
+function messageFor(percent: number | null): string[] | null {
   if (percent === null || percent < 70) return null
-  if (percent >= 90) return '今日はほとんど目にやさしい距離で過ごせました！'
-  if (percent >= 80) return '今日はしっかり目にやさしい距離で過ごせました！'
-  return '今日はおおむね目にやさしい距離で過ごせました！'
+  if (percent >= 90) return ['今日はほとんど目にやさしい', '距離で過ごせました！']
+  if (percent >= 80) return ['今日はしっかり目にやさしい', '距離で過ごせました！']
+  return ['今日は目にやさしい距離で', '過ごせました！']
 }
 
 function useReducedMotion() {
@@ -299,7 +299,8 @@ export default function HomeHero() {
 
   useEffect(() => {
     setHintVisible(false)
-    if (ratio === null || ratio >= 0.8) return
+    // Figma home（74%）にヒントカードは無い。70%未満（表情4〜6段階）のみ表示
+    if (ratio === null || ratio >= 0.7) return
     const frame = window.requestAnimationFrame(() => setHintVisible(true))
     return () => window.cancelAnimationFrame(frame)
   }, [profileId, ratio])
@@ -343,7 +344,11 @@ export default function HomeHero() {
 
       {message && (
         <p key={profileId} className={styles.message + (messageClass ? ' ' + messageClass : '')} aria-live="polite">
-          {message}
+          {message.map((line) => (
+            <span key={line} className={styles.messageLine}>
+              {line}
+            </span>
+          ))}
         </p>
       )}
 
