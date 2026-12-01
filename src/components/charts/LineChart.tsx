@@ -1,4 +1,5 @@
 import type { CSSProperties, KeyboardEvent } from 'react'
+import { referenceAverage } from '../../data/referenceAverage'
 import type { VisionPoint } from '../../store/selectors'
 import styles from './LineChart.module.css'
 
@@ -16,15 +17,6 @@ interface LineChartProps {
 
 const AGE_TICKS = [6, 7, 8, 9, 10, 11]
 const VALUE_TICKS = [1.2, 0.9, 0.6, 0.3]
-const DEMO_MEAN_REFERENCE = [
-  { age: 6, value: 1.1 },
-  { age: 7, value: 0.98 },
-  { age: 8, value: 0.88 },
-  { age: 9, value: 0.78 },
-  { age: 10, value: 0.68 },
-  { age: 11, value: 0.58 },
-]
-
 const PLOT = { left: 30, right: 364, top: 8, bottom: 137 }
 const CHART_WIDTH = 370
 const CHART_HEIGHT = 176
@@ -49,7 +41,7 @@ function createPath(points: Array<{ age: number; value: number }>) {
 }
 
 function meanAtAge(age: number) {
-  return DEMO_MEAN_REFERENCE.find((point) => point.age === age)?.value
+  return referenceAverage.find((point) => point.age === age)?.value
 }
 
 function handlePointKeyDown(event: KeyboardEvent<SVGCircleElement>, point: AgeVisionPoint, onSelectPoint: (point: AgeVisionPoint) => void) {
@@ -62,7 +54,7 @@ function handlePointKeyDown(event: KeyboardEvent<SVGCircleElement>, point: AgeVi
 export default function LineChart({ eye, points, selectedRecordId, onSelectPoint, onOpenDetail }: LineChartProps) {
   const selectedPoint = points.find((point) => point.recordId === selectedRecordId)
   const latestRecordedAge = points.reduce((latest, point) => Math.max(latest, point.age), 0)
-  const meanPath = createPath(DEMO_MEAN_REFERENCE)
+  const meanPath = createPath(referenceAverage)
   const visionPath = createPath(points)
 
   return (
@@ -159,8 +151,8 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
         </g>
       )}
 
-      {DEMO_MEAN_REFERENCE.length > 0 && (
-        <text className={styles.meanLabel} x={PLOT.right} y={yForValue(DEMO_MEAN_REFERENCE.at(-1)!.value) + 4} textAnchor="end">
+      {referenceAverage.length > 0 && (
+        <text className={styles.meanLabel} x={PLOT.right} y={yForValue(referenceAverage.at(-1)!.value) + 4} textAnchor="end">
           平均
         </text>
       )}
