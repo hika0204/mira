@@ -55,7 +55,7 @@
 .toggleOn span { transform: translateX(29px); }
 @supports (corner-shape: squircle) { .toggle, .list, .dateCard, .submit { corner-shape: squircle; } }
 
-.submit { height: 64px; border: 0; border-radius: 16px; background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff; color: #fff; font-family: var(--mira-font-family-japanese); font-size: 20px; font-weight: var(--mira-weight-body); cursor: pointer; box-shadow: inset 0 0 5px rgb(255 255 255 / 50%); }
+.submit { height: 64px; padding: 16px 0; border: 0; border-radius: 16px; background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff; color: #fff; font-family: var(--mira-font-family-japanese); font-size: 20px; font-weight: var(--mira-weight-body); cursor: pointer; box-shadow: inset 0 0 5px rgb(255 255 255 / 50%); }
 .submit:disabled { opacity: 0.4; cursor: not-allowed; }
 .submitDone { background: var(--mira-color-green); }
 
