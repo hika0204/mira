@@ -78,6 +78,7 @@
 
 .unitLabel {
   margin: 0;
+  margin-bottom: 12px;
   color: var(--mira-color-white, #fff);
   font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
   font-size: var(--mira-font-size-13, 13px);
@@ -189,8 +190,19 @@
   padding-inline: 0;
 }
 
+.monthBars {
+  gap: 1px;
+  padding-inline: 0;
+}
+
+.yearBars {
+  gap: 8px;
+  padding-inline: 4px;
+}
+
 .xAxisRow {
   min-height: 14px;
+  margin-top: 8px;
 }
 
 .axisSpacer {

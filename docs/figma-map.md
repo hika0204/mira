@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 09:03 JST | Codex | `AGENTS`（0:1）のページとフレームを再同期。記録週5:2739・日5:1806・週展開18:3751・日展開5:2395（全402×874）を確認し、スクリーンショットを取得。T17/T18で参照。 |
 | 2026-12-01 08:42 JST | Codex | home 5:1544（402×874）をT11・T12の実装時に再確認。距離リング5:1556、表情set 1:3600、詳細sheet 5:1309、ToDo 5:1406、端末別5:1429。静止74%にはヒント無し。 |
 | 2026-12-01 08:17 JST | Codex | `AGENTS`（0:1）のページ一覧とトップレベルフレームを再同期。home 5:1544 / 展開状態5:1278、記録5:1806・5:2739・5:2395、hospital 1:6965 を確認。header 5:1546 とプロフィール切替行5:1570の構造・寸法・スクリーンショットを取得 |
 
@@ -16,7 +17,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
 - `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。旧home（5:689）とhome_slideup（1:5281）はページ上に見つからない。
-- `detail` セクション（1:5541）：既存 `detail_week`（1:5542、402×1148）と `detail_day`（1:6268、402×1890）に加えて、新フレーム `detail_day`（5:1806、402×874）、`detail_week`（5:2739、402×874）、`detail_day_scroll-up`（5:2395、402×874）がある。5:2739はT17/T18の週画面候補。5:1806は日表示候補。5:2395は日画面のscroll-up状態候補。
+- `detail` セクション（1:5541）：既存 `detail_week`（1:5542、402×1148）と `detail_day`（1:6268、402×1890）に加えて、新フレーム `detail_day`（5:1806、402×874）、`detail_week`（5:2739、402×874）、`detail_day_scroll-up`（5:2395、402×874）、`detail_week_scroll-up`（18:3751、402×874）がある。5:2739は週表示、5:1806は日表示、5:2395と18:3751は各表示の展開状態。
 - `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
 - `Components` セクション（1:3569）に `header`（1:3686）、`navigation`（1:3748）、`icon-btn`（5:1268）。
@@ -39,8 +40,10 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 |---|---|---|---|---|---|---|---|---|---|
 | home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | DONE | 2026-12-01 08:42 JST | T11,T12 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。Figma screenshot `docs/figma-shots/home.png`。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
-| records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | CHANGED | 2026-12-01 08:17 JST | T17,T18 | 最新候補、402×874。既存1:5542（402×1148）も残る |
-| records-day | 記録（日表示） | records | AGENTS | 5:1806 | detail_day | CHANGED | 2026-12-01 08:17 JST | T17,T18 | 最新候補、402×874。別状態detail_day_scroll-up（5:2395）との画面遷移はT17/T18で確認 |
+| records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。週グラフ・比較値・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records.png`。展開状態18:3751 |
+| records-day | 記録（日表示） | records | AGENTS | 5:1806 | detail_day | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records-day.png`。展開状態5:2395 |
+| records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
+| records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-day-expanded.png` |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
 | medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |

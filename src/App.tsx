@@ -5,6 +5,7 @@ import ProfileSwitcher from './components/common/ProfileSwitcher'
 import BottomNavigation from './components/navigation/BottomNavigation'
 import HomeDetails from './pages/home/HomeDetails'
 import HomeHero from './pages/home/HomeHero'
+import RecordsPage from './pages/records/RecordsPage'
 import { useMiraStore } from './store/useMiraStore'
 
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/home-background.webp`
@@ -48,6 +49,7 @@ function App() {
             </div>
           </>
         )}
+        {tab === 'records' && stack.length === 0 && <RecordsPage />}
         <BottomNavigation activeTab={tab} onChange={switchTab} />
       </main>
     </div>

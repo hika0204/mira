@@ -74,8 +74,8 @@ function formatPercent(value: number | null) {
 
 function formatChange(change: number | null) {
   if (change === null) return null
-  const percentagePoints = change * 100
-  return `${percentagePoints >= 0 ? '+' : ''}${percentagePoints.toFixed(1)}%`
+  const percentagePoints = Math.round(change * 1000) / 10
+  return `${percentagePoints > 0 ? '+' : ''}${percentagePoints.toFixed(1)}%`
 }
 
 function formatClock(value: string) {
@@ -121,6 +121,7 @@ export function RecordsMetricSummary({ period }: { period: DistancePeriod }) {
   const previousRatio = selectGoodRatio(state.activeProfileId, previous, state)
   const change = ratio === null || previousRatio === null ? null : ratio - previousRatio
   const changeLabel = formatChange(change)
+  const roundedChange = change === null ? null : Math.round(change * 1000) / 10
 
   return <section className={styles.metricSummary} aria-label="距離記録の概要" data-node-id="5:3076">
     <div className={styles.metricHeader}>
@@ -128,7 +129,7 @@ export function RecordsMetricSummary({ period }: { period: DistancePeriod }) {
         <p className={styles.metricCaption}>目にやさしい距離の時間</p>
         <div className={styles.percentageSummary}>
           <p className={styles.percentage}>{formatPercent(ratio)}</p>
-          {changeLabel && <p className={`${styles.comparison} ${change !== null && change < 0 ? styles.comparisonNegative : ''}`}>
+          {changeLabel && <p className={`${styles.comparison} ${roundedChange !== null && roundedChange < 0 ? styles.comparisonNegative : ''}`}>
             <span>{previousLabel}</span><strong>{changeLabel}</strong>
           </p>}
         </div>
@@ -159,7 +160,7 @@ export function RecordsAdvice({ period }: { period: DistancePeriod }) {
     return totals
   }, {} as Record<number, number>)
   const peakHour = Object.entries(hourTotals).sort((left, right) => Number(right[1]) - Number(left[1]))[0]
-  const timeOfDay = peakHour && Number(peakHour[0]) >= 17
+  const timeOfDay = peakHour && Number(peakHour[0]) >= 16
     ? '夕方〜夜にかけて、机との距離が近い状態が多くなっています'
     : peakHour && Number(peakHour[0]) >= 12
       ? '午後に、机との距離が近い状態が多くなっています'

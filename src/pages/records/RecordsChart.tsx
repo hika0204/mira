@@ -146,7 +146,7 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
               {axisLabels.map((label, index) => <i key={`${label}-${index}`} />)}
             </div>
             <div
-              className={`${styles.bars} ${period === 'week' ? styles.weekBars : ''} ${period === 'day' ? styles.dayBars : ''}`}
+              className={`${styles.bars} ${period === 'week' ? styles.weekBars : ''} ${period === 'day' ? styles.dayBars : ''} ${period === 'month' ? styles.monthBars : ''} ${period === 'year' ? styles.yearBars : ''}`}
               style={{ gridTemplateColumns: `repeat(${visibleBuckets.length}, minmax(0, 1fr))` }}
               aria-hidden="true"
             >
