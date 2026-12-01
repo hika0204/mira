@@ -7,7 +7,7 @@
   padding: 48px 16px 16px;
   color: var(--mira-color-white);
   font-family: var(--mira-font-family-japanese);
-  opacity: var(--home-hero-opacity, 1);
+  opacity: calc(1 - var(--sheet-progress, 0));
   transition: opacity 100ms linear;
 }
 
