@@ -31,60 +31,8 @@
 }
 
 .periodSelector {
-  position: relative;
-  display: flex;
   width: 100%;
-  height: 40px;
-  gap: 0;
-  padding: 4px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: rgb(255 255 255 / 25%);
-}
-
-.periodButton {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 99px;
-  background: transparent;
-  color: var(--mira-color-white, #fff);
-  font: inherit;
-  font-size: var(--mira-font-size-13, 13px);
-  line-height: 1;
-  cursor: pointer;
-  transition: color var(--mira-dur-base, 250ms) var(--mira-ease-inout, ease-in-out);
-}
-
-/* R01: 選択背景が新しい区分へスライドする */
-.periodIndicator {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc((100% - 8px) / 4);
-  border-radius: 99px;
-  background: var(--mira-color-white, #fff);
-  transform: translateX(calc(var(--period-index, 0) * 100%));
-  transition: transform var(--mira-dur-base, 250ms) var(--mira-ease-inout, ease-in-out);
-  pointer-events: none;
-}
-
-.periodButton {
-  z-index: 1;
-}
-
-.periodButtonSelected {
-  color: var(--mira-color-violet, #7565fb);
-}
-
-.periodButton:focus-visible {
-  outline: 2px solid var(--mira-color-white, #fff);
-  outline-offset: -2px;
+  box-sizing: border-box;
 }
 
 .chart {
@@ -378,8 +326,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .periodButton,
-  .periodIndicator,
   .barCell {
     transition: none;
   }
