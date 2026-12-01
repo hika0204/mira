@@ -1,0 +1,879 @@
+.page {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(145deg, #775afa 0%, #748af8 54%, #86a4f4 100%);
+  font-family: var(--mira-font-family-japanese);
+}
+
+.pageHeader {
+  position: absolute;
+  z-index: 1;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  right: 24px;
+  left: 24px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity var(--mira-dur-base) ease, transform var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+.pageHeader h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 30px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 36%);
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgb(255 255 255 / 30%);
+}
+
+.calendarSection {
+  position: absolute;
+  top: calc(154px + env(safe-area-inset-top, 0px));
+  right: 24px;
+  left: 24px;
+  z-index: 0;
+  transition: top var(--mira-dur-base) var(--mira-ease-inout), opacity var(--mira-dur-base) ease, transform var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+.calendarHeading {
+  display: flex;
+  height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.periodTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: rgb(255 255 255 / 58%);
+  font-family: var(--mira-font-family-display);
+}
+
+.periodTitle strong {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.periodTitle span {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.segmentedControl {
+  display: grid;
+  width: 162px;
+  height: 36px;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 14%);
+  backdrop-filter: blur(8px);
+}
+
+.segmentedControl button {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color var(--mira-dur-base) var(--mira-ease-inout), color var(--mira-dur-base) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.segmentedControl .segmentActive {
+  background: #fff;
+  color: #7565fb;
+}
+
+.monthCalendar {
+  animation: view-enter var(--mira-dur-base) var(--mira-ease-out) both;
+}
+
+.weekdays,
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.weekdays {
+  height: 22px;
+  align-items: start;
+  color: rgb(255 255 255 / 58%);
+  font-family: var(--mira-font-family-latin);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.monthGrid {
+  row-gap: 9px;
+}
+
+.monthGridViewport {
+  overflow: visible;
+}
+
+.dayCell {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dayCell:focus-visible,
+.segmentedControl button:focus-visible,
+.monthControls button:focus-visible,
+.yearControls button:focus-visible,
+.sheet button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.outsideMonth .dayNumber {
+  color: rgb(255 255 255 / 42%);
+}
+
+.futureDate .dayNumber {
+  color: rgb(255 255 255 / 74%);
+}
+
+.dayNumber {
+  position: absolute;
+  z-index: 1;
+  color: #fff;
+  font-family: var(--mira-font-family-display);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.monthControls,
+.yearControls {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+
+.monthControls > span,
+.yearControls > span {
+  color: #fff;
+  font-size: 20px;
+  font-weight: var(--mira-font-weight-medium);
+}
+
+.monthControls button,
+.yearControls button,
+.profileSwitcher button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 36%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chevronLeft {
+  transform: rotate(180deg);
+}
+
+.chevronRight,
+.chevronLeft {
+  display: block;
+}
+
+.profileSwitcher {
+  display: none;
+}
+
+.yearCalendar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px 9px;
+  animation: view-enter var(--mira-dur-base) var(--mira-ease-out) both;
+}
+
+.miniMonth {
+  min-width: 0;
+  padding: 6px 4px 8px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 9%);
+}
+
+.miniMonth h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-family: var(--mira-font-family-latin);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+
+.miniGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  justify-items: center;
+}
+
+.miniEmpty,
+.heatDay {
+  width: 7px;
+  height: 7px;
+}
+
+.heatDay {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 14%);
+  cursor: pointer;
+  transition: background-color var(--mira-dur-slow) var(--mira-ease-out), transform var(--mira-dur-fast) var(--mira-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.heatDay[data-completion='partial'] {
+  background: rgb(255 255 255 / 58%);
+}
+
+.heatDay[data-completion='full'] {
+  background: #fff;
+}
+
+.heatDay[data-kind='future'] {
+  background: rgb(255 255 255 / 10%);
+}
+
+.heatDay:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 1px;
+}
+
+.yearControls {
+  margin-top: 6px;
+}
+
+.sheet {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 258px;
+  overflow: hidden;
+  border-radius: 32px 32px 0 0;
+  background: rgb(249 248 255 / 90%);
+  color: var(--mira-color-ink);
+  backdrop-filter: blur(20px);
+  transition: height var(--mira-dur-base) var(--mira-ease-sheet);
+}
+
+.sheetExpanded {
+  height: min(634px, calc(100% - 214px));
+}
+
+.sheetHandle {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 30px;
+  place-items: start center;
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheetHandle span {
+  display: block;
+  width: 54px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgb(1 0 53 / 25%);
+}
+
+.sheetScroll {
+  height: calc(100% - 30px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 16px 120px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.sheetScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sheetHeadingRow,
+.sectionHeadingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetHeadingRow {
+  min-height: 34px;
+  margin-bottom: 5px;
+}
+
+.sheetHeadingRow h2,
+.sectionHeadingRow h2 {
+  margin: 0;
+  color: var(--mira-color-ink);
+  font-size: 18px;
+  font-weight: var(--mira-font-weight-bold);
+  letter-spacing: -0.03em;
+}
+
+.settingsLink,
+.detailText {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 0 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #7565fb;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settingsLink .chevronRight,
+.detailText .chevronRight,
+.onlineLink .chevronRight {
+  width: 16px;
+  height: 16px;
+}
+
+.doseList {
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.doseRow {
+  display: flex;
+  width: 100%;
+  min-height: 80px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 0;
+  background: #fff;
+  color: var(--mira-color-ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--mira-dur-fast) ease, opacity var(--mira-dur-fast) ease;
+}
+
+.doseRow + .doseRow::before {
+  position: absolute;
+  height: 1px;
+  margin-top: -80px;
+  content: '';
+}
+
+.doseRow:not(:last-child) {
+  border-bottom: 1px solid rgb(1 0 53 / 6%);
+}
+
+.doseIcon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0eeff;
+  color: #7565fb;
+  transition: background-color var(--mira-dur-fast) ease, color var(--mira-dur-fast) ease;
+}
+
+.doseCopy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doseCopy strong {
+  font-size: 16px;
+  font-weight: var(--mira-font-weight-bold);
+  line-height: 1.2;
+}
+
+.doseCopy small {
+  color: rgb(1 0 53 / 48%);
+  font-family: var(--mira-font-family-latin);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.checkCircle {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgb(1 0 53 / 25%);
+  border-radius: 50%;
+  color: #35c759;
+  transition: background-color var(--mira-dur-fast) ease, border-color var(--mira-dur-fast) ease, transform var(--mira-dur-fast) var(--mira-ease-out);
+}
+
+.checkDone {
+  border-color: #35c759;
+  background: rgb(53 199 89 / 7%);
+  transform: scale(1.02);
+}
+
+.doseDisabled {
+  cursor: default;
+}
+
+.doseDisabled .doseCopy,
+.doseDisabled .doseIcon {
+  color: rgb(1 0 53 / 24%);
+}
+
+.doseDisabled .doseCopy small {
+  color: rgb(1 0 53 / 25%);
+  text-decoration: line-through;
+}
+
+.noDose {
+  margin: 0;
+  padding: 24px 16px;
+  color: rgb(1 0 53 / 54%);
+  font-size: 14px;
+}
+
+.productSection {
+  margin-top: 28px;
+}
+
+.sectionHeadingRow {
+  min-height: 36px;
+  margin-bottom: 8px;
+}
+
+.medicineCard {
+  display: flex;
+  min-height: 144px;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.productImageWrap {
+  position: relative;
+  display: grid;
+  width: 128px;
+  height: 128px;
+  flex: none;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #edeaff, #f8f7ff);
+}
+
+.productImageWrap img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+.productImageWrap span {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  left: 4px;
+  color: rgb(1 0 53 / 54%);
+  font-size: 9px;
+  text-align: center;
+}
+
+.medicineInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.medicineInfo h3 {
+  margin: 0;
+  color: var(--mira-color-ink);
+  font-size: 15px;
+  font-weight: var(--mira-font-weight-bold);
+  line-height: 1.25;
+}
+
+.medicineInfo > small {
+  margin-top: 3px;
+  color: rgb(1 0 53 / 55%);
+  font-size: 10px;
+}
+
+.medicineInfo p {
+  margin: 5px 0 8px;
+  color: var(--mira-color-ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.remainingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.remainingRow strong {
+  font-size: 13px;
+  font-weight: var(--mira-font-weight-bold);
+  white-space: nowrap;
+}
+
+.remainingRow b {
+  font-family: var(--mira-font-family-display);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.remainingRow span {
+  color: #7565fb;
+  font-family: var(--mira-font-family-display);
+  font-size: 14px;
+}
+
+.remainingTrack {
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  margin-top: 2px;
+  border-radius: 99px;
+  background: #e5e5ec;
+}
+
+.remainingTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7565fb, #b9b2ff);
+  transition: width var(--mira-dur-slow) var(--mira-ease-out);
+}
+
+.estimateLabel {
+  margin-top: 5px;
+  color: rgb(1 0 53 / 48%);
+  font-size: 9px;
+}
+
+.onlineLink {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #8772ff, #7e79fa);
+  color: #fff;
+  font-size: 14px;
+  font-weight: var(--mira-font-weight-medium);
+  cursor: pointer;
+}
+
+.onlineLink > span {
+  font-size: 17px;
+}
+
+.expanded .pageHeader {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+.expanded .calendarSection {
+  top: calc(76px + env(safe-area-inset-top, 0px));
+}
+
+.expanded .monthGridViewport {
+  height: 58px;
+  overflow: hidden;
+}
+
+.expanded .monthGrid {
+  transform: translateY(calc(0px - var(--expanded-offset, 228px)));
+}
+
+.expanded .monthControls {
+  display: none;
+}
+
+.expanded .yearCalendar {
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.settingsPage {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg, #775afa 0%, #748af8 54%, #86a4f4 100%);
+  color: #fff;
+  font-family: var(--mira-font-family-japanese);
+}
+
+.settingsHeader {
+  position: absolute;
+  top: calc(75px + env(safe-area-inset-top, 0px));
+  right: 24px;
+  left: 24px;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settingsHeader button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.settingsHeader h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--mira-font-weight-bold);
+}
+
+.settingsHeader > span {
+  width: 44px;
+}
+
+.settingsContent {
+  position: absolute;
+  inset: 144px 16px 24px;
+  overflow-y: auto;
+  padding-bottom: 48px;
+  scrollbar-width: none;
+}
+
+.settingsContent::-webkit-scrollbar {
+  display: none;
+}
+
+.settingsIntro {
+  margin: 0 8px 16px;
+  color: rgb(255 255 255 / 82%);
+  font-size: 14px;
+}
+
+.settingsCard {
+  margin-bottom: 14px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 88%);
+  color: var(--mira-color-ink);
+}
+
+.settingsCard h2 {
+  margin: 0 0 18px;
+  font-size: 17px;
+}
+
+.settingsCard > p:not(.settingsNote) {
+  margin: 0 0 10px;
+  color: rgb(1 0 53 / 64%);
+  font-size: 13px;
+}
+
+.frequencyOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.frequencyOptions button {
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid rgb(117 101 251 / 30%);
+  border-radius: 12px;
+  background: #fff;
+  color: #7565fb;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.frequencyOptions .frequencySelected {
+  background: #7565fb;
+  color: #fff;
+}
+
+.slotSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.slotSummary span {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #f0eeff;
+  color: #5947db;
+  font-size: 12px;
+}
+
+.slotSummary small {
+  color: rgb(1 0 53 / 56%);
+  font-family: var(--mira-font-family-latin);
+  font-size: 10px;
+}
+
+.settingsNote {
+  margin: 14px 0 0;
+  color: rgb(1 0 53 / 56%);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.settingsDemo {
+  margin: 12px 8px 0;
+  color: rgb(255 255 255 / 84%);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@keyframes view-enter {
+  from { opacity: 0.6; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 380px) {
+  .pageHeader,
+  .calendarSection {
+    right: 18px;
+    left: 18px;
+  }
+
+  .calendarSection {
+    top: calc(146px + env(safe-area-inset-top, 0px));
+  }
+
+  .calendarHeading {
+    margin-bottom: 11px;
+  }
+
+  .segmentedControl {
+    width: 142px;
+  }
+
+  .monthGrid {
+    row-gap: 6px;
+  }
+
+  .dayCell {
+    width: 42px;
+    height: 42px;
+  }
+
+  .yearCalendar {
+    gap: 9px 6px;
+  }
+
+  .miniMonth {
+    padding-inline: 2px;
+  }
+
+  .miniEmpty,
+  .heatDay {
+    width: 6px;
+    height: 6px;
+  }
+
+  .medicineCard {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .productImageWrap {
+    width: 108px;
+    height: 120px;
+  }
+}
