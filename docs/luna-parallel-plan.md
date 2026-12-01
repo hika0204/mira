@@ -19,10 +19,10 @@ luna は **統合役（root）** になり、下のレーンごとにサブエ�
 | レーン | エージェント名 | タスク | 書いてよいファイル | 参照フレーム |
 |---|---|---|---|---|
 | records | `records` | T17・T18（作業中の続き） | `src/pages/records/**`、`src/components/charts/StackedBar*` | 新Figma 5:2739 / 5:1806 / 18:3751 / 5:2395 |
-| med | `medication` | T13 → T16 → T14 → T15 → T26 | `src/pages/medication/**`、`src/components/calendar/**` | PF 35456:30505、月 35436:65956、年 35448:116743 |
-| consult | `consultation` | T19 → T20 → T21 | `src/pages/consultation/**` | 新Figma 1:6965（READY）、PF 35443:93525 |
-| vision | `vision` | T22（PF探索込み） | `src/features/vision/**`、`src/components/charts/LineChart*` | PF列4・列2から探して figma-map に記入 |
-| scan | `scan` | T23 → T24 | `src/features/scan/**` | PF 35436:71212 / 35436:71443 |
+| med | `medication` | T13 → T16 → T14 → T15 → T26 | `src/pages/medication/**`、`src/components/calendar/**` | 新Figma 18:4742 / 18:6699、年ヒートマップ PF 35448:116743 |
+| consult | `consultation` | T19 → T20 → T21 | `src/pages/consultation/**` | 新Figma 20:11289、PF 35443:93525 |
+| vision | `vision` | T22 | `src/features/vision/**`、`src/components/charts/LineChart*` | 新Figma 20:9981 / 20:10406 |
+| scan | `scan` | T23 → T24 | `src/features/scan/**` | 新Figma 20:14226 / 20:14251 |
 | appoint | `appointment` | T25 → T80（共通の押下・遷移の動き） | `src/features/appointment/**`、`src/components/common/Sheet*`、`src/components/common/Pressable*` | PF 35443:93525 の予約カード |
 | home | `home-polish` | T81（シート2段階ドラッグ）→ ホームの残課題 | `src/pages/home/**` | 新Figma 1:5018 / 1:5281 |
 | （root） | luna | 統合・共通ファイル・T90・T91 | 下の「共通ファイル」すべて | — |
@@ -86,24 +86,25 @@ Figmaとの差異・推定した点（PF_REFの場合は参照Frame ID）:
 
 ### medication（P0 の最重要連動）
 - WAIT_FIGMA ではない。PF参照フレームから作る（AGENTS §4・ユーザー承認済み）。
+- 新Figmaのプロトタイプを手動確認。月表示18:4742から「年」へ切り替えると、12か月のヒートマップに遷移する。独立したトップレベル年フレームは無いため、構造・挙動はこの確認、細部の見た目はPF年カレンダーを参照。
 - 連動の確認手順：ホームのToDo／目薬タブのチェック → 当日リング → 月カレンダー → 年ヒートマップ → 残量 → ホームのToDo、が全部同じ `medicationLogs` から出ていること。
 - ゆき＝1日3回（朝昼夜・薬名「目薬」は仮値）、あき＝ジクアスLX 3回。1回/日の分割表示も `timesPerDay` で出せるようにする（T26で切替確認）。
 - 未来日・過去未実施・当日の3つを見た目で区別。残量には「目安」と書く。
 - motion-spec D01〜D07。
 
 ### consultation
-- 新Figma 1:6965 が正本（402×1480）。視力の値は AGENTS §9（0.80/0.70・1.2/1.2・―/―）。Figmaの0.8/0.5等は使わない（notes 記録済み）。
+- 新Figma 20:11289 が正本（402×874）。視力の値は AGENTS §9（0.80/0.70・1.2/1.2・―/―）。Figmaの0.8/0.5等は使わない（notes 記録済み）。
 - QR受付・予約は通信しない。「デモ」と分かる表示。
 - 「現在の視力」カードのタップで `vision-history` へ進む導線を置く（遷移先は vision レーンの画面ID）。
 - motion-spec C01〜C03。
 
 ### vision
-- 最初にPFの列4（35297:54940）と列2から視力の推移フレームを探し、Frame ID を報告に書く。見つからなければ AGENTS §8.5 と診察タブの部品で推定する。
+- 新Figma 20:9981 / 20:10406（402×874）を参照する。将来年齢10・11歳の点は描かず、平均線は出典未確認のため参考用デモデータと明記する。
 - 右・左を別の線。未計測の年齢は描かない、将来は描かない、A〜D判定と数値を同じ軸に混ぜない。平均線は出典が無ければ「参考（デモデータ）」と表記。
 - motion-spec V01〜V03。
 
 ### scan
-- 入口はヘッダーのスキャンアイコン（root が接続）。サンプル報告書の画像は PF の素材を使い、無ければ仮枠＋asset-requests 案。
+- 新Figma 20:14226 / 20:14251（402×874）を参照する。入口はヘッダーのスキャンアイコン（root が接続）。サンプル報告書の画像が `assets/` またはFigma書き出しに無ければ仮枠＋asset-requests 案。
 - 「デモスキャン」と明示。登録で `addVisionRecordFromScan`（id=`${profileId}_${examDate}_${source}` で重複しない）＋ToDo追加。2回登録しても履歴が増えないことを確認。
 - 報告書に無い処方は読み取ったことにしない。
 - motion-spec S01〜S04。

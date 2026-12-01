@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 09:44 JST | Codex | `AGENTS`（0:1）のページ・全トップレベルフレームを再取得。点眼18:4742/18:6699、診察20:11289、視力20:9981/20:10406、スキャン20:14226/20:14251を確認し、デザインコンテキストとスクリーンショットを取得。keyframe motion は検出されず、画面遷移はmotion-specと利用可能なFigmaプロトタイプを参照する。 |
 | 2026-12-01 09:03 JST | Codex | `AGENTS`（0:1）のページとフレームを再同期。記録週5:2739・日5:1806・週展開18:3751・日展開5:2395（全402×874）を確認し、スクリーンショットを取得。T17/T18で参照。 |
 | 2026-12-01 08:42 JST | Codex | home 5:1544（402×874）をT11・T12の実装時に再確認。距離リング5:1556、表情set 1:3600、詳細sheet 5:1309、ToDo 5:1406、端末別5:1429。静止74%にはヒント無し。 |
 | 2026-12-01 08:17 JST | Codex | `AGENTS`（0:1）のページ一覧とトップレベルフレームを再同期。home 5:1544 / 展開状態5:1278、記録5:1806・5:2739・5:2395、hospital 1:6965 を確認。header 5:1546 とプロフィール切替行5:1570の構造・寸法・スクリーンショットを取得 |
@@ -16,9 +17,11 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 ## ページとフレームの構成（今回の同期）
 
 - ページ一覧：`AGENTS`（0:1）の1ページ。
-- `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。旧home（5:689）とhome_slideup（1:5281）はページ上に見つからない。
-- `detail` セクション（1:5541）：既存 `detail_week`（1:5542、402×1148）と `detail_day`（1:6268、402×1890）に加えて、新フレーム `detail_day`（5:1806、402×874）、`detail_week`（5:2739、402×874）、`detail_day_scroll-up`（5:2395、402×874）、`detail_week_scroll-up`（18:3751、402×874）がある。5:2739は週表示、5:1806は日表示、5:2395と18:3751は各表示の展開状態。
-- `hospital` セクション（1:6683）：診察画面 `hospital`（1:6965、402×1480）。
+- `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。
+- `detail` セクション（1:5541）：日（5:1806）・週（5:2739）・日展開（5:2395）・週展開（18:3751）、全402×874。
+- `calender` セクション（18:5084）：点眼の月カレンダー（18:4742）と下部詳細を展開した状態（18:6699）、両方402×874。年ヒートマップはこのFigmaページに無い。
+- `hospital` セクション（1:6683）：診察画面（20:11289）および視力画面（20:9981、20:10406）、いずれも402×874。20:9981は検査履歴が一部見える状態、20:10406は履歴を展開した状態。
+- `scan` セクション（20:12453）：読み取り中（20:14226）と読み取り結果（20:14251）、両方402×874。
 - `assets` セクション（1:6964）：背景 `bg`（1:4844、402×874）、プロフィール素材 `user-icon_matsushita`（1:7163、256×256）。
 - `Components` セクション（1:3569）に `header`（1:3686）、`navigation`（1:3748）、`icon-btn`（5:1268）。
 - 名前に `WIP` を含む画面フレームは見つからなかった。
@@ -45,16 +48,18 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 | records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
 | records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-day-expanded.png` |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
-| medication | 目薬 | medication | 旧PF (33459:22) | 35456:30505 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T13–T16 | 新Figmaに画面なし。AGENTS §4のPF画面を参照 |
-| medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 06:37 JST | T15 | 新Figmaに画面なし。PFの年カレンダーを参照 |
+| medication | 目薬（月カレンダー） | medication | AGENTS | 18:4742 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。ゆき表示の画面にジクアスLXのデモ表示があり、persona別seedと矛盾。表示データはseedを正とする |
+| medication-expanded | 目薬（詳細展開） | medication | AGENTS | 18:6699 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。月カレンダー下部に今日の点眼・使用中の目薬・残量・オンライン診療導線 |
+| medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 09:57 JST | T15 | 新Figmaに独立フレームは無いが、プロトタイプで18:4742から「年」切替を確認。12か月ヒートマップの挙動は確認できたため、細部の見た目はPF年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | AGENTS | 1:6965 | hospital | READY | 2026-12-01 08:17 JST | T19–T21 | 402×1480。比較画像 `docs/figma-shots/consultation.png` |
+| consultation | 診察 | consultation | AGENTS | 20:11289 | hospital | READY | 2026-12-01 09:44 JST | T19–T21 | 402×874。デジタル診察券・予約・視力・質問一覧。2026-10-27時点の視力はAGENTS §9を優先 |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
-| vision-history | 視力の推移 | consultation | PF候補未特定 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。PF列4・列2を実装前に確認 |
+| vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
+| vision-history-expanded | 視力の推移（履歴展開） | consultation | AGENTS | 20:10406 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。過去4件の検査履歴を表示 |
 | vision-detail | 検査結果の詳細 | consultation | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。AGENTS §8から推定 |
-| scan-camera | 受診報告書スキャン | consultation | 旧PF (33459:22) | 35436:71212 | 01_top_scan01 | PF_REF | 2026-12-01 06:37 JST | T23 | 新Figmaに画面なし。PFのスキャン画面を参照 |
-| scan-result | 読み取り結果の確認 | consultation | 旧PF (33459:22) | 35436:71443 | 01_top_scan02 | PF_REF | 2026-12-01 06:37 JST | T24 | 新Figmaに画面なし。PFの結果画面を参照 |
+| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | READY | 2026-12-01 09:44 JST | T23 | 402×874。サンプル報告書を含むFigma画像あり。デモ読み取りを明示 |
+| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | READY | 2026-12-01 09:44 JST | T24 | 402×874。裸眼・矯正・CL値はAGENTS §9を使う |
 
 タブの正式名称はFigmaに従う（上の「ホーム・記録・目薬・診察」は仮）。
 
@@ -116,7 +121,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | assets/ の元ファイル | 配置先 public/assets/... | 使用箇所 | Figma Node ID |
 |---|---|---|---|
-| Figma `bg` | `public/assets/backgrounds/home-background.webp` | ホーム背景／アプリ枠 | 1:4844 |
+| `assets/bg_main2.jpg` | `public/assets/backgrounds/bg-main2.jpg` | ホーム背景／アプリ枠 | 1:4844 |
 | `assets/hospital_bg.jpg`（ユーザー提供） | `public/assets/backgrounds/hospital-background.jpg` | 診察画面の背景候補（T19/T20） | 1:6965 |
 | Figma `user-icon_matsushita`（assets/提供） | `public/assets/profiles/yuki-family-avatar.png` | ホームのゆきプロフィール画像 | 1:7163 / 1:5023 |
 | Figma navigation icons (8 SVG variants) | `public/assets/icons/nav-*.svg` | 下部ナビの4アイコン（選択／未選択） | 1:3748 |

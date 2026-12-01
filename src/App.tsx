@@ -8,7 +8,7 @@ import HomeHero from './pages/home/HomeHero'
 import RecordsPage from './pages/records/RecordsPage'
 import { useMiraStore } from './store/useMiraStore'
 
-const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/home-background.webp`
+const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
 
 function App() {
   const tab = useMiraStore((state) => state.nav.tab)
