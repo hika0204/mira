@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Switch } from 'glisse'
 import { SCAN_FOLLOW_UPS, SCAN_SAMPLE } from '../../data/scanSample'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
@@ -23,12 +24,8 @@ const toJaDate = (iso: string) => {
   return y ? `${y}年${m}月${d}日` : ''
 }
 
-function Toggle({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
-  return (
-    <button className={`${styles.toggle} ${on ? styles.toggleOn : ''}`} type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange}>
-      <span className={styles.knob} />
-    </button>
-  )
+function Toggle({ checked, onCheckedChange, label }: { checked: boolean; onCheckedChange: (checked: boolean) => void; label: string }) {
+  return <Switch className={styles.toggle} checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
 }
 
 function ValueInput({ value, onChange, label, invalid }: { value: string; onChange: (v: string) => void; label: string; invalid: boolean }) {
@@ -117,8 +114,10 @@ export function ScanResultScreen() {
 
   return (
     <section className={styles.screen} aria-label="読み取り結果の確認" data-node-id="20:14251">
-      <img className={styles.bg} src={scanAsset('result-bg.webp')} alt="" />
-      <div className={styles.veil} />
+      <div className={styles.backdrop} data-glisse-backdrop="">
+        <img className={styles.bg} src={scanAsset('result-bg.webp')} alt="" />
+        <div className={styles.veil} />
+      </div>
       <div className={styles.scroll}>
         <header className={styles.header}>
           <GlassButton className={styles.back} type="button" aria-label="戻る" onClick={back}>
@@ -177,7 +176,7 @@ export function ScanResultScreen() {
                       <p className={styles.itemNote}>{t.note.replace('ゆき', profile?.displayName ?? 'ゆき')}</p>
                     </div>
                   </div>
-                  <Toggle on={follow[t.key]} label={t.title} onChange={() => setFollow((f) => ({ ...f, [t.key]: !f[t.key] }))} />
+                  <Toggle checked={follow[t.key]} label={t.title} onCheckedChange={(checked) => setFollow((f) => ({ ...f, [t.key]: checked }))} />
                 </div>
               ))}
             </div>
