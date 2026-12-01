@@ -320,7 +320,7 @@
   width: 128px;
   height: 128px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 16px;
   object-fit: cover;
 }
 
