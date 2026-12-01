@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
 import Pressable from '../../components/common/Pressable'
 import DemoResetSheet from '../../components/common/DemoResetSheet'
 import { useSheetDrag } from '../../components/common/useSheetDrag'
@@ -20,14 +19,6 @@ interface TimelineSegment {
   status: TimelineStatus
   start: number
   end: number
-}
-
-interface HomeDragAnchor {
-  pointerId: number
-  startY: number
-  startOffset: number
-  expandedOffset: number
-  scale: number
 }
 
 function appendTimelineSegment(segments: TimelineSegment[], status: TimelineStatus, start: number, duration: number) {
@@ -109,7 +100,6 @@ const RAISED_SHEET_TOP = 99 // Figma 5:1278
 /** H07 「直近の記録」シート。ドラッグ処理は共通フックに集約する。 */
 function useHomeSheet() {
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const dragAnchor = useRef<HomeDragAnchor | null>(null)
   const [stage, setStage] = useState<SheetStage>('normal')
   const [sheetHeight, setSheetHeight] = useState<number | undefined>()
   const sheet = useSheetDrag<HTMLElement>({
@@ -117,8 +107,6 @@ function useHomeSheet() {
     onExpandedChange: (expanded) => setStage(expanded ? 'raised' : 'normal'),
     getStops: (element) => ({ collapsed: 0, expanded: -Math.max(0, element.offsetTop - RAISED_SHEET_TOP) }),
     scrollerRef,
-    canDrag: (expanded) => !expanded || (scrollerRef.current?.scrollTop ?? 0) <= 0,
-    enableWheel: true,
   })
 
   const measure = useCallback(() => {
@@ -143,63 +131,12 @@ function useHomeSheet() {
     if (stage === 'normal' && scrollerRef.current) scrollerRef.current.scrollTop = 0
   }, [stage])
 
-  const setHeroOpacity = useCallback((progress: number) => {
-    const element = sheet.ref.current
-    const homeScroll = element?.closest<HTMLElement>('.homeScroll')
-    if (!homeScroll) return
-    homeScroll.style.setProperty('--home-hero-opacity', String(1 - Math.max(0, Math.min(1, progress))))
-  }, [sheet.ref])
-
-  useEffect(() => {
-    setHeroOpacity(stage === 'raised' ? 1 : 0)
-  }, [setHeroOpacity, stage])
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const element = sheet.ref.current
-    if (!element || (stage === 'raised' && (scrollerRef.current?.scrollTop ?? 0) > 0)) return
-    const expandedOffset = -Math.max(0, element.offsetTop - RAISED_SHEET_TOP)
-    const bounds = element.getBoundingClientRect()
-    const scale = bounds.width / element.offsetWidth || 1
-    const currentOffset = Number.parseFloat(getComputedStyle(element).getPropertyValue('--sheet-offset'))
-    dragAnchor.current = {
-      pointerId: event.pointerId,
-      startY: event.clientY,
-      startOffset: Number.isFinite(currentOffset) ? currentOffset : stage === 'raised' ? expandedOffset : 0,
-      expandedOffset,
-      scale,
-    }
-    element.closest<HTMLElement>('.homeScroll')?.setAttribute('data-sheet-dragging', 'true')
-    sheet.handlers.onPointerDown(event)
-  }
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    sheet.handlers.onPointerMove(event)
-    const anchor = dragAnchor.current
-    if (!anchor || anchor.pointerId !== event.pointerId) return
-    const offset = Math.max(anchor.expandedOffset, Math.min(0, anchor.startOffset + (event.clientY - anchor.startY) / anchor.scale))
-    const progress = anchor.expandedOffset === 0 ? 0 : offset / anchor.expandedOffset
-    setHeroOpacity(progress)
-  }
-
-  const finishPointer = (event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
-    if (cancelled) sheet.handlers.onPointerCancel(event)
-    else sheet.handlers.onPointerUp(event)
-    const anchor = dragAnchor.current
-    if (anchor?.pointerId === event.pointerId) dragAnchor.current = null
-    sheet.ref.current?.closest<HTMLElement>('.homeScroll')?.removeAttribute('data-sheet-dragging')
-    setHeroOpacity(cancelled ? (stage === 'raised' ? 1 : 0) : (stage === 'raised' ? 0 : 1))
-  }
-
   return {
     ...sheet,
     scrollerRef,
     stage,
     sheetHeight,
     toggle: () => setStage((current) => current === 'raised' ? 'normal' : 'raised'),
-    onPointerDown,
-    onPointerMove,
-    onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event),
-    onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event, true),
   }
 }
 
@@ -253,8 +190,6 @@ export default function HomeDetails() {
       data-stage={sheet.stage}
       aria-label="ホームの詳細"
       style={{ ...sheet.style, height: sheet.sheetHeight }}
-      onWheel={sheet.onWheel}
-      onClickCapture={sheet.onClickCapture}
     >
       <button
         className={styles.sheetHandle}
@@ -262,10 +197,6 @@ export default function HomeDetails() {
         aria-label={sheet.stage === 'raised' ? '直近の記録を下げる' : '直近の記録を引き上げる'}
         aria-expanded={sheet.stage === 'raised'}
         onClick={sheet.toggle}
-        onPointerDown={sheet.onPointerDown}
-        onPointerMove={sheet.onPointerMove}
-        onPointerUp={sheet.onPointerUp}
-        onPointerCancel={sheet.onPointerCancel}
       />
       <div className={styles.scroller} ref={sheet.scrollerRef}>
       <section className={styles.section} aria-labelledby="home-today-record-title">

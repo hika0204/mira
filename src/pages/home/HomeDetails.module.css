@@ -287,7 +287,7 @@
 }
 
 :global(.homeScroll) [data-node-id='5:1570'] {
-  opacity: var(--home-hero-opacity, 1);
+  opacity: calc(1 - var(--sheet-progress, 0));
   transition: opacity 100ms linear;
 }
 
