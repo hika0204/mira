@@ -14,6 +14,7 @@
 
 - 日本語フォントは Adobe Fonts の Web プロジェクト（kit）で配信する。kitId：`sza7xlm`
 - `font-family` は Inter を第一優先にし、その後に Adobe Fonts の family 名、最後に OS fallback。
+- Inter は Google Fonts CSS2 で必要なウェイトを配信し、font file はリポジトリに置かない。
 - Figma の各テキストのウェイトを維持する。
 - family 名と font-weight は、Adobe Fonts が発行する CSS（kit の設定画面、または `https://use.typekit.net/sza7xlm.css` の `@font-face`）に書かれた値を使う。推測で書かない。
 - フォントの設定は共通 CSS（`src/styles/tokens.css` の `--mira-font-*`）で一元管理する。
@@ -43,3 +44,10 @@
 Adobe Fonts の Web プロジェクトは、登録したドメインでしか配信されない。
 プロジェクト設定のドメインに `hika0204.github.io` と `localhost` が入っているか確認が必要。
 入っていないとフォントが読み込まれず fallback で表示される（実装側は `wf-inactive` のときも崩れないようにする）。
+
+## Adobe Fonts kit の確定値（2026-12-01 ユーザー提供）
+
+- family: `fot-udkakugo-large-pr6n`（表示名：FOT-UDKakugo Large Pr6N）
+- 使用可能ウェイト：300 (L), 400 (R), 500 (M), 600 (DB), 700 (B)；normal
+- 本文：Medium 500。見出し・太字：Semi Bold / DB 600。
+- 欧文・数字：Inter。Figmaのレイヤー指定が上記デフォルトと異なる場合はFigma値を優先する。

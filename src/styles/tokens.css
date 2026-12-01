@@ -14,14 +14,15 @@
   --mira-color-glass: rgb(255 255 255 / 25%);
   --mira-color-glass-strong: rgb(255 255 255 / 80%);
 
-  /* Figma text layers use A P-OTF UD Shin Go Pr6N, Inter, and DIN 2014. */
-  --mira-font-family-japanese: "A P-OTF UD Shin Go Pr6N", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
-  --mira-font-family-latin: "Inter", "Helvetica Neue", Arial, sans-serif;
-  --mira-font-family-display: "DIN 2014", "Inter", "Helvetica Neue", Arial, sans-serif;
+  /* Inter first, then Adobe Fonts kit sza7xlm, then platform fallbacks. */
+  --mira-font-family-japanese: "Inter", "fot-udkakugo-large-pr6n", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --mira-font-family-latin: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
+  --mira-font-family-display: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
   --mira-font-weight-regular: 400;
   --mira-font-weight-medium: 500;
   --mira-font-weight-demi: 600;
   --mira-font-weight-bold: 700;
+  font-synthesis: none;
 
   /* Pixel sizes and spacing observed in home frame 5:1544. */
   --mira-font-size-10: 10px;

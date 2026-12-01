@@ -46,7 +46,7 @@
 
 .clinic {
   font-size: var(--mira-font-size-16);
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-heading);
 }
 
@@ -74,7 +74,7 @@
 
 .datetime {
   font-size: var(--mira-font-size-20);
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-tight);
 }
 

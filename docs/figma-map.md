@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 19:29 JST | Codex | T100着手時にページ一覧（`main` 0:1）とトップレベルフレームを再取得。home 5:1544、records 5:1806、medication 18:4742、consultation 20:11289 はすべて402×874で維持。4画面のdesign context／スクリーンショットと文字スタイルを再確認し、A P-OTF UD Shin Go Pr6N R/M/DB、Inter Regular/Medium/Semi Bold/Boldを観測。Adobe kitはユーザー指定のFOT-UDKakugoへ差し替え、既存Figmaウェイト差は維持する。 |
 | 2026-12-01 18:41 JST | Codex | `main` ページの目薬月カレンダー（18:4742）を再確認。使用中の目薬カード `Medication Summary` 内 `Product Image`（18:5189）は128×128px、角丸16px、object-cover。ユーザー提供の点眼製品画像をこの領域へ割り当てた。 |
 | 2026-12-01 19:16 JST | Codex | T99用に `home` のToDo／デバイス（5:1410、5:1429）と読み取り結果（20:14251）を再取得し、各アイコン枠とサイズを確認。各SVG素材は24×24の原寸を保持して使う。 |
 | 2026-12-01 17:27 JST | Codex | T101でページ `main`（0:1）と全トップレベルフレームを再取得。home初期 `5:1544`・引き上げ `5:1278`、navigation `1:3748`、距離スコア `5:1556`、記録カード `5:1575`、ToDo `5:1410`、デバイス `5:1429` のコンテキストとスクリーンショットを取得し、実測値をtasks.mdに転記。 |
@@ -77,18 +78,18 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | AGENTS | 5:1544 | home/scroll-up | DONE | 2026-12-01 08:42 JST | T11,T12 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。Figma screenshot `docs/figma-shots/home.png`。status barは18:03 |
+| home | ホーム | home | main | 5:1544 | home | DONE | 2026-12-01 19:29 JST | T11,T12,T100 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。T100で最新contextとスクリーンショットを再確認。status barは18:03 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
 | records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。週グラフ・比較値・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records.png`。展開状態18:3751 |
-| records-day | 記録（日表示） | records | AGENTS | 5:1806 | detail_day | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records-day.png`。展開状態5:2395 |
+| records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-01 19:29 JST | T17,T18,T100 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。T100で最新contextとスクリーンショットを再確認。展開状態5:2395 |
 | records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
 | records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-day-expanded.png` |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
-| medication | 目薬（月カレンダー） | medication | AGENTS | 18:4742 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。ゆき表示の画面にジクアスLXのデモ表示があり、persona別seedと矛盾。表示データはseedを正とする |
+| medication | 目薬（月カレンダー） | medication | main | 18:4742 | calender | READY | 2026-12-01 19:29 JST | T13,T14,T16,T100 | 402×874。T100で最新contextとスクリーンショットを再確認。ゆき表示の画面にジクアスLXのデモ表示があり、persona別seedと矛盾。表示データはseedを正とする |
 | medication-expanded | 目薬（詳細展開） | medication | AGENTS | 18:6699 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。月カレンダー下部に今日の点眼・使用中の目薬・残量・オンライン診療導線 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 09:57 JST | T15 | 新Figmaに独立フレームは無いが、プロトタイプで18:4742から「年」切替を確認。12か月ヒートマップの挙動は確認できたため、細部の見た目はPF年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | AGENTS | 20:11289 | hospital | READY | 2026-12-01 09:44 JST | T19–T21 | 402×874。デジタル診察券・予約・視力・質問一覧。2026-10-27時点の視力はAGENTS §9を優先 |
+| consultation | 診察 | consultation | main | 20:11289 | hospital | READY | 2026-12-01 19:29 JST | T19–T21,T100 | 402×874。T100で最新contextとスクリーンショットを再確認。デジタル診察券・予約・視力・質問一覧。2026-10-27時点の視力はAGENTS §9を優先 |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
 | vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
@@ -105,6 +106,12 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 - 色：`#010035`（文字・濃色）、`#7565FB`（紫）、`#FFA100`（橙）、`#35C759`（緑）、`#FFFFFF`、`#F6F7FB` とFigma上の各透明度。
 - フォント：`A P-OTF UD Shin Go Pr6N`（R/M/DB）、`Inter`（Regular/Medium/Semi Bold/Bold）、`DIN 2014`（Demi）。観測したサイズは10/11/12/13/16/17/20/24/32px。行高100%/150%、letter spacing 0/-3%/3%/5%。
 - `get_screenshot`でホーム（5:1544）と展開状態（5:1278）を確認。ローカル比較PNGは各画面実装時に現行フレームから再取得する。
+
+## T100 タイポグラフィ再確認（2026-12-01 19:29 JST）
+
+- 最新のFigmaページ一覧は `main`（0:1）の1ページ。トップレベルの対象フレームIDは維持され、home `5:1544`、records day `5:1806`、medication `18:4742`、consultation `20:11289` はすべて402×874。
+- 各画面のFigma contextを再取得。ホームと記録のプロフィール名はUD Shin Go Medium、点眼セレクターはUD Shin Go Medium、年表示はInter Semi Bold、診察券のラベル／氏名はUD Shin Go Regularのレイヤーを確認。Figma既存のRegular/Semi Bold/Bold指定は保持し、ユーザー指定の本文500・見出し600を共通の基準にする。
+- 実装familyはユーザー提供の `fot-udkakugo-large-pr6n` に変更。Figmaの現行指定ファミリーと異なるため、画面全体の文字幅・改行位置はローカル表示確認後にtasksへ結果を記録する。
 
 ## PF参照フレーム（旧ファイル `9AE2zyceyqWyfGdOfHOfKk`）
 

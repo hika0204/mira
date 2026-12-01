@@ -14,6 +14,7 @@
 body {
   color: var(--mira-color-ink);
   font-family: var(--mira-font-family-japanese);
+  font-weight: var(--mira-font-weight-medium);
 }
 
 .appShell {

@@ -34,7 +34,7 @@
   margin: 0;
   color: #fff;
   font-size: 32px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-tight);
   line-height: 1;
 }
@@ -175,7 +175,7 @@
 
 .cardIdentity strong {
   font-size: 22px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: .03em;
 }
 
@@ -290,7 +290,7 @@
   margin: 0;
   color: var(--mira-color-ink);
   font-size: 20px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-tight);
   line-height: 1.25;
 }
@@ -359,7 +359,7 @@
   max-width: 100%;
   overflow: hidden;
   font-size: 17px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: .01em;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -394,7 +394,7 @@
   gap: 4px;
   font-family: var(--mira-font-family-display);
   font-size: 21px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-tight);
   white-space: nowrap;
 }
@@ -486,7 +486,7 @@
   color: var(--mira-color-ink);
   font-family: var(--mira-font-family-display);
   font-size: 18px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
 }
 
 .visionDate {
@@ -621,7 +621,7 @@
 .noteSheet h2 {
   margin: 7px 0 0;
   font-size: 22px;
-  font-weight: var(--mira-font-weight-bold);
+  font-weight: var(--mira-font-weight-demi);
   letter-spacing: var(--mira-letter-spacing-tight);
 }
 
