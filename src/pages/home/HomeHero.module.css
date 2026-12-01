@@ -211,12 +211,12 @@
   gap: 8px;
   padding: 14px 20px;
   border: 1px solid rgb(255 255 255 / 25%);
-  border-radius: 16px;
-  border-bottom-left-radius: 2px;
-  background: var(--mira-color-glass);
+  border-radius: 16px 16px 16px 2px;
   color: var(--mira-color-white);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  --lg-glass: var(--mira-color-glass);
+  --lg-blur: 18px;
+  --lg-edge: transparent;
+  --lg-drop: transparent;
 }
 
 .badgeValue {
