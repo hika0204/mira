@@ -193,10 +193,11 @@
   min-height: 65px;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 8px 12px 8px 20px;
+  gap: 8px;
+  padding: 16px 12px 16px 20px;
   border: 0;
-  border-radius: 23px;
+  border-radius: 24px;
+  overflow: hidden;
   background: #fff;
   color: var(--mira-color-ink, #010035);
   text-align: left;
