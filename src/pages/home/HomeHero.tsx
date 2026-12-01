@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { Glass } from 'glisse'
 import { selectGoodRatio } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import { motionDurationMs } from '../../styles/motion'
+import GlassSurface from '../../components/common/GlassSurface'
 import styles from './HomeHero.module.css'
 
 type ExpressionId = 'sparkle' | 'smile' | 'wink' | 'sleepy' | 'teary' | 'cross'
@@ -264,8 +264,14 @@ function DistanceRing({ progress }: { progress: number }) {
 
   return (
     <svg className={styles.ring} viewBox="0 0 212.124 212.47" style={style} aria-hidden="true">
+      <defs>
+        <filter id="mira-ring-glow" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
       <circle className={styles.ringTrack} cx="106.062" cy="106.235" r="97" pathLength="100" />
-      <circle className={styles.ringProgress} cx="106.062" cy="106.235" r="97" pathLength="100" />
+      <circle className={styles.ringProgress} cx="106.062" cy="106.235" r="97" pathLength="100" filter="url(#mira-ring-glow)" />
     </svg>
   )
 }
@@ -274,9 +280,9 @@ function DistanceBadge({ percent }: { percent: number | null }) {
   const value = percent === null ? '—' : String(percent)
 
   return (
-    <Glass
+    <GlassSurface
+      preset="default"
       className={styles.badge}
-      variant="regular"
       role="img"
       aria-label={
         percent === null
@@ -291,7 +297,7 @@ function DistanceBadge({ percent }: { percent: number | null }) {
         </span>
       </div>
       <span className={styles.badgeCaption}>目にやさしい距離</span>
-    </Glass>
+    </GlassSurface>
   )
 }
 

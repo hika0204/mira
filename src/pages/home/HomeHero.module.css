@@ -24,10 +24,12 @@
 
 .ring {
   position: absolute;
-  inset: -3.11% -2.94% -3.13% -3.13%;
+  top: 50%;
+  left: 50%;
   display: block;
-  width: auto;
-  height: auto;
+  width: 212.124px;
+  height: 212.47px;
+  transform: translate(-50%, -50%);
   overflow: visible;
 }
 
@@ -50,7 +52,6 @@
      circle の描画は3時始まり・時計回りなので、-90deg で始点を12時に固定する */
   transform: rotate(-90deg);
   transform-origin: 106.062px 106.235px;
-  filter: drop-shadow(0 0 3.125px #fff);
 }
 
 .portalPrimary,
@@ -75,15 +76,12 @@
 
 .character {
   position: absolute;
-  top: 71.43px;
-  left: 42.86px;
-  display: flex;
-  width: 112.5px;
-  height: 57.143px;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  display: grid;
+  width: 200px;
+  height: 200px;
+  place-items: center;
   --profile-offset: 0px;
-  filter: drop-shadow(0 0 3.125px #fff); /* Figma 20:14928 */
   animation: character-in var(--mira-dur-base) var(--mira-ease-out) both;
 }
 
@@ -96,6 +94,9 @@
 }
 
 .eyes {
+  position: absolute;
+  top: 71.43px;
+  left: 42.86px;
   display: flex;
   width: 112.5px;
   height: 57.143px;
@@ -116,6 +117,7 @@
   flex: 0 0 57.143px;
   width: 57.143px;
   height: 57.143px;
+  box-shadow: 0 0 7px rgb(255 255 255 / 82%);
 }
 
 .eye,
@@ -137,6 +139,7 @@
 }
 
 .eyeAsset {
+  border-radius: 50%;
   object-fit: fill;
 }
 
@@ -214,19 +217,16 @@
   left: min(144.98px, calc(50vw - 56px));
   display: flex;
   width: 141px;
+  height: 71px;
+  box-sizing: border-box;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   /* Figma は padding 14/20 に stroke 1px が内側。border 分を引いて全体 141x71 に合わせる */
   padding: 13px 19px;
-  border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 16px 16px 16px 2px;
   color: var(--mira-color-white);
-  --lg-glass: var(--mira-color-glass);
-  --lg-blur: 18px;
-  --lg-edge: transparent;
-  --lg-drop: transparent;
 }
 
 .badgeValue {
@@ -241,7 +241,7 @@
 
 .badgeLine {
   display: block;
-  line-height: 1;
+  line-height: 23px;
 }
 
 .badgeNumber {
@@ -249,7 +249,8 @@
   font-size: var(--mira-font-size-32);
   font-weight: var(--mira-weight-strong);
   line-height: var(--mira-line-height-tight);
-  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 0;
+  letter-spacing: -0.02em;
 }
 
 .badgePercent {
