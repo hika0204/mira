@@ -32,6 +32,7 @@ export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, on
   const drag = useRef<DragSession | null>(null)
   const raf = useRef<number | null>(null)
   const suppressClick = useRef(false)
+  const mounted = useRef(false)
   const lastWheel = useRef(0)
   const getStopsRef = useRef(getStops)
   getStopsRef.current = getStops
@@ -50,12 +51,23 @@ export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, on
   useLayoutEffect(() => {
     const sheet = ref.current
     if (!sheet || dragging) return
-    sheet.style.setProperty('--sheet-offset', `${targetOffset()}px`)
+    const offset = `${targetOffset()}px`
+    if (!mounted.current) {
+      // 初回は最初の位置へ直接置く（0px から滑り込む動きを出さない）
+      mounted.current = true
+      sheet.style.transition = 'none'
+      sheet.style.setProperty('--sheet-offset', offset)
+      void sheet.offsetHeight
+      sheet.style.transition = ''
+      return
+    }
+    sheet.style.setProperty('--sheet-offset', offset)
   }, [expanded, dragging, layoutVersion])
 
   useEffect(() => {
     const sheet = ref.current
-    const parent = sheet?.offsetParent as HTMLElement | null
+    // position: fixed のシートは offsetParent が null になるので、アプリの外枠で代用する
+    const parent = (sheet?.offsetParent ?? sheet?.closest('[data-screen]') ?? sheet?.parentElement) as HTMLElement | null
     if (!sheet || !parent || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => setLayoutVersion((version) => version + 1))
     observer.observe(parent)
