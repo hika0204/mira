@@ -67,9 +67,29 @@
 | T98 | 診察券カルーセル：`docs/specs/card-carousel.md` に従い `embla-carousel-react` のScale/Loopを使って診察券を横スワイプ可能にする。カードの見た目は維持 | 中央100%、左右75%へ位置に応じて連続補間。タッチ・マウス操作、2プロフィールでもloopが破綻しない。動作・位置はFigma準拠 | P1 | TODO | `embla-carousel-react` 追加承認済み。仕様書参照 |
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | TODO | `assets/icon/` の7素材を確認済み。`vite-plugin-svgr` 追加承認済み。仕様書参照 |
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 指定ウェイトのみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、フォント未配信時も表示が崩れない | P1 | TODO | kitドメイン `hika0204.github.io`・`localhost` の登録可否も確認。仕様書参照 |
+| T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DOING | Figma MCPで実測し、全項目を項目別に照合。402/390pxとPC、展開状態を確認。push後の公開確認が残る |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
+
+### T101 Figma MCP 実測・項目別結果
+
+比較対象は `.agent-handoff/review-home/react-home.webp` ⇔ `figma-home.png`、`react-home-slideup.webp` ⇔ `figma-home-scrollup.webp`。Figmaは現行 `main` ページ（0:1）、全フレーム402×874。下記は `get_design_context` とノードメタデータの実測値。各項目の結果は実装・比較後に追記する。
+
+| 項目 | Figma MCP実測 | 結果 |
+|---|---|---|
+| A1 ナビ | `1:3748`: 外枠276×72、背景rgba(1,0,53,.1)、白stroke rgba(255,255,255,.25)、ボタン64×64を4px間隔。選択は白、非選択はrgba(1,0,53,.25)、home/records icon32px・medication/consultation icon24px。 | **修正・確認**：402pxで4タブ全てを選択し、各選択時／非選択時アイコンを確認。64pxの円と4px間隔、白い選択面・紫アイコン・白い非選択アイコンが表示される。Glisseのナビ屈折を弱め、選択アイコンの重なりを修正。 |
+| A2 割合バッジ | `20:14931`: graphic内x=144.977,y=-32、141×71、padding 20px 14px、gap8px、角丸16px（左下2px）。数字32px、%20px、label12px/tracking .6px。 | **修正・確認**：141×71、数字32px／%20px／ラベル12px、中央揃えを402pxで確認。 |
+| A3 リング・キャラクター | `5:1556`/`20:14924`: graphic内x=0,y=0、200×200（screen上x=101,y=190）。目パーツx=42.857,y=71.429、112.5×57.143、drop-shadow 0 0 3.125px white。星assetは23.807pxと14.656px。 | **確認**：リング200×200、目パーツ112.5×57.143、星サイズと弱いグローを402pxで照合。目立つずれなし。 |
+| A4 メッセージ | `5:1569`: score領域内x=75.5,y=264、251×60、20px Medium、line-height1.5、letter-spacing1px、2行。 | **修正・確認**：20px Medium、30px行間、1px字間、指定の2行折返しを402pxで確認。 |
+| A5 プロフィール切替 | `20:12339`: score領域内x=16,y=340、370×48。ボタン48×48、名前20px Medium、40×20。 | **確認**：左右48pxボタンと20px Mediumの名前、初期ホームの縦位置を402pxで確認。 |
+| A6 ヘッダー | `5:1546`: 402×80。avatar48×48 at (16,16)、logo56.155×16 at (172.922,32)、scan48×48 at (338,16)、icon24×24。frame上padding62px。 | **確認**：ゆきの写真、48pxアバター／スキャンボタン、24pxアイコン、ロゴ寸法とy位置を402pxで確認。Web用ステータスバーは表示しない。 |
+| A7 今日の記録 | `5:1581`/`5:1596`: card370×108、content338px。chart338×24、height24/radius4。segments x0/w17, x21/w53, x78/w35, x117/w115、future hairlines x236から2px幅・6px間隔。紫#7565fb→rgba(117,101,251,.5)、marker orange幅1〜4px。 | **修正・部分差**：カード370×108、338×24の連続帯、実イベント時刻の細いマーカー、未経過2px/6pxを確認。実データの時間帯はFigmaサンプルと異なる。週比較はseedの7日前データを調整し+4.4%（Figma+4.5%との差0.1pt）。理由は分単位の整数seedの丸め。 |
+| B1 重なり順 | `5:1278`/`5:1309`: 画面402×874、sheet上端y=99。ヘッダーとprofile switcherはsheetの背後、ナビは前面。 | **修正・確認**：sheet上端y=99.3。ヒーローとプロフィール切替を背後に置き、上端より上のヘッダーだけを見せ、ナビを前面に表示。 |
+| B2 シート背景 | `5:1309`: MCP再取得時はrgba(255,255,255,.8)、backdrop blur15px。ユーザー最新確認は#FFF・不透明度80%・blur30px。上角32px。handle `5:1540`は54×4px、top8px、radius2px、rgba(0,1,53,.25)。 | **修正・確認**：ユーザーの最新値#FFF/80%/blur30pxを適用し、402pxの展開状態でhero文字が透けないことを確認。MCP出力は15pxのままのため、値の差を記録（implementation-notes）。 |
+| B3 やること | `5:1410`: card338×160、2行338×80、水平padding16px、区切り線0.5px rgba(1,0,53,.1)。scan row icon background48×48/icon24px、NEW11px。 | **修正・確認**：点眼とスキャンの2行を338×160の単一カードに表示。予約データ・診察画面の予約表示は維持し、予約行はホームToDoから除外。 |
+| B4 デバイス別 | `5:1429`: card370×263、radius24px。各行338px、icon48px、details274px、bar274×8px、summary13px。name16px/DB/tracking .48px、time20px + unit16px。スマホwarning icon13×13px。 | **修正・確認**：スマホの警告アイコン（目に近すぎる時間が良い時間を上回る場合）を表示。利用0分の端末は行を隠す。カード内の行・バー・補助テキスト寸法を402pxで確認。 |
+| B5 sheet top/handle | `5:1309`/`5:1540`: 引き上げtop y=99、handle x=174,y=8,w54,h4、radius2px。初期位置は`5:1575` y=562。 | **確認**：初期sheet y=562、展開sheet y=99.3、handle54×4で上8pxを402pxと390pxで確認。 |
 
 ### T90 検証結果
 
@@ -411,3 +431,14 @@
 7. 残っている問題：Safariがこの環境に無いためSafari/iPhone検証はできていない。Vite buildのJS chunkは約539 kBで500 kB警告（gzip約160 kB）。
 8. 次にやるタスク：Safari/iPhoneでの表示・タッチ確認後、T98（診察券カルーセル）へ進む。
 9. ユーザーへの依頼：Safari実機での確認が可能になったら表示・タッチを確認してください。
+
+## 2026-12-01 T101 ホームのFigma忠実度
+1. 実装した機能：ナビの円形TabBarと選択アイコン重なり、ホームバッジ、連続タイムライン、展開シートのz順・不透明度、ToDo2行、デバイス行を調整。シートは#FFF/80%/blur30px。予約はホームToDoから除外し、診察の予約表示は維持。
+2. 動作確認済み：Figma MCP実測値に対し、402×874で初期・展開を比較。390×844で横はみ出しなし、PCでは端末枠内表示。4タブ全ての選択・非選択アイコンを確認。Node26でtypecheck/build・`git diff --check`成功。
+3. 未確認：push後の公開URLと公開画面の確認、Safari実機の表示。Safari環境なし。
+4. Figmaとの差異：A7のタイムライン区間は共通seedの記録時刻に従うためFigmaのサンプル区間と異なる。比較は実データから+4.4%（Figma+4.5%、差0.1pt）。B2はMCP再取得がblur15pxを返す一方、ユーザーの最新確認30pxを採用。
+5. 使用アセット：既存のゆきプロフィール写真、Figma由来の目・ナビ・端末アイコン。新規アセットなし。
+6. データの矛盾：T101向けに2026-10-22のゆきのデモ記録だけを再調整。整数分のseedで+4.4368%となり、1桁表示は+4.4%。各デバイス時間は仕様書どおりFigmaの例示値と一致させていない。
+7. 残っている問題：公開URLの最終確認、FigmaのB2値をMCPが15pxと返す差、比較値の0.1pt差、Safari。
+8. 次にやるタスク：変更をcommit・pushし、公開URLの初期／展開を確認してT101を閉じる。
+9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。

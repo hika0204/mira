@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 17:27 JST | Codex | T101でページ `main`（0:1）と全トップレベルフレームを再取得。home初期 `5:1544`・引き上げ `5:1278`、navigation `1:3748`、距離スコア `5:1556`、記録カード `5:1575`、ToDo `5:1410`、デバイス `5:1429` のコンテキストとスクリーンショットを取得し、実測値をtasks.mdに転記。 |
 | 2026-12-01 17:07 JST | Codex | T96対象画面 `18:4742`（目薬）、`20:11289`（診察）、`20:9981`（視力履歴）の最新コンテキストとスクリーンショットを取得。ページ構成・画面IDは変更なし。|
 | 2026-12-01 16:47 JST | Codex | 最新ページ一覧・`main` のトップレベルフレームを再取得。T96対象の `Distance Percentage` `5:1300`、記録の `Time Range Selector` `5:2080`、`toggl` `20:14615`、`Patient Card Carousel` `20:12069` をスクリーンショット付きで確認。|
 | 2026-12-01 16:00 JST | Codex | Figma `main` の navigation `1:3748` のアイコン割当てを再確認。glassEffect を持つレイヤーIDを T96 の一覧へ記録。|
@@ -23,7 +24,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 - 2026-12-01 スキャン統合時に再取得。ページ `0:1` の現名称は `main`。ホーム通常 `5:1544`、展開 `5:1278`、スキャン `20:14226` / `20:14251` のIDは維持。背景 `bg_main2` は `40:14969`。
 
 - ページ一覧：`main`（0:1）の1ページ。画面ID表の旧ページ名 `AGENTS` は同じページを指す。
-- `home` セクション（1:5539）：ホーム初期状態は `home/scroll-up`（5:1544、402×874）。展開状態も同名の `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。
+- `home` セクション（1:5539）：ホーム初期状態は `home`（5:1544、402×874）。展開状態は `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。T101で両状態を再取得。
 - `detail` セクション（1:5541）：日（5:1806）・週（5:2739）・日展開（5:2395）・週展開（18:3751）、全402×874。
 - `calender` セクション（18:5084）：点眼の月カレンダー（18:4742）と下部詳細を展開した状態（18:6699）、両方402×874。年ヒートマップはこのFigmaページに無い。
 - `hospital` セクション（1:6683）：診察画面（20:11289）および視力画面（20:9981、20:10406）、いずれも402×874。20:9981は検査履歴が一部見える状態、20:10406は履歴を展開した状態。
@@ -148,7 +149,24 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 | profile-switcher | 5:1570 | `src/components/common/ProfileSwitcher.tsx` | home 5:1544内の独立行。x=16, y=340, 370×48。矢印＋名前で前後のプロフィールを切り替える。headerのavatarは切替ボタンではない。 |
 | home-hero | 5:1556 / 1:3600 | `src/pages/home/HomeHero.tsx` | 日比率リング・バッジ・表情セット・メッセージ。動きは `docs/motion-spec.md` H01–H06。 |
 | home-details | 5:1309 / 5:1406 / 5:1429 | `src/pages/home/HomeDetails.tsx` | 今日の距離記録・ToDo・端末別。homeの5:1278展開画面を参照。 |
-| navigation | 1:3748 | `src/components/navigation/BottomNavigation.tsx` | 4タブ、幅276×高さ72。比較画像 `docs/figma-shots/navigation.png` |
+| navigation | 1:3748 | `src/components/navigation/BottomNavigation.tsx` | 4タブ、外枠276×72、丸ボタン64×64、間隔4。比較画像 `docs/figma-shots/navigation.png` |
+
+## T101 ホームの実測値（2026-12-01）
+
+Figma MCP sessionで現行 `main` ページ（0:1）を再取得し、画面フレーム・各対象ノードの `get_design_context` とスクリーンショットで測定した。スクリーンショット比較は `.agent-handoff/review-home/` の402×874画像を使う。
+
+| 対象 | Figma Node ID | 実測値 |
+|---|---|---|
+| 初期・展開フレーム | `5:1544`, `5:1278` | 402×874。初期シート上端 y=562、展開時 y=99。 |
+| 距離スコア | `5:1556`, `20:14924`, `20:14928` | スコア領域 x=0, y=80, 402×420。リング画像200×200、領域内x=0,y=0。目パーツ112.5×57.143、x=42.857,y=71.429、影0 0 3.125px white。 |
+| 割合バッジ | `20:14931` | グラフィック領域内x=144.977,y=-32、141×71。74:32px、%:20px、ラベル12px・tracking 0.6px。padding 20px 14px、gap 8px、角丸16px（左下2px）。 |
+| メッセージ | `5:1569` | スコア領域内x=75.5,y=264、251×60。20px Medium、line-height 1.5、letter-spacing 1px、2行。 |
+| プロフィール切替 | `20:12339` | スコア領域内x=16,y=340、370×48。左右ボタン48×48、名前20px Medium（x=165,y=14の40×20）。 |
+| ヘッダー | `5:1546` | 402×80。avatar 48×48（x=16,y=16）、logo 56.155×16（x=172.922,y=32）、scan button 48×48（x=338,y=16）、icon 24×24。フレームの上に62pxの余白。 |
+| 今日の記録・タイムライン | `5:1575`, `5:1581`, `5:1596` | シート内 x=0,y=0,402×312、背景rgba(255,255,255,.8)、`get_design_context`再取得ではblur15px、上角32px。2026-12-01のユーザー最新確認は#FFF/80%/blur30pxのため実装目標を更新。カード370×108、白・radius16px。グラフはx=16,y=54、338×24、帯高24px/radius4px。位置は x=0/w17、x=21/w53、x=78/w35、x=117/w115、未来帯はx=236からhairline幅2pxを6px間隔。線色rgba(1,0,53,.2)、オレンジ線はイベント時刻に1〜4px、紫グラデは#7565fb〜rgba(117,101,251,.5)。 |
+| ToDo | `5:1410`, `5:1411`, `5:1412` | カード338×160、2行各338×80、水平padding16px、行間区切り0.5px rgba(1,0,53,.1)、内容gap16px。点眼チェック32×32。スキャンアイコン背景48×48、アイコン24×24、NEW 11px。 |
+| デバイス記録 | `5:1429` | カード370×263、radius24px、padding16px 20px。各デバイス行338px、icon48px、詳細幅274px、bar274×8、summary13px。見出し16px/weight DB/tracking .48px、利用時間20px + 単位16px。スマホ警告アイコン13×13。 |
+| シートハンドル | `5:1540` | 幅54px、高さ4px、上から8px、radius2px、rgba(0,1,53,.25)。 |
 
 ## アセット対応
 

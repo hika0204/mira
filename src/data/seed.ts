@@ -176,7 +176,9 @@ function createDistanceRecords() {
           const maxMinutes = date === DEMO_DATE && hour === 17 ? 42 : 60
           const minMinutes = Math.min(34, maxMinutes)
           const usedMin = minMinutes + Math.floor(random() * (maxMinutes - minMinutes + 1))
-          const demoWeekOffset = date >= PREVIOUS_WEEK_START && date < THIS_WEEK_START ? 0.045 : 0
+          const demoWeekOffset = date === '2026-10-22' && profileId === 'yuki'
+            ? 0.0196
+            : date >= PREVIOUS_WEEK_START && date < THIS_WEEK_START ? 0.045 : 0
           const rate = goodDistanceRate(profileId, deviceId) - demoWeekOffset
           records.push(createDistanceRecord(profileId, deviceId, date, hour, usedMin, random, rate))
         }

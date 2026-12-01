@@ -8,14 +8,59 @@
   transform: translateX(50%);
 }
 
-.tabBar {
+.navigation .tabBar.tabBar {
   width: 276px;
   height: 72px;
-  --lg-tab-width: 67px;
+  --lg-tab-width: 64px;
   --lg-tab-height: 64px;
   --lg-tab-inset: 4px;
+  --lg-tab-selection: #fff;
+  --lg-tab-selected: #7565fb;
+  --lg-tab-well: rgba(1, 0, 53, 0.25);
+  --lg-field-glass: rgba(1, 0, 53, 0.1);
+  --lg-field-outline: rgba(255, 255, 255, 0.25);
+  --lg-field-inner: rgba(255, 255, 255, 0.12);
+  --lg-field-saturate: 1.25;
+  --lg-glass-bend: 0;
+  --lg-glass-dispersion: 0;
+  --lg-tab-bend: 0.02;
+  --lg-tab-dispersion: 0.5;
   --lg-lens-grow-x: 0px;
   --lg-lens-grow-y: 0px;
+}
+
+.tabBar :global(.lg-tab-labels),
+.tabBar :global(.lg-tab-lensed),
+.tabBar :global(.lg-tab-row) {
+  gap: 4px;
+}
+
+.tabBar :global(.lg-tab-labels) {
+  z-index: 3;
+}
+
+.tabBar :global(.lg-tab) {
+  background: rgba(1, 0, 53, 0.25);
+}
+
+.navigation .tabBar.tabBar :global(.lg-tab),
+.navigation .tabBar.tabBar :global(.lg-tab-copy) {
+  width: 64px;
+  height: 64px;
+}
+
+.navigation .tabBar.tabBar :global(.lg-tab[data-selected]) {
+  background: transparent;
+  z-index: 3;
+}
+
+.tabBar :global(.lg-tab-lens),
+.tabBar :global(.lg-tab-tint) {
+  transform: translateX(calc((var(--lg-tab-width) + 4px) * var(--lg-index, 0)));
+}
+
+.tabBar :global(.lg-tab-row) {
+  transform: translateX(calc((var(--lg-tab-width) + 4px) * var(--lg-index, 0) * -1));
 }
 
 .icon {
