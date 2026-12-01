@@ -18,7 +18,12 @@
   height: 48px;
   align-items: center;
   justify-content: space-between;
+  opacity: calc(1 - var(--sheet-progress, 0));
   transition: opacity var(--mira-dur-base) ease, transform var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+:global(.appShell[data-screen='medication'][data-sheet-dragging='true']) .pageHeader {
+  transition: none;
 }
 
 .pageHeader h1 {
@@ -324,18 +329,20 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 258px;
+  height: min(634px, calc(100% - 214px));
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
   color: var(--mira-color-ink);
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
-  transition: height var(--mira-dur-base) var(--mira-ease-sheet);
+  transform: translate3d(0, var(--sheet-offset, 376px), 0);
+  transition: transform 300ms var(--mira-ease-sheet);
+  will-change: transform;
 }
 
-.sheetExpanded {
-  height: min(634px, calc(100% - 214px));
+.dragging {
+  transition: none;
 }
 
 .sheetHandle {
@@ -739,6 +746,13 @@
 .expanded .yearCalendar {
   max-height: 150px;
   overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .pageHeader {
+    transition: none;
+  }
 }
 
 .srOnly {
