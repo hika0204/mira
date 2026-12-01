@@ -311,43 +311,48 @@ export function MedicationPage() {
               <h2>使用中の目薬</h2>
               <span className={styles.detailText}>詳細を見る <Chevron direction="right" /></span>
             </div>
-            {activeSchedules.map((schedule) => {
-              const medication = medicationsById.get(schedule.medicationId)
-              const isPlaceholderImage = medication?.image == null || medication.image === 'medications/medication-placeholder.svg'
-              const remaining = selectRemaining(schedule.id, state)
-              const percent = medication && remaining ? Math.max(0, Math.round((remaining.dropsLeft / medication.dropsPerBottle) * 100)) : 0
-              return (
-                <article className={styles.medicineCard} key={schedule.id}>
-                  <div className={styles.productImageWrap}>
-                    <img
-                      src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`}
-                      alt={isPlaceholderImage ? '目薬の商品画像（仮）' : `${medication.name}の商品画像`}
-                    />
-                    {isPlaceholderImage && <span>画像は仮素材</span>}
-                  </div>
-                  <div className={styles.medicineInfo}>
-                    <h3>{medication?.name ?? '目薬'}</h3>
-                    {profileId === 'aki' && <small>参天製薬</small>}
-                    <p>1日{schedule.timesPerDay}回・1回{schedule.dropsPerDose}滴</p>
-                    <div className={styles.remainingRow}>
-                      <strong>残り<b>{remaining?.daysLeft ?? 0}</b>日分ほど</strong>
-                      <span>{percent}%</span>
+            <div className={styles.medicineCard}>
+              {activeSchedules.map((schedule) => {
+                const medication = medicationsById.get(schedule.medicationId)
+                const isPlaceholderImage = medication?.image == null || medication.image === 'medications/medication-placeholder.svg'
+                const remaining = selectRemaining(schedule.id, state)
+                const percent = medication && remaining ? Math.max(0, Math.round((remaining.dropsLeft / medication.dropsPerBottle) * 100)) : 0
+                return (
+                  <article className={styles.medicineSummary} key={schedule.id}>
+                    <div className={styles.productImageWrap}>
+                      <img
+                        className={isPlaceholderImage ? styles.placeholderImage : styles.productImage}
+                        src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`}
+                        alt={isPlaceholderImage ? '目薬の商品画像（仮）' : `${medication.name}の商品画像`}
+                      />
+                      {isPlaceholderImage && <span>画像は仮素材</span>}
                     </div>
-                    <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-                      <span style={{ width: `${percent}%` }} />
+                    <div className={styles.medicineInfo}>
+                      <h3>{medication?.name ?? '目薬'}</h3>
+                      {profileId === 'aki' && <small>参天製薬</small>}
+                      <p>1日{schedule.timesPerDay}回・1回{schedule.dropsPerDose}滴</p>
+                      <div className={styles.remainingRow}>
+                        <strong>残り<b>{remaining?.daysLeft ?? 0}</b>日分ほど</strong>
+                        <span>{percent}%</span>
+                      </div>
+                      <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                        <span style={{ width: `${percent}%` }} />
+                      </div>
+                      <small className={styles.estimateLabel}>点眼記録からの目安（デモ）</small>
                     </div>
-                    <small className={styles.estimateLabel}>点眼記録からの目安（デモ）</small>
-                  </div>
-                </article>
-              )
-            })}
-            <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-online')}>
-              <span aria-hidden="true">♧</span> オンライン診療を予約する <Chevron direction="right" />
-            </button>
-            <p className={styles.deliveryNote}>
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h8.5V12H2zM10.5 7h3l2.5 2.5V12h-5.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><circle cx="5.5" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="13" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/></svg>
-              処方されたお薬を、ご自宅で受け取れます
-            </p>
+                  </article>
+                )
+              })}
+              <div className={styles.appointmentAction}>
+              <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-online')}>
+                オンライン診療を予約
+              </button>
+              <p className={styles.deliveryNote}>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h8.5V12H2zM10.5 7h3l2.5 2.5V12h-5.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><circle cx="5.5" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="13" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/></svg>
+                処方されたお薬は、ご自宅で受け取れます
+              </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
