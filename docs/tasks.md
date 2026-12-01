@@ -351,3 +351,15 @@
 7. 残っている問題：Glisseの表示・アニメーションとSafariの`data-glisse-backdrop`動作は未確認。ビルドは成功するが初回バンドルに500kB超の警告が出る。
 8. 次にやるタスク：Glisseの各画面レーンを実装し、mainロックを使って小分けにマージ・コミット・pushする。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+
+## 2026-12-01 16:47 JST
+1. 実装した機能：なし。Glisse作業前のFigma最新状態を再同期し、表示対象と寸法を確認。
+2. 動作確認済み：mainで `npm run typecheck` と `npm run build` 成功。ローカルURLはVite HTMLを返したがReact rootが空だったため、画面操作確認は保留。
+3. 未実装：T96の各画面Glisse置換とChrome/Safari・タッチ確認。
+4. Figmaとの差異：最新ページ一覧は `main` のみ。glassEffect対象コンポーネントのFrame IDは `docs/figma-map.md` と一致。
+5. 使用アセット：なし。
+6. データの矛盾：なし。
+7. 残っている問題：Viteの既存5173プロセスではReact画面が描画されない。mainの別ポートで再確認する。Safariは端末上にブラウザが無く未確認。
+8. 次にやるタスク：Glisse対応レーンを統合し、Glisseコンポーネントの画面確認を行う。
+9. ユーザーへの依頼：なし。

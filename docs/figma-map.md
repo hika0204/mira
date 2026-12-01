@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-01 16:47 JST | Codex | 最新ページ一覧・`main` のトップレベルフレームを再取得。T96対象の `Distance Percentage` `5:1300`、記録の `Time Range Selector` `5:2080`、`toggl` `20:14615`、`Patient Card Carousel` `20:12069` をスクリーンショット付きで確認。|
 | 2026-12-01 16:00 JST | Codex | Figma `main` の navigation `1:3748` のアイコン割当てを再確認。glassEffect を持つレイヤーIDを T96 の一覧へ記録。|
 | 2026-12-01 15:21 JST | Codex | `main`（0:1）のトップレベルを再取得。ホーム・記録・目薬・診察・スキャンの既存参照IDを確認。 |
 | 2026-12-01 09:44 JST | Codex | `AGENTS`（0:1）のページ・全トップレベルフレームを再取得。点眼18:4742/18:6699、診察20:11289、視力20:9981/20:10406、スキャン20:14226/20:14251を確認し、デザインコンテキストとスクリーンショットを取得。keyframe motion は検出されず、画面遷移はmotion-specと利用可能なFigmaプロトタイプを参照する。 |
