@@ -133,10 +133,6 @@ function VisionCard({ profileId, onOpen }: { profileId: ProfileId; onOpen: () =>
           </div>
         ))}
       </div>
-      <span className={styles.visionDate}>
-        {record ? record.examDate.replace(/-/g, '.') + ' ・ ' + (record.clinicName ?? '眼科') : '検査記録はありません'}
-      </span>
-      <span className={styles.visionChevron} aria-hidden="true">›</span>
     </button>
   )
 }

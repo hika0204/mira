@@ -453,7 +453,7 @@
 
 .visionTable {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .visionHeader,
@@ -465,8 +465,10 @@
 }
 
 .visionHeader {
+  height: 13px;
   color: var(--mira-color-ink-50);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1;
   text-align: center;
 }
 
@@ -487,21 +489,6 @@
   font-family: var(--mira-font-family-display);
   font-size: 18px;
   font-weight: var(--mira-weight-strong);
-}
-
-.visionDate {
-  display: block;
-  margin-top: 12px;
-  color: var(--mira-color-ink-50);
-  font-size: 11px;
-}
-
-.visionChevron {
-  position: absolute;
-  right: 17px;
-  bottom: 14px;
-  color: var(--mira-color-violet);
-  font-size: 21px;
 }
 
 .notesHint {
