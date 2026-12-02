@@ -335,3 +335,83 @@ test.describe('O-032 common motion', () => {
     expect(await todo.evaluate((element) => element.getAnimations().length)).toBe(0)
   })
 })
+
+test.describe('O-033 scan return and transition fallback', () => {
+  test.use({ viewport: VIEWPORT })
+
+  async function reachScanResult(page: Page, origin: 'home' | 'consultation') {
+    await openFreshApp(page)
+    if (origin === 'consultation') await selectTab(page, '診察')
+    await page.getByRole('button', { name: '受診報告書をスキャン', exact: true }).first().click()
+    await expect(page.locator('[data-route-id="scan-camera"]')).toBeVisible()
+    await page.getByRole('button', { name: '読み取りを進める', exact: true }).click()
+    await expect(page.locator('[data-route-id="scan-result"]')).toBeVisible({ timeout: 5_000 })
+  }
+
+  for (const origin of ['home', 'consultation'] as const) {
+    test(`${origin}から登録すると元のタブへ戻り、サブ画面を残さない`, async ({ page }) => {
+      await reachScanResult(page, origin)
+      if (origin === 'consultation') {
+        await page.evaluate(() => {
+          const target = window as Window & { __o033Animations?: string[] }
+          target.__o033Animations = []
+          document.addEventListener('animationstart', (event) => {
+            if (!(event instanceof AnimationEvent) || event.animationName !== 'screen-route-reveal') return
+            const root = document.querySelector<HTMLElement>('[data-route-layer="root"]')
+            if (root?.dataset.motionSource === 'figma-spring') target.__o033Animations!.push(event.animationName)
+          })
+        })
+      }
+      const registeredAt = Date.now()
+      await page.getByRole('button', { name: '登録する', exact: true }).click()
+      await expect(page.getByRole('button', { name: '登録しました ✓', exact: true })).toBeVisible()
+
+      if (origin === 'consultation') {
+        await page.waitForFunction(() => {
+          const target = window as Window & { __o033Animations?: string[] }
+          return target.__o033Animations?.includes('screen-route-reveal') ?? false
+        }, undefined, { timeout: 2_000 })
+      }
+
+      // The registration confirmation holds for 900ms; check the requested 1.5s window.
+      await page.waitForTimeout(Math.max(0, 1_500 - (Date.now() - registeredAt)))
+      const expectedTab = origin === 'home' ? 'home' : 'consultation'
+      await expect(page.locator('main.appShell')).toHaveAttribute('data-screen', expectedTab)
+      await expect(page.locator('[data-route-layer="subscreen"]')).toHaveCount(0)
+    })
+  }
+
+  test('animationendが届かなくても遷移を解放し、背面と戻る操作が使える', async ({ page }) => {
+    await openFreshApp(page)
+    await page.getByRole('button', { name: '受診報告書をスキャン', exact: true }).first().click()
+    const camera = page.locator('[data-route-layer="subscreen"][data-route-id="scan-camera"]')
+    await expect(camera).toBeVisible()
+    await camera.evaluate((element) => { (element as HTMLElement).style.animation = 'none' })
+    await page.waitForTimeout(800)
+    await expect(camera).not.toHaveAttribute('inert', '')
+    await page.getByRole('button', { name: '閉じる', exact: true }).click()
+
+    const root = page.locator('[data-route-layer="root"]')
+    await expect(root).toHaveClass(/screen-route-reveal/)
+    await page.locator('.screen-route-exit, .screen-route-reveal').evaluateAll((elements) => {
+      for (const element of elements) (element as HTMLElement).style.animation = 'none'
+    })
+    await page.waitForTimeout(800)
+    expect(await root.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await root.getByRole('button', { name: '受診報告書をスキャン', exact: true }).click()
+    await expect(page.locator('[data-route-id="scan-camera"]')).toBeVisible()
+    await page.getByRole('button', { name: '読み取りを進める', exact: true }).click()
+    const result = page.locator('[data-route-layer="subscreen"][data-route-id="scan-result"]')
+    await expect(result).toBeVisible({ timeout: 5_000 })
+    await result.evaluate((element) => { (element as HTMLElement).style.animation = 'none' })
+    await page.waitForTimeout(800)
+    expect(await result.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await result.getByRole('button', { name: '戻る', exact: true }).click()
+    await page.waitForTimeout(800)
+    const cameraLayer = page.locator('[data-route-layer="subscreen"][data-route-id="scan-camera"]')
+    expect(await cameraLayer.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await page.getByRole('button', { name: '閉じる', exact: true }).click()
+    await page.waitForTimeout(800)
+    expect(await root.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+  })
+})
