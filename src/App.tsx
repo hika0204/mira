@@ -65,6 +65,18 @@ function motionStyle(motion: MotionSource | undefined): CSSProperties | undefine
   } as CSSProperties
 }
 
+const scrollAreaSelectors: Record<TabId, string> = {
+  home: '[data-testid="home-scroller"]',
+  records: '[data-testid="records-scroller"]',
+  medication: '[data-testid="medication-scroller"]',
+  consultation: '[data-testid="consultation-scroller"]',
+}
+
+function isSheetDragging(scroller: HTMLElement) {
+  return scroller.closest<HTMLElement>('.homeScroll')?.dataset.sheetDragging === 'true' ||
+    scroller.closest<HTMLElement>('.appShell')?.dataset.sheetDragging === 'true'
+}
+
 function renderSubScreen(screen: ScreenId): ReactNode {
   if (screen === 'medication-settings') return <MedicationSettingsScreen />
   if (screen === 'appointment-edit') return <AppointmentEditScreen />
@@ -85,6 +97,8 @@ function App() {
   const switchTab = useMiraStore((state) => state.switchTab)
   const pushScreen = useMiraStore((state) => state.pushScreen)
   const [appScale, setAppScale] = useState(1)
+  const [navigationHidden, setNavigationHidden] = useState(false)
+  const lastScrollPosition = useRef<{ element: HTMLElement; top: number } | null>(null)
   const [transition, setTransition] = useState<RouteTransition | null>(null)
   const lastRoute = useRef<RouteSnapshot | null>(null)
   const transitionSequence = useRef(0)
@@ -120,23 +134,100 @@ function App() {
   }, [browserCanvasBackground])
 
   useLayoutEffect(() => {
-    const updateVisibleViewport = () => {
-      const viewport = window.visualViewport
-      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
-      document.documentElement.style.setProperty('--mira-visible-viewport-bottom', `${bottom}px`)
+    const html = document.documentElement
+    const appShell = document.querySelector<HTMLElement>('.appShell')
+    let frame = 0
+
+    const updateViewportGeometry = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const viewport = window.visualViewport
+        const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+        const scroller = document.querySelector<HTMLElement>(scrollAreaSelectors[tab])
+        const shellBottom = appShell?.getBoundingClientRect().bottom ?? visibleBottom
+        const scrollAreaBottom = Math.min(scroller?.getBoundingClientRect().bottom ?? shellBottom, shellBottom)
+        const obscuredBottom = Math.max(0, scrollAreaBottom - visibleBottom)
+
+        html.style.setProperty('--mira-visible-viewport-bottom', `${visibleBottom}px`)
+        html.style.setProperty('--mira-obscured-bottom', `${obscuredBottom}px`)
+      })
     }
 
-    updateVisibleViewport()
-    window.addEventListener('resize', updateVisibleViewport)
-    window.visualViewport?.addEventListener('resize', updateVisibleViewport)
-    window.visualViewport?.addEventListener('scroll', updateVisibleViewport)
-    return () => {
-      window.removeEventListener('resize', updateVisibleViewport)
-      window.visualViewport?.removeEventListener('resize', updateVisibleViewport)
-      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport)
-      document.documentElement.style.removeProperty('--mira-visible-viewport-bottom')
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateViewportGeometry)
+    if (appShell) resizeObserver?.observe(appShell)
+    const scroller = document.querySelector<HTMLElement>(scrollAreaSelectors[tab])
+    if (scroller) resizeObserver?.observe(scroller)
+
+    const mutationObserver = !appShell || typeof MutationObserver === 'undefined'
+      ? null
+      : new MutationObserver(updateViewportGeometry)
+    if (appShell) {
+      mutationObserver?.observe(appShell, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['class', 'data-expanded', 'data-sheet-dragging', 'style'],
+      })
     }
-  }, [])
+
+    updateViewportGeometry()
+    appShell?.addEventListener('transitionend', updateViewportGeometry)
+    window.addEventListener('resize', updateViewportGeometry)
+    window.addEventListener('orientationchange', updateViewportGeometry)
+    window.visualViewport?.addEventListener('resize', updateViewportGeometry)
+    window.visualViewport?.addEventListener('scroll', updateViewportGeometry)
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      resizeObserver?.disconnect()
+      mutationObserver?.disconnect()
+      appShell?.removeEventListener('transitionend', updateViewportGeometry)
+      window.removeEventListener('resize', updateViewportGeometry)
+      window.removeEventListener('orientationchange', updateViewportGeometry)
+      window.visualViewport?.removeEventListener('resize', updateViewportGeometry)
+      window.visualViewport?.removeEventListener('scroll', updateViewportGeometry)
+    }
+  }, [tab, stack.length])
+
+  useLayoutEffect(() => {
+    lastScrollPosition.current = null
+    setNavigationHidden(false)
+  }, [tab, stack.length])
+
+  useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>(scrollAreaSelectors[tab])
+    if (!scroller) return
+
+    lastScrollPosition.current = { element: scroller, top: scroller.scrollTop }
+    const onScroll = () => {
+      const top = scroller.scrollTop
+      if (stack.length > 0 || isSheetDragging(scroller)) {
+        lastScrollPosition.current = { element: scroller, top }
+        return
+      }
+
+      const previous = lastScrollPosition.current
+      if (!previous || previous.element !== scroller) {
+        lastScrollPosition.current = { element: scroller, top }
+        return
+      }
+
+      if (top <= 1) {
+        lastScrollPosition.current = { element: scroller, top }
+        setNavigationHidden(false)
+        return
+      }
+
+      const delta = top - previous.top
+      if (Math.abs(delta) < 8) return
+
+      lastScrollPosition.current = { element: scroller, top }
+      setNavigationHidden(delta > 0)
+    }
+
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => scroller.removeEventListener('scroll', onScroll)
+  }, [tab, stack.length])
 
   useLayoutEffect(() => {
     const previous = lastRoute.current
@@ -207,7 +298,7 @@ function App() {
       {tab === 'records' && <RecordsPage />}
       {tab === 'medication' && <MedicationPage />}
       {tab === 'consultation' && <ConsultationPage />}
-      <BottomNavigation activeTab={tab} onChange={switchTab} />
+      <BottomNavigation activeTab={tab} onChange={switchTab} isHidden={navigationHidden} />
     </>
   )
 

@@ -6,6 +6,7 @@ import styles from './BottomNavigation.module.css'
 interface BottomNavigationProps {
   activeTab: TabId
   onChange: (tab: TabId) => void
+  isHidden?: boolean
 }
 
 const tabs: { id: TabId; label: string; size: number }[] = [
@@ -20,7 +21,7 @@ function iconPath(tab: TabId, selected: boolean) {
   return `${import.meta.env.BASE_URL}assets/icons/${iconName}`
 }
 
-function BottomNavigation({ activeTab, onChange }: BottomNavigationProps) {
+function BottomNavigation({ activeTab, onChange, isHidden = false }: BottomNavigationProps) {
   const items = tabs.map(({ id, label, size }) => ({
     value: id,
     label: <span className={styles.srOnly}>{label}</span>,
@@ -37,7 +38,14 @@ function BottomNavigation({ activeTab, onChange }: BottomNavigationProps) {
   }))
 
   return (
-    <nav className={styles.navigation} aria-label="メインナビゲーション">
+    <nav
+      className={`${styles.navigation}${isHidden ? ` ${styles.hidden}` : ''}`}
+      aria-label="メインナビゲーション"
+      aria-hidden={isHidden}
+      inert={isHidden}
+      data-testid="bottom-navigation"
+      data-hidden={isHidden}
+    >
       <TabBar
         className={styles.tabBar}
         aria-label="メインナビゲーション"
