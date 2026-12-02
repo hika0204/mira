@@ -99,12 +99,9 @@
 }
 
 .periodSelector :global(.lg-tab-text) {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  text-box: trim-both cap alphabetic;
+  display: block;
+  text-box-trim: trim-both;
+  text-box-edge: ideographic;
 }
 
 .chart {
