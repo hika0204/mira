@@ -151,7 +151,7 @@ export function ScanResultScreen() {
             </label>
           </div>
 
-          <div className={styles.group}>
+          <div className={`${styles.group} ${styles.diagnosisGroup}`}>
             <h2 className={styles.h2}>診断結果</h2>
             <div className={styles.card}>
               <div className={styles.row}>
