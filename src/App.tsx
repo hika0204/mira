@@ -144,6 +144,9 @@ function App() {
     if (!previous) return
 
     const next = { tab, stack: [...stack] }
+    if (previous.stack.at(-1) === 'scan-result') {
+      console.info('[O-033] route effect', JSON.stringify({ from: previous, to: next, reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches }))
+    }
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setTransition(null)
       return
@@ -155,6 +158,10 @@ function App() {
       previous.stack.at(-1) === 'scan-result' &&
       stack.length === 0
     const figmaReplace = previous.tab !== tab && hasFigmaMotion(routeId(previous), routeId(next))
+
+    if (previous.stack.at(-1) === 'scan-result') {
+      console.info('[O-033] App route change', JSON.stringify({ from: previous, to: next, scanReturnedToTab, figmaReplace }))
+    }
 
     if (!pushed && !popped && !scanReturnedToTab && !figmaReplace) {
       setTransition(null)
@@ -168,6 +175,9 @@ function App() {
       to: next,
       motion: motionFor(previous, next),
     })
+    if (previous.stack.at(-1) === 'scan-result') {
+      console.info('[O-033] transition set', JSON.stringify({ kind: pushed ? 'push' : popped ? 'pop' : 'replace', from: routeId(previous), to: routeId(next), motion: motionFor(previous, next) }))
+    }
   }, [tab, stack])
 
   const completeTransition = (id: number) => {
