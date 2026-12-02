@@ -307,7 +307,7 @@ test.describe('O-032 common motion', () => {
     expect(firstPass.duration).toBe(250)
     expect(firstPass.delay).toBe(0)
     expectEaseOut(firstPass.timing)
-    await expect.poll(() => rows.first().evaluate((element) => element.getAnimations().length)).toBe(0)
+    await expect.poll(() => rows.first().evaluate((element) => element.getAnimations()[0]?.playState ?? 'none')).toBe('finished')
     await selectTab(page, '記録')
     await selectTab(page, 'ホーム')
     const returned = await page.getByTestId('home-todo-row').first().evaluate((element) => ({
