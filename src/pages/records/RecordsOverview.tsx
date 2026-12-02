@@ -117,6 +117,20 @@ function EyePair() {
   return <span className={styles.eyePair} aria-hidden="true"><i /><i /></span>
 }
 
+function MetricEyePair({ period }: { period: DistancePeriod }) {
+  if (period === 'week') {
+    return <span className={`${styles.eyePair} ${styles.metricEyePair}`} aria-hidden="true">
+      <span className={styles.metricWinkEye}><img src={`${import.meta.env.BASE_URL}assets/characters/eye-character-level3.svg`} alt="" /></span>
+      <i />
+    </span>
+  }
+
+  return <span className={`${styles.eyePair} ${styles.metricEyePair}`} aria-hidden="true">
+    <i className={styles.metricClosedEye}><img src={`${import.meta.env.BASE_URL}assets/characters/eye-expression-90-80.svg`} alt="" /></i>
+    <i className={styles.metricClosedEye}><img src={`${import.meta.env.BASE_URL}assets/characters/eye-expression-90-80.svg`} alt="" /></i>
+  </span>
+}
+
 /** R04 / M05: 値が変わったら前の値から数えて動く */
 function AnimatedDuration({ minutes }: { minutes: number }) {
   return <>{formatDuration(useCountUp(minutes))}</>
@@ -156,7 +170,7 @@ export function RecordsMetricSummary({ period }: { period: DistancePeriod }) {
           </p>}
         </div>
       </div>
-      <EyePair />
+      <MetricEyePair period={period} />
     </div>
   </section>
 }
@@ -334,11 +348,13 @@ function TodayActivityLog() {
 export function RecordsDeviceDetails({
   expanded = false,
   layoutKey,
+  period,
   onToggleExpanded,
   onExpandedChange,
 }: {
   expanded?: boolean
   layoutKey: string
+  period: DistancePeriod
   onToggleExpanded?: () => void
   onExpandedChange?: (expanded: boolean) => void
 }) {
@@ -349,8 +365,10 @@ export function RecordsDeviceDetails({
     layoutKey,
     getStops: (element) => {
       return {
-        collapsed: getSheetOffsetForProtectedBottom(element, "[data-node-id='5:2166']", 206, 691), // Figma 5:1806: labels bottom 485px → sheet top 691px
-        expanded: getSheetOffsetForFigmaTop(element, 100), // Figma 5:2522
+        collapsed: window.innerHeight >= 800
+          ? getSheetOffsetForFigmaTop(element, 691) // Figma 5:2211; app frame omits the 62px status bar
+          : getSheetOffsetForProtectedBottom(element, "[data-node-id='5:2166']", 206, 691), // Short viewports keep the O-031 protected-bottom stop.
+        expanded: getSheetOffsetForFigmaTop(element, period === 'week' ? 102 : 100), // Figma 18:3889 / 5:2522
       }
     },
     scrollerRef,
@@ -392,6 +410,6 @@ export default function RecordsOverview({ period, children, expanded, onToggleEx
     <RecordsMetricSummary period={period} />
     {children}
     <RecordsAdvice period={period} />
-    <RecordsDeviceDetails expanded={isExpanded} layoutKey={sheetLayoutKey} onToggleExpanded={toggleExpanded} onExpandedChange={changeExpanded} />
+    <RecordsDeviceDetails period={period} expanded={isExpanded} layoutKey={sheetLayoutKey} onToggleExpanded={toggleExpanded} onExpandedChange={changeExpanded} />
   </div>
 }
