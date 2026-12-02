@@ -80,6 +80,8 @@ FigmaはOverview `18:5090` が402×474、左右24px・上16px・下32px。カレ
 - `npm run test:e2e`: 17件ともWebKit実行ファイルが無く起動できなかった。欠けている実行ファイルは `/home/agent/.cache/ms-playwright/webkit_ubuntu20.04_x64_special-2092/pw_run.sh`。WebKit CDNのダウンロードはHTTP 403で失敗したため、再試行せずPR CIに委ねる。
 - Chromiumで390×844と402×874を計測。通常表示のシート上端は両方y554、展開時はy178。402×874のFigma比較用画像は `/tmp/o036-final-collapsed-402x874.png`、`/tmp/o036-final-expanded-402x874.png`。390×844は `/tmp/o036-final-collapsed-390x844.png`、`/tmp/o036-final-expanded-390x844.png`。
 - Chromiumで未完了の点眼を1回チェックすると、残量表示が8日/24%から7日/23%へ更新され、完了行が3件になることを確認。年カレンダーの当日 `data-completion` は `full`、ホームの点眼todo行には完了状態が反映された。ストアやホーム側コードは変更していない。
+- GitHub CI run `46933306478`（head `77cd0d0`）は19件成功・1件失敗。O-032のサブ画面遷移テストで、目薬ページ内をスクロールした後にホームへ戻ってスキャン画面を開き、閉じるボタンをクリックする段階でタイムアウトした。エラーコンテキストは閉じるボタンがビューポート外と報告。取得できた遷移スクリーンショットではスキャン画面上部に閉じるボタンが見える。
+- この作業ブランチでは `.appShell` が `overflow:hidden`、目薬の `.sheetScroll` が独立した `overflow-y:auto` / `overscroll-behavior:contain` で、タブ切替時は root の画面内容が切り替わる。目薬の内部スクロール位置が document や後続のスキャン画面へ伝播する実装経路は確認できず、現時点では共通スキャン遷移側のビューポート／クリック座標問題と判断した。Issueの担当範囲外のためコード変更は行わない。古いheadでの再実行はmain更新後のため最終判定には使わず、最新mainへrebaseしたheadで再確認する。
 
 ## Figmaとの差・担当外
 
