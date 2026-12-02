@@ -105,7 +105,7 @@ export default function CardCarousel({ profiles, activeProfileId, onSelect, rend
   }, [emblaApi, activeProfileId, slides])
 
   return (
-    <section className={styles.carousel} aria-label="家族の診察券" aria-roledescription="carousel">
+    <section className={styles.carousel} aria-label="家族の診察券" aria-roledescription="carousel" data-node-id="20:12067">
       <div className={styles.viewport} ref={emblaRef}>
         <div className={styles.container}>
           {slides.map((profile, index) => {

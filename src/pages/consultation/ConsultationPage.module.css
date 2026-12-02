@@ -137,48 +137,58 @@
 
 .cardTopline {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  font-size: 14px;
-  font-weight: var(--mira-weight-strong);
+  font-size: 16px;
+  font-weight: var(--mira-weight-body);
+  line-height: 1;
 }
 
 .cardTopline img {
   display: block;
-  width: 57px;
+  width: 56.1554px;
   height: 16px;
   filter: brightness(0) invert(1);
 }
 
 .cardTopline span {
-  padding: 2px 0;
+  padding: 0;
 }
 
 .cardIdentity {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-top: 18px;
-  line-height: 1.25;
+  gap: 8px;
+  margin-top: 24px;
+  line-height: 1;
+}
+
+.patientNameGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .reading {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: var(--mira-weight-body);
   letter-spacing: .03em;
 }
 
 .cardIdentity strong {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: var(--mira-weight-strong);
   letter-spacing: .03em;
 }
 
 .cardNumber {
-  margin-top: 2px;
+  margin-top: 0;
   font-family: var(--mira-font-family-latin);
-  font-size: 12px;
-  letter-spacing: .04em;
+  font-size: 14px;
+  font-weight: var(--mira-weight-body);
+  letter-spacing: .03em;
+  line-height: 1;
 }
 
 .qrOpenButton {
@@ -198,9 +208,10 @@
   color: var(--mira-color-violet);
   cursor: pointer;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: var(--mira-weight-strong);
-  letter-spacing: .02em;
+  font-size: 16px;
+  font-weight: var(--mira-weight-body);
+  letter-spacing: .03em;
+  line-height: 1;
   transition: transform var(--mira-dur-fast) var(--mira-ease-out);
   -webkit-tap-highlight-color: transparent;
 }
@@ -254,20 +265,23 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 0 16px calc(130px + env(safe-area-inset-bottom, 0px));
+  gap: 32px;
+  padding: 32px 16px calc(128px + env(safe-area-inset-bottom, 0px));
 }
 
 .section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   min-width: 0;
 }
 
 .sectionHeading {
   display: flex;
-  min-height: 30px;
+  min-height: 20px;
   align-items: center;
   justify-content: space-between;
-  margin: 0 8px 12px;
+  margin: 0 8px;
 }
 
 .sectionHeading h2 {
@@ -276,14 +290,14 @@
   font-size: 20px;
   font-weight: var(--mira-weight-strong);
   letter-spacing: var(--mira-letter-spacing-tight);
-  line-height: 1.25;
+  line-height: 1;
 }
 
 .sectionHeading button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0 4px 8px;
+  gap: 4px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--mira-color-violet);
@@ -291,11 +305,40 @@
   font-family: inherit;
   font-size: 13px;
   font-weight: var(--mira-weight-body);
+  line-height: 1;
 }
 
-.sectionHeading button span {
-  font-size: 23px;
-  line-height: .7;
+.sectionChevron {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sectionHeading .addQuestionButton {
+  gap: 4px;
+  padding: 12px 16px 12px 24px;
+  border-radius: 16px;
+  background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff;
+  box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: var(--mira-weight-body);
+  letter-spacing: .03em;
+}
+
+.addQuestionIcon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .appointmentCard {
@@ -330,64 +373,94 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  justify-content: center;
+}
+
+.clinicInformation {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.clinicDetails,
+.appointmentStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.clinicDetails {
+  gap: 8px;
+}
+
+.appointmentStatus {
+  gap: 8px;
 }
 
 .eyebrow,
 .clinicSubline {
   color: var(--mira-color-ink-50);
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1;
 }
 
 .clinicName {
   max-width: 100%;
   overflow: hidden;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: var(--mira-weight-strong);
-  letter-spacing: .01em;
-  line-height: 1.35;
+  letter-spacing: .03em;
+  line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .clinicSubline {
-  font-size: 11px;
   white-space: nowrap;
 }
 
 .reservationStatus {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 8px;
+  gap: 4px;
   color: var(--mira-color-green);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
+  line-height: 1;
 }
 
 .reservationStatus i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 2px;
   background: currentColor;
 }
 
 .appointmentDate {
   display: flex;
-  align-items: baseline;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
   font-family: var(--mira-font-family-display);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: var(--mira-weight-strong);
-  letter-spacing: var(--mira-letter-spacing-tight);
+  letter-spacing: -.03em;
+  line-height: 1;
   white-space: nowrap;
+}
+
+.dateGroup {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0;
 }
 
 .appointmentDate small {
   font-family: var(--mira-font-family-japanese);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: var(--mira-weight-body);
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 .noAppointment {
@@ -424,6 +497,9 @@
   border-radius: 16px;
   background: linear-gradient(0deg, #7565fb 0%, rgb(117 101 251 / 75%) 100%), #fff;
   box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
+  font-size: 16px;
+  font-weight: var(--mira-weight-body);
+  letter-spacing: .03em;
 }
 
 .visionCard {
@@ -463,8 +539,15 @@
 .visionHeader,
 .visionRow {
   display: grid;
-  grid-template-columns: 119px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 95px minmax(0, 1fr);
   align-items: center;
+  column-gap: 32px;
+}
+
+.visionEyes {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -478,28 +561,21 @@
 
 .visionRow > span:first-child {
   color: var(--mira-color-ink-50);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
 .visionRow strong {
   display: flex;
-  min-height: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  background: #f1f0f5;
+  border-radius: 8px;
+  background: rgb(1 0 53 / 5%);
   color: var(--mira-color-ink);
   font-family: var(--mira-font-family-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: var(--mira-weight-strong);
-}
-
-.notesHint {
-  margin: -2px 8px 12px;
-  color: var(--mira-color-ink-50);
-  font-size: 12px;
-  line-height: 1.5;
 }
 
 .emptyNotes {
@@ -570,15 +646,24 @@
 }
 
 .noteListDivider {
+  position: relative;
   width: 100%;
-  height: 1px;
-  background: rgb(1 0 53 / 8%);
+  height: 0;
 }
 
 .noteCardDivider {
+  position: relative;
   width: 100%;
+  height: 0;
+}
+
+.noteListDivider::after,
+.noteCardDivider::after {
+  position: absolute;
+  inset: -0.5px 0 auto;
   height: 1px;
   background: rgb(1 0 53 / 8%);
+  content: '';
 }
 
 .noteAnswerAction {
@@ -586,6 +671,7 @@
   width: 100%;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -593,10 +679,13 @@
   cursor: pointer;
   font: inherit;
   font-size: 13px;
+  line-height: 1;
 }
 
 .noteAnswerAction svg {
   flex: none;
+  width: 16px;
+  height: 16px;
   color: var(--mira-color-violet);
 }
 
@@ -617,22 +706,11 @@
 
 .answerBlock {
   width: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  border-radius: 16px;
-  background: #f6f5ff;
-}
-
-.answerBlock span {
-  color: var(--mira-color-ink-50);
-  font-size: 13px;
-}
-
-.answerBlock p {
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--mira-color-ink);
   font-size: 13px;
   line-height: 1.5;
+  letter-spacing: .03em;
 }
 
 .deleteNoteButton {
@@ -795,21 +873,21 @@
   }
 
   .appointmentDate {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .clinicSubline {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .visionHeader,
   .visionRow {
-    grid-template-columns: minmax(102px, 1fr) 1fr 1fr;
-    gap: 5px;
+    grid-template-columns: minmax(95px, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
   }
 
   .visionRow > span:first-child {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
