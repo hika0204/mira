@@ -360,11 +360,11 @@ export function RecordsDeviceDetails({
     if (!expanded && scrollerRef.current) scrollerRef.current.scrollTop = 0
   }, [expanded])
 
-  return <div ref={sheet.ref} className={`${styles.detailsPanel} ${sheet.dragging ? styles.dragging : ''}`} style={sheet.style} data-expanded={expanded} data-node-id="5:2211">
+  return <div ref={sheet.ref} className={`${styles.detailsPanel} ${sheet.dragging ? styles.dragging : ''}`} style={sheet.style} data-expanded={expanded} data-node-id="5:2211" data-testid="records-sheet">
     <button className={styles.sheetHandle} type="button" onClick={onToggleExpanded} aria-label={expanded ? 'デバイス別の記録を閉じる' : 'デバイス別の記録を広げる'} aria-expanded={expanded}>
       <span />
     </button>
-    <div className={styles.sheetScroller} ref={scrollerRef}>
+    <div className={styles.sheetScroller} ref={scrollerRef} data-testid="records-scroller">
       <DeviceUsageList />
       <DeviceTimeLine />
       <TodayActivityLog />

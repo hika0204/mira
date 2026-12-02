@@ -76,6 +76,7 @@
 | T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み。source `7f4207e`、Status Bar再修正 `e40af5c`、header blur削除 `30bbbcd`、本記録commit |
 | T108 | 【ユーザー指摘】シート停止位置と下端の帯（O-026〜O-028） | Figma部品の下端から動的に位置を計算し、3画面×3サイズのWebKit測定、記録の下端hit-test、typecheck/buildを確認 | P0 | DONE | Figma間隔: home30px／records206px／medication32px。WebKit 390×844・390×664・402×874で検証。数値とhit-testは下記。実機iPhone Safariは未確認 |
 | T109 | 【ユーザー指摘】O-029 V1〜V7：記録の文字／高さ・診察の質問カード・4画面の下余白・アイコン色・目薬商品画像 | WebKit 390×844/390×664。V1・V5は数値を記録し、V2・V3・V6・V7は画面キャプチャ。古いpersist状態の薬画像も移行 | P0 | DONE | `O-029`をmainへpush。V1は4セグメントすべて余白差1px、V2グラフ149→100px、V5の下端間隔はhome214／records24／medication24／consultation40px（2サイズ）。V3編集・削除シート、V6 currentColor、V7 128px画像とv3→v4 migrationを確認。WebKit screenshots: `.agent-handoff/o029-evidence/`。 |
+| O-031 | CI再発防止テスト：4画面の下端余白、記録セグメント文字の上下、3画面の折りたたみシート | WebKit 390×844・390×664・402×874で数値assertionを実行し、実測値をPRに記録 | P1 | DOING | Issue #8。テストと識別用`data-testid`を追加。ローカルWebKitは未導入のためCIで実測予定 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意） | 採用担当者向けに短く | P1 | DONE | verify版を統合。リセット手順はO-023で削除 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |

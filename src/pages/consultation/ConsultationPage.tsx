@@ -212,7 +212,7 @@ export function ConsultationPage() {
   }
 
   return (
-    <div className={styles.page} data-node-id="20:11289" role="region" aria-label="診察">
+    <div className={styles.page} data-node-id="20:11289" data-testid="consultation-scroller" role="region" aria-label="診察">
       <div className={styles.topGradient}>
         <div className="mira-top-glass" aria-hidden="true" />
         <header className={styles.header}>
@@ -238,7 +238,7 @@ export function ConsultationPage() {
           )}
         />
 
-        <div className={styles.content}>
+        <div className={styles.content} data-testid="consultation-content">
         <section className={styles.section}>
           {sectionTitle('眼科の予約', () => pushScreen('appointment-edit'))}
           <AppointmentCard appointment={activeAppointment} onOpen={() => pushScreen('appointment-edit')} />
