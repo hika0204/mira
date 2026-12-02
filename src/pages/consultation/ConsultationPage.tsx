@@ -63,19 +63,22 @@ function ProfileInsuranceCard({ profile, onOpenQr, interactive = true }: { profi
       className={styles.insuranceCard}
       aria-label={profile.fullName + 'の診察券'}
       data-glisse-backdrop=""
+      data-node-id={interactive ? '20:11963' : undefined}
     >
       <GlassSurface preset="card" className={styles.insuranceSurface}>
         <div className={styles.cardGlow} />
-        <div className={styles.cardTopline}>
-          <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="57" height="16" />
-          <span>診察券</span>
+        <div className={styles.cardTopline} data-node-id="20:11965">
+          <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="56.1554" height="16" data-node-id="20:11966" />
+          <span data-node-id="20:11971">診察券</span>
         </div>
-        <div className={styles.cardIdentity}>
-          <span className={styles.reading}>{isYuki ? 'スズキ ユキ' : 'サトウ アキ'}</span>
-          <strong>{profile.fullName}</strong>
-          <span className={styles.cardNumber}>{isYuki ? 'No.604-8223' : 'No.817-2654'}</span>
+        <div className={styles.cardIdentity} data-node-id="20:11972">
+          <div className={styles.patientNameGroup} data-node-id="20:11973">
+            <span className={styles.reading} data-node-id="20:11974">{isYuki ? 'スズキ ユキ' : 'サトウ アキ'}</span>
+            <strong data-node-id="20:11975">{profile.fullName}</strong>
+          </div>
+          <span className={styles.cardNumber} data-node-id="20:11976">{isYuki ? 'No.604-8223' : 'No.817-2654'}</span>
         </div>
-        <button className={styles.qrOpenButton} type="button" tabIndex={interactive ? undefined : -1} onClick={onOpenQr}>
+        <button className={styles.qrOpenButton} type="button" tabIndex={interactive ? undefined : -1} onClick={onOpenQr} data-node-id="20:11977">
           <Icon name="scan-line" className={styles.qrIcon} />
           <span>受付のQRコードを読み取る</span>
         </button>
@@ -87,30 +90,41 @@ function AppointmentCard({ appointment, onOpen }: { appointment: Appointment | u
   const formatted = appointment ? splitDateTime(appointment.at) : null
 
   return (
-    <article className={styles.appointmentCard}>
-      <div className={styles.appointmentRow}>
+    <article className={styles.appointmentCard} data-node-id="20:11368">
+      <div className={styles.appointmentRow} data-node-id="20:11369">
         <img
           className={styles.clinicPhoto}
           src={import.meta.env.BASE_URL + 'assets/clinics/sakura-clinic.jpg'}
           alt="さくら眼科の外観"
+          data-node-id="20:11370"
         />
         <div className={styles.appointmentDetails}>
-          <span className={styles.eyebrow}>かかりつけ</span>
-          <strong className={styles.clinicName}>{appointment?.clinicName ?? 'さくら眼科'}</strong>
-          <span className={styles.clinicSubline}>院長 佐々木真里／小児眼科</span>
+          <div className={styles.clinicInformation} data-node-id="20:11371">
+            <div className={styles.clinicDetails} data-node-id="20:11372">
+              <span className={styles.eyebrow} data-node-id="20:11373">かかりつけ</span>
+              <strong className={styles.clinicName} data-node-id="20:11374">{appointment?.clinicName ?? 'さくら眼科'}</strong>
+              <span className={styles.clinicSubline} data-node-id="20:11375">院長 佐々木真里／小児眼科</span>
+            </div>
           {appointment && formatted ? (
-            <>
-              <span className={styles.reservationStatus}><i />予約済み</span>
-              <strong className={styles.appointmentDate}>
-                {formatted.label}<small>({formatted.weekday})</small> {formatted.time}
+            <div className={styles.appointmentStatus} data-node-id="20:11376">
+              <span className={styles.reservationStatus} data-node-id="20:11377"><i data-node-id="20:11378" />予約済</span>
+              <strong className={styles.appointmentDate} data-node-id="20:11380">
+                <span className={styles.dateGroup} data-node-id="93:1113">
+                  <span>{formatted.label}</span>
+                  <small data-node-id="93:1118">（{formatted.weekday}）</small>
+                </span>
+                <time data-node-id="93:1122">{formatted.time}</time>
               </strong>
-            </>
+            </div>
           ) : (
-            <span className={styles.noAppointment}>現在、予約はありません</span>
+            <div className={styles.appointmentStatus} data-node-id="20:11376">
+              <span className={styles.noAppointment}>現在、予約はありません</span>
+            </div>
           )}
+          </div>
         </div>
       </div>
-      <button className={styles.appointmentButton} type="button" onClick={onOpen}>
+      <button className={styles.appointmentButton} type="button" onClick={onOpen} data-node-id="20:11391">
         {appointment ? '予約の変更' : '予約する'}
       </button>
     </article>
@@ -126,14 +140,19 @@ function VisionCard({ profileId, onOpen }: { profileId: ProfileId; onOpen: () =>
   ]
 
   return (
-    <button className={styles.visionCard} type="button" onClick={onOpen} aria-label="視力の推移を見る">
+    <button className={styles.visionCard} type="button" onClick={onOpen} aria-label="視力の推移を見る" data-node-id="20:11399">
       <div className={styles.visionTable}>
-        <div className={styles.visionHeader}><span /><span>右目</span><span>左目</span></div>
-        {rows.map((row) => (
-          <div className={styles.visionRow} key={row.label}>
-            <span>{row.label}</span>
-            <strong>{displayVision(row.value?.right)}</strong>
-            <strong>{displayVision(row.value?.left)}</strong>
+        <div className={styles.visionHeader} data-node-id="20:11400">
+          <span aria-hidden="true" />
+          <div className={styles.visionEyes} data-node-id="20:11402"><span data-node-id="20:11404">右目</span><span data-node-id="20:11406">左目</span></div>
+        </div>
+        {rows.map((row, index) => (
+          <div className={styles.visionRow} key={row.label} data-node-id={['20:11407', '20:11414', '20:11421'][index]}>
+            <span data-node-id={['20:11408', '20:11415', '20:11422'][index]}>{row.label}</span>
+            <div className={styles.visionEyes} data-node-id={['20:11409', '20:11416', '20:11423'][index]}>
+              <strong>{displayVision(row.value?.right)}</strong>
+              <strong>{displayVision(row.value?.left)}</strong>
+            </div>
           </div>
         ))}
       </div>
@@ -203,10 +222,29 @@ export function ConsultationPage() {
   }
 
   function sectionTitle(title: string, onMore?: () => void, moreLabel = '詳しくみる') {
+    const isAddAction = moreLabel === '追加'
+    const sectionNodeId = title === '眼科の予約' ? '20:11363' : title === '現在の視力' ? '20:11394' : '20:11429'
+    const titleNodeId = title === '眼科の予約' ? '20:11364' : title === '現在の視力' ? '20:11395' : '20:11430'
+    const actionNodeId = title === '眼科の予約' ? '20:11365' : title === '現在の視力' ? '20:11396' : '20:11431'
+
     return (
-      <div className={styles.sectionHeading}>
-        <h2>{title}</h2>
-        {onMore && <button type="button" onClick={onMore}>{moreLabel}<span aria-hidden="true">›</span></button>}
+      <div className={styles.sectionHeading} data-node-id={sectionNodeId}>
+        <h2 data-node-id={titleNodeId}>{title}</h2>
+        {onMore && (
+          <button className={isAddAction ? styles.addQuestionButton : undefined} type="button" onClick={onMore} data-node-id={actionNodeId}>
+            {isAddAction ? (
+              <>
+                <span>{moreLabel}</span>
+                <svg className={styles.addQuestionIcon} viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+              </>
+            ) : (
+              <>
+                <span>{moreLabel}</span>
+                <svg className={styles.sectionChevron} viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+              </>
+            )}
+          </button>
+        )}
       </div>
     )
   }
@@ -215,7 +253,7 @@ export function ConsultationPage() {
     <div className={styles.page} data-node-id="20:11289" data-testid="consultation-scroller" role="region" aria-label="診察">
       <div className={styles.topGradient}>
         <div className="mira-top-glass" aria-hidden="true" />
-        <header className={styles.header}>
+        <header className={styles.header} data-node-id="20:11296">
           <h1>診察</h1>
           <div className={styles.headerActions}>
             <GlassButton type="button" aria-label="受診報告書をスキャン" onClick={() => pushScreen('scan-camera')}>
@@ -228,7 +266,7 @@ export function ConsultationPage() {
         </header>
       </div>
 
-      <div className={styles.scrollContent}>
+      <div className={styles.scrollContent} data-node-id="20:11305">
         <CardCarousel
           profiles={profiles}
           activeProfileId={activeProfile.id}
@@ -239,28 +277,27 @@ export function ConsultationPage() {
         />
 
         <div className={styles.content} data-testid="consultation-content">
-        <section className={styles.section}>
+        <section className={styles.section} data-node-id="20:11362">
           {sectionTitle('眼科の予約', () => pushScreen('appointment-edit'))}
           <AppointmentCard appointment={activeAppointment} onOpen={() => pushScreen('appointment-edit')} />
         </section>
 
-        <section className={styles.section}>
+        <section className={styles.section} data-node-id="20:11393">
           {sectionTitle('現在の視力', () => pushScreen('vision-history'))}
           <VisionCard profileId={activeProfile.id} onOpen={() => pushScreen('vision-history')} />
         </section>
 
-        <section className={styles.section}>
-          {sectionTitle('聞きたいこと', () => openNoteEditor(), '＋ 追加する')}
-          <p className={styles.notesHint}>本人・保護者のメモです。受診後の記録もここに残せます。</p>
+        <section className={styles.section} data-node-id="20:11428">
+          {sectionTitle('聞きたいこと', () => openNoteEditor(), '追加')}
           {activeNotes.length === 0 ? (
             <div className={styles.emptyNotes}>聞きたいことをメモしておきましょう。</div>
           ) : (
-            <div className={styles.noteList}>
+            <div className={styles.noteList} data-node-id="20:11434">
               {questionNotes.map((note) => (
                 <article
                   className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`}
                   key={note.id}
-                  data-node-id="93:1167"
+                  data-node-id="20:11435"
                   role="button"
                   tabIndex={0}
                   aria-label="聞きたいことを編集"
@@ -280,6 +317,7 @@ export function ConsultationPage() {
                   <button
                     className={styles.noteAnswerAction}
                     type="button"
+                    data-node-id="93:1172"
                     onClick={(event) => { event.stopPropagation(); openNoteEditor(note) }}
                   >
                     <PenLine aria-hidden="true" />
@@ -288,10 +326,10 @@ export function ConsultationPage() {
                   </button>
                 </article>
               ))}
-              {questionNotes.length > 0 && historyNotes.length > 0 && <span className={styles.noteListDivider} aria-hidden="true" />}
+              {questionNotes.length > 0 && historyNotes.length > 0 && <span className={styles.noteListDivider} data-node-id="20:11446" aria-hidden="true" />}
               {historyNotes.length > 0 && (
                 <div className={styles.noteHistory}>
-                  <div className={styles.noteHistoryHeader} data-node-id="93:1180">
+                  <div className={styles.noteHistoryHeader} data-node-id="20:11448">
                     <span>過去に聞いたこと</span>
                     <span>{historyNotes.length}件</span>
                   </div>
@@ -299,7 +337,7 @@ export function ConsultationPage() {
                     <article
                       className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`}
                       key={note.id}
-                      data-node-id="93:1183"
+                      data-node-id="20:11451"
                       role="button"
                       tabIndex={0}
                       aria-label="過去のメモを編集"
@@ -316,10 +354,7 @@ export function ConsultationPage() {
                         <p className={styles.noteQuestion}>{note.question}</p>
                       </div>
                       <span className={styles.noteCardDivider} aria-hidden="true" />
-                      <div className={styles.answerBlock}>
-                        <span>受診後のメモ</span>
-                        <p>{note.answer}</p>
-                      </div>
+                      <p className={styles.answerBlock} data-node-id="20:11456">{note.answer}</p>
                     </article>
                   ))}
                 </div>
