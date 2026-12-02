@@ -62,6 +62,42 @@ async function expectTransitionExit(page: Page, screenId: string, duration: numb
   return timing!
 }
 
+async function clickAtStableViewportBounds(page: Page, button: Locator) {
+  await expect(button).toBeVisible()
+  await expect(button).toBeInViewport()
+
+  let previousBounds: { x: number; y: number; width: number; height: number } | null = null
+  await expect.poll(async () => {
+    const current = await button.evaluate((element) => {
+      const routeLayer = element.closest<HTMLElement>('[data-route-layer="subscreen"]')
+      const routeMotionRunning = routeLayer?.getAnimations().some((animation) =>
+        animation instanceof CSSAnimation && animation.animationName.startsWith('screen-route') && animation.playState === 'running',
+      ) ?? false
+      const rect = element.getBoundingClientRect()
+      const bounds = { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+      const withinViewport = rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight
+      return { bounds, routeMotionRunning, withinViewport }
+    })
+    const sameBounds = previousBounds
+      && Math.abs(previousBounds.x - current.bounds.x) < 0.01
+      && Math.abs(previousBounds.y - current.bounds.y) < 0.01
+      && Math.abs(previousBounds.width - current.bounds.width) < 0.01
+      && Math.abs(previousBounds.height - current.bounds.height) < 0.01
+    previousBounds = current.bounds
+    return !current.routeMotionRunning && current.withinViewport && sameBounds
+  }, { message: 'the control has settled fully inside the viewport before clicking', timeout: 3_000 }).toBe(true)
+
+  const box = await button.boundingBox()
+  expect(box, 'the settled control has a viewport bounding box').not.toBeNull()
+  const point = { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
+  const hitTarget = await button.evaluate((element, coordinates) => {
+    const hit = document.elementFromPoint(coordinates.x, coordinates.y)
+    return hit === element || (hit instanceof Node && element.contains(hit))
+  }, point)
+  expect(hitTarget, 'the click point targets the visible control').toBe(true)
+  await page.mouse.click(point.x, point.y)
+}
+
 async function backFrom(page: Page, screenId: string, duration: number, source: 'figma-spring' | 'motion-spec') {
   await page.getByRole('button', { name: '戻る', exact: true }).click()
   return expectTransitionExit(page, screenId, duration, source)
@@ -148,8 +184,7 @@ test.describe('O-032 common motion', () => {
     })
     measurements.push({ screen: 'scan-camera', entryMs: entry.duration, exitMs: FIGMA_SPRING_MS, source: 'Figma CUSTOM_SPRING' })
     const closeScan = page.getByRole('button', { name: '閉じる', exact: true })
-    await expect(closeScan).toBeInViewport()
-    await closeScan.click()
+    await clickAtStableViewportBounds(page, closeScan)
     exit = await expectTransitionExit(page, 'scan-camera', FIGMA_SPRING_MS, 'figma-spring')
     measurements[3].exitMs = exit.duration
     await expect(page.locator('[data-screen="scan-camera"]')).toHaveCount(0)
