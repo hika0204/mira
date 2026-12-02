@@ -62,6 +62,23 @@ export function getVisibleAppHeight(element: HTMLElement) {
   return Math.max(0, Math.min(layoutHeight, viewportBottom - shellTop))
 }
 
+/** Convert a Figma screen-space sheet top into this sheet's local translate offset. */
+export function getSheetOffsetForFigmaTop(element: HTMLElement, figmaTop: number) {
+  const appShell = element.closest<HTMLElement>('.appShell')
+  const shellRect = appShell?.getBoundingClientRect()
+  const shellScale = appShell && shellRect && appShell.offsetWidth > 0
+    ? shellRect.width / appShell.offsetWidth || 1
+    : 1
+  const transform = getComputedStyle(element).transform
+  const currentOffset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42
+  const baseTop = ((element.getBoundingClientRect().top - (shellRect?.top ?? 0)) / shellScale) - currentOffset
+  const statusBarHeight = Number.parseFloat(
+    appShell ? getComputedStyle(appShell).getPropertyValue('--mira-status-bar-height') : '',
+  ) || 0
+
+  return figmaTop - statusBarHeight - baseTop
+}
+
 /**
  * Shared, ref-driven sheet interaction. Pointer and touch gestures start from the
  * app surface; touch scrolling remains native until the inner scroller reaches 0.

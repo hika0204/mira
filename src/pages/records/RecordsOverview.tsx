@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Glass } from 'glisse'
-import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
 import {
   selectDeviceTotals,
   selectGoodRatio,
@@ -342,8 +342,10 @@ export function RecordsDeviceDetails({
     expanded,
     onExpandedChange: onExpandedChange ?? ((next) => { if (next !== expanded) onToggleExpanded?.() }),
     getStops: (element) => {
-      const travel = Math.max(0, getVisibleAppHeight(element) - 103 - 181)
-      return { collapsed: travel, expanded: 0 }
+      return {
+        collapsed: getSheetOffsetForFigmaTop(element, 691), // Figma 5:2211
+        expanded: getSheetOffsetForFigmaTop(element, 100), // Figma 5:2522
+      }
     },
     scrollerRef,
   })

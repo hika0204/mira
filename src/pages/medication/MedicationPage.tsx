@@ -3,7 +3,7 @@ import type { DoseSlot, ProfileId } from '../../types'
 import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
-import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
@@ -73,9 +73,10 @@ export function MedicationPage() {
     onExpandedChange: setExpanded,
     scrollerRef: sheetScrollRef,
     getStops: (element) => {
-      const appShellHeight = element.closest<HTMLElement>('.appShell')?.clientHeight ?? window.innerHeight
-      const visibleOffset = getVisibleAppHeight(element) - appShellHeight
-      return { collapsed: Math.max(0, element.offsetHeight - 258 + visibleOffset), expanded: 0 }
+      return {
+        collapsed: getSheetOffsetForFigmaTop(element, 616), // Figma 18:5168
+        expanded: getSheetOffsetForFigmaTop(element, 240), // Figma 18:6782
+      }
     },
   })
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
@@ -93,7 +93,8 @@ function getTodoCopy(kind: TodoKind, refId: string | undefined, title: string) {
 }
 
 type SheetStage = 'normal' | 'raised'
-const RAISED_SHEET_TOP = 99 // Figma 5:1278
+const COLLAPSED_SHEET_FIGMA_TOP = 562 // Figma 5:1544; 30px below the profile switcher
+const RAISED_SHEET_FIGMA_TOP = 99 // Figma 5:1278
 
 /** H07 「直近の記録」シート。ドラッグ処理は共通フックに集約する。 */
 function useHomeSheet() {
@@ -104,9 +105,10 @@ function useHomeSheet() {
     expanded: stage === 'raised',
     onExpandedChange: (expanded) => setStage(expanded ? 'raised' : 'normal'),
     getStops: (element) => {
-      const surfaceHeight = element.closest<HTMLElement>('.homeScroll')?.clientHeight ?? getVisibleAppHeight(element)
-      const collapsed = Math.min(0, getVisibleAppHeight(element) - surfaceHeight)
-      return { collapsed, expanded: -Math.max(0, element.offsetTop - RAISED_SHEET_TOP) }
+      return {
+        collapsed: getSheetOffsetForFigmaTop(element, COLLAPSED_SHEET_FIGMA_TOP),
+        expanded: getSheetOffsetForFigmaTop(element, RAISED_SHEET_FIGMA_TOP),
+      }
     },
     scrollerRef,
   })
@@ -115,7 +117,7 @@ function useHomeSheet() {
     const element = sheet.ref.current
     const parent = element?.offsetParent as HTMLElement | null
     if (!element || !parent) return
-    setSheetHeight(Math.max(0, parent.clientHeight - RAISED_SHEET_TOP))
+    setSheetHeight(Math.max(0, parent.clientHeight - RAISED_SHEET_FIGMA_TOP))
   }, [sheet.ref])
 
   useLayoutEffect(() => {
