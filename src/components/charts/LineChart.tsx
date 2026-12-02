@@ -11,15 +11,21 @@ interface LineChartProps {
   eye: 'right' | 'left'
   points: AgeVisionPoint[]
   selectedRecordId: string | null
+  chartNodeId?: string
   onSelectPoint: (point: AgeVisionPoint) => void
   onOpenDetail: (recordId: string) => void
+}
+
+interface AgeLabelsProps {
+  points: AgeVisionPoint[]
+  nodeId?: string
 }
 
 const AGE_TICKS = [6, 7, 8, 9, 10, 11]
 const VALUE_TICKS = [1.2, 0.9, 0.6, 0.3]
 const PLOT = { left: 30, right: 370, top: 6.5, bottom: 141.5 }
 const CHART_WIDTH = 370
-const CHART_HEIGHT = 176
+const CHART_HEIGHT = 148
 
 function xForAge(age: number) {
   return 39 + (age - 6) * 62
@@ -59,9 +65,8 @@ function handlePointKeyDown(event: KeyboardEvent<SVGCircleElement>, point: AgeVi
   }
 }
 
-export default function LineChart({ eye, points, selectedRecordId, onSelectPoint, onOpenDetail }: LineChartProps) {
+export default function LineChart({ eye, points, selectedRecordId, chartNodeId, onSelectPoint, onOpenDetail }: LineChartProps) {
   const selectedPoint = points.find((point) => point.recordId === selectedRecordId)
-  const latestRecordedAge = points.reduce((latest, point) => Math.max(latest, point.age), 0)
   const meanPath = createPath(referenceAverage)
   const visionPath = createPath(points)
   const visionAreaPath = createAreaPath(points)
@@ -70,6 +75,7 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
   return (
     <svg
       className={styles.chart}
+      data-node-id={chartNodeId}
       viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
       role="group"
       aria-label={`${eye === 'right' ? '右目' : '左目'}の裸眼視力の推移`}
@@ -151,8 +157,8 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
             height="38"
           >
             <div className={styles.tooltipPanel}>
-              <span>視力 {formatVisionValue(selectedPoint.value)}</span>
-              <small>平均 {meanAtAge(selectedPoint.age)?.toFixed(2) ?? '—'}</small>
+              <span>視力{formatVisionValue(selectedPoint.value)}</span>
+              <small>平均{meanAtAge(selectedPoint.age)?.toFixed(2) ?? '—'}</small>
             </div>
           </foreignObject>
         </g>
@@ -164,11 +170,20 @@ export default function LineChart({ eye, points, selectedRecordId, onSelectPoint
         </text>
       )}
 
-      {AGE_TICKS.map((age) => (
-        <text className={age > latestRecordedAge ? styles.futureAge : styles.axisAge} key={age} x={xForAge(age)} y="164" textAnchor="middle">
-          {age}歳
-        </text>
-      ))}
     </svg>
+  )
+}
+
+export function AgeLabels({ points, nodeId }: AgeLabelsProps) {
+  const latestRecordedAge = points.reduce((latest, point) => Math.max(latest, point.age), 0)
+
+  return (
+    <div className={styles.ageLabels} data-node-id={nodeId} aria-label="年齢">
+      {AGE_TICKS.map((age) => (
+        <span className={age > latestRecordedAge ? styles.futureAge : styles.axisAge} key={age}>
+          {age}歳
+        </span>
+      ))}
+    </div>
   )
 }
