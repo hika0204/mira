@@ -5,7 +5,7 @@
   overflow: hidden;
   background: #111;
   color: #fff;
-  font-family: var(--mira-font-family-japanese);
+  font-family: "fot-udkakugo-large-pr6n", "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
 }
 .backdrop { position: absolute; inset: 0; }
 .bg, .frame {
