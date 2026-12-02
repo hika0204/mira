@@ -239,6 +239,7 @@ test.describe('O-032 common motion', () => {
     await expect(page.locator('[data-screen="vision-history"]')).toHaveCount(0)
     await page.getByRole('button', { name: '視力の推移を見る', exact: true }).click()
     await expectTransitionEntry(page, 'vision-history', FIGMA_SPRING_MS, 'figma-spring')
+    await expect(page.locator('.screen-route-enter[data-route-id="vision-history"]')).toHaveCount(0)
     const visionRecord = page.getByRole('button', { name: /2026\/10\/27/ }).first()
     await visionRecord.scrollIntoViewIfNeeded()
     await visionRecord.click()
