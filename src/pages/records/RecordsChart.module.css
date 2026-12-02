@@ -99,23 +99,9 @@
 }
 
 .periodSelector :global(.lg-tab-text) {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.periodSelector :global(.lg-tab-text > span) {
   display: block;
-  line-height: 1;
-}
-
-@supports (text-box-trim: trim-both) and (text-box-edge: ideographic) {
-  .periodSelector :global(.lg-tab-text > span) {
-    text-box-trim: trim-both;
-    text-box-edge: ideographic;
-  }
+  text-box-trim: trim-both;
+  text-box-edge: ideographic;
 }
 
 .chart {
