@@ -25,9 +25,9 @@
   flex: 0 0 48px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 42%);
+  border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 50%;
-  background: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 25%);
   color: var(--mira-color-white, #fff);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -45,8 +45,8 @@
 
 .profileName {
   color: var(--mira-color-white, #fff);
-  font-size: 17px;
-  font-weight: var(--mira-weight-strong);
+  font-size: 20px;
+  font-weight: var(--mira-weight-body);
   line-height: 1;
 }
 
@@ -56,7 +56,7 @@
   inset: 0;
   overflow-x: hidden;
   overflow-y: hidden;
-  padding: 140px 0 0;
+  padding: 142px 0 0;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
@@ -71,7 +71,7 @@
 }
 
 .chartSlot {
-  margin-block: -22px 2px;
+  margin-block: -15px -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

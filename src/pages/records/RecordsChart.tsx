@@ -290,7 +290,6 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
         <span className={styles.legendItem}><i className={styles.legendGood} />目にやさしい</span>
         <span className={styles.legendItem}><i className={styles.legendTooClose} />近すぎる</span>
         <span className={styles.legendItem}><i className={styles.legendUnmeasured} />未計測</span>
-        <span className={styles.legendItem}><i className={styles.legendNotYet} />未経過</span>
       </div>
     </section>
   )

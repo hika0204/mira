@@ -54,14 +54,14 @@
   font-family: var(--mira-font-family-latin);
   font-size: 48px;
   font-weight: var(--mira-weight-strong);
-  line-height: 0.9;
   letter-spacing: -0.05em;
+  line-height: 0.6;
 }
 
 .percentageSymbol {
   font-size: 32px;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
 
 .comparison {
@@ -94,7 +94,7 @@
 .eyePair {
   display: inline-flex;
   align-items: center;
-  width: 94px;
+  width: 96px;
   height: 48px;
   flex: none;
   filter: drop-shadow(0 0 5px rgb(255 255 255 / 80%));
@@ -112,7 +112,35 @@
 }
 
 .eyePair i + i {
-  margin-left: -2px;
+  margin-left: 0;
+}
+
+.metricEyePair {
+  gap: 0;
+  filter: drop-shadow(0 0 2.625px #fff);
+}
+
+.metricEyePair .metricClosedEye {
+  display: grid;
+  place-items: center;
+}
+
+.metricClosedEye img {
+  display: block;
+  width: 18px;
+  height: auto;
+}
+
+.metricEyePair .metricWinkEye {
+  overflow: visible;
+  background: transparent;
+  filter: none;
+}
+
+.metricWinkEye img {
+  display: block;
+  width: 48px;
+  height: 48px;
 }
 
 .eyePair i::before {
@@ -135,6 +163,11 @@
   border-radius: 50%;
   background: #fff;
   content: '';
+}
+
+.metricEyePair .metricClosedEye::before,
+.metricEyePair .metricClosedEye::after {
+  content: none;
 }
 
 .insight {
@@ -263,8 +296,12 @@
   font-size: 12px;
   font-weight: var(--mira-weight-body);
   letter-spacing: 0.03em;
-  line-height: 1.35;
+  line-height: 1;
   text-align: center;
+}
+
+.insight[data-period='week'] .insightDescription {
+  line-height: 14px;
 }
 
 .detailsPanel {
@@ -283,8 +320,8 @@
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
   transform: translate3d(0, var(--sheet-offset, 0px), 0);
   transition: transform 300ms var(--mira-ease-sheet), bottom 300ms var(--mira-ease-sheet);
   will-change: transform;
@@ -442,6 +479,7 @@
 
 .deviceCard {
   padding: 0 16px;
+  border-radius: 24px;
 }
 
 .deviceItem {
@@ -456,7 +494,7 @@
   align-items: center;
   gap: 16px;
   width: 100%;
-  min-height: 88px;
+  min-height: 87.33px;
   padding: 12px 0;
 }
 
