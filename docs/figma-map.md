@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-03 00:16 JST | Codex | O-033開始時にページ一覧を再取得（`main` `0:1` のみ）。トップレベル画面フレームは前回から変更なし。ホーム `5:1544`、診察 `20:11289`、スキャン中 `20:14226`・結果 `20:14251`（各402×874）を再照合。遷移ノード `20:14810 → 20:11289`（scan-result→consultation、CUSTOM_SPRING 645.56ms）と、結果画面の「戻る」`20:14253 → 20:14226`（scan-result→scan-camera）を確認。Figmaは編集していない。 |
 | 2026-12-02 21:50 JST | Codex | O-032開始時に正本のページ一覧と`main`（`0:1`）全トップレベルフレームを再取得。home `5:1544`/`5:1278`、records `5:1806`/`5:2739`/`5:2395`/`18:3751`、medication `18:4742`/`18:6699`、consultation `20:11289`/`93:1080`、vision `20:9981`/`20:10406`、scan `20:14226`/`20:14251`を確認。現行Figmaのreactionを対象フレームの子孫まで読み取り、サブ画面遷移のあるノードと値は下記「O-032 motion reactions」に記録。予約編集・オンライン診療・点眼設定・検査詳細の専用フレームは無い。Figmaは編集していない。 |
 | 2026-12-02 17:48 JST | Codex | O-029開始時にページ一覧を再取得（`main` `0:1` のみ）。records `5:1806` の記録期間Selector `5:2080` は370×40px、各ボタン90.5×32px、Data Bars `5:2109` は149px高。診察展開 `93:1080` のQuestions Section `93:1160`、Questions List `93:1166`、Question Card `93:1167`、History Card `93:1183` と、Product Image `18:5189`（128×128px・角丸16px）をコンテキスト／スクリーンショット付きで確認。ペンアイコン`93:1173`のFigma SVGを取得。 |
 | 2026-12-02 13:14 JST | Codex | O-023/O-024対応でページ一覧と`main`（`0:1`）の全トップレベルフレームを再取得。点眼展開`18:6699`、診察`20:11289`・展開`93:1080`、視力`20:9981`/`20:10406`、スキャン`20:14226`/`20:14251`、ホーム展開`5:1278`をスクリーンショット付きで再確認。スキャンのデモタグ、結果の点眼案内、視力の別凡例、reset linkは各フレームに無い。診察券UIは存在する。予約編集・QR sheet・点眼設定の専用フレームは無し。設定icon `20:11302` のprototype reactionsは0件、QR開始のicon `20:11299` はscan `20:14226` へ遷移。現main `20:11289` の試作氏名は「松下 雪」、PF `35443:93525` は「鈴木 雪」。 |
@@ -106,8 +107,8 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 | vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-02 21:50 JST | T22,O-032 | 402×874。O-032でフレーム・reactionを再確認。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
 | vision-history-expanded | 視力の推移（履歴展開） | consultation | AGENTS | 20:10406 | hospital_eyesight | READY | 2026-12-02 21:50 JST | T22,O-032 | 402×874。O-032でフレーム・reactionを再確認。過去4件の検査履歴を表示 |
 | vision-detail | 検査結果の詳細 | consultation | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。AGENTS §8から推定 |
-| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | DONE | 2026-12-02 21:50 JST | T23,O-032 | 402×874。O-032でフレーム・reactionを再確認。Figmaの背景・サンプル報告書素材を使用。 |
-| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | DONE | 2026-12-02 21:50 JST | T24,O-032 | 402×874。O-032でフレーム・reactionを再確認。報告書に基づくToDo 2件、点眼設定案内あり。 |
+| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | DONE | 2026-12-03 00:16 JST | T23,O-032,O-033 | 402×874。O-033でフレーム・reactionを再確認。Figmaの背景・サンプル報告書素材を使用。 |
+| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | DONE | 2026-12-03 00:16 JST | T24,O-032,O-033 | 402×874。O-033でフレーム・reactionを再確認。登録→診察 `20:14810`、戻る→カメラ `20:14253`。 |
 
 ### O-032 motion reactions（2026-12-02 21:50 JST）
 

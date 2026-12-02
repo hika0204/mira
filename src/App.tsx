@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import './App.css'
 import Header from './components/common/Header'
 import ProfileSwitcher from './components/common/ProfileSwitcher'
@@ -150,9 +150,14 @@ function App() {
     }
     const pushed = previous.tab === tab && stack.length === previous.stack.length + 1 && hasPrefix(previous.stack, stack)
     const popped = previous.tab === tab && previous.stack.length === stack.length + 1 && hasPrefix(stack, previous.stack)
+    const scanReturnedToTab =
+      previous.tab === tab &&
+      previous.stack.at(-1) === 'scan-result' &&
+      previous.stack.at(-2) === 'scan-camera' &&
+      stack.length === 0
     const figmaReplace = previous.tab !== tab && hasFigmaMotion(routeId(previous), routeId(next))
 
-    if (!pushed && !popped && !figmaReplace) {
+    if (!pushed && !popped && !scanReturnedToTab && !figmaReplace) {
       setTransition(null)
       return
     }
@@ -169,6 +174,13 @@ function App() {
   const completeTransition = (id: number) => {
     setTransition((current) => current?.id === id ? null : current)
   }
+
+  useEffect(() => {
+    if (!transition) return
+    const duration = transition.motion === 'figma-spring' ? motionDurationMs.figmaSpring : motionDurationMs.slow
+    const timer = window.setTimeout(() => completeTransition(transition.id), duration + 100)
+    return () => window.clearTimeout(timer)
+  }, [transition])
 
   const routeMotion = transition?.motion
   const rootUnderlay = stack.length > 0

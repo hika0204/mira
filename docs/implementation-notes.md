@@ -137,3 +137,11 @@
 - run `46902737957` は16/17件で、遷移比率の小数丸め（実測−0.3を厳密な`>-0.3`と比較）と、scan-result待ち2秒の境界で不安定になった。比率は−0.30±0.01で比較し、scan-result待ちを5秒に延長。画面実装への変更はない。
 - CI run `46904356477` で修正後の17件が成功。390×844 WebKitの単独スクリーンショットartifactは `15618986058`。typecheck/buildも成功。
 - Figmaとの差：既存Figma reactionがある8経路は645.56ms springを優先し、motion-specの一律400msとは異なる。Figma固有の`SMART_ANIMATE`をCSSへ近似しており、物理的なSpring完全一致ではない。
+
+## 2026-12-03 O-033 — スキャン登録後の戻り先と遷移完了
+
+- Figma再同期でページ・トップレベルフレームの変更なしを確認。`20:14810 → 20:11289`は登録後のscan-result→consultation、`20:14253 → 20:14226`はscan-resultの「戻る」→scan-camera。登録後は開始元のタブへ戻し、consultation経路ではCUSTOM_SPRING 645.56msを適用する。
+- homeの5時間27分→診察切替後5時間24分は時間経過による減少ではない。表示対象をゆきからあきへ切り替えたため、プロフィール別データとして正しい。
+- `playwright.config.ts` の`--bypass-lock`は、Vite 8が同じroot・config・modeで稼働中の重複プロセスを拒否するチェックを無効にし、previewを起動できるようにするCLIフラグ。既存プロセスを終了したりlockを消去したりはしない。
+- PR #11の390×844遷移スクリーンショットはPRに添付済み（`docs/figma-shots/o032-subscreen-transition-390x844.png`）。
+- PR #11のPMコメントへ回答済み（comment `7350169862`）。

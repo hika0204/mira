@@ -48,6 +48,7 @@ export interface MiraActions {
   switchTab: (tab: TabId) => void
   pushScreen: (id: ScreenId) => void
   popScreen: () => void
+  popToRoot: () => void
 }
 
 export type MiraStore = MiraState & MiraActions
@@ -178,6 +179,7 @@ export const useMiraStore = create<MiraStore>()(
         set((state) => ({ nav: { ...state.nav, stack: [...state.nav.stack, id] } })),
       popScreen: () =>
         set((state) => ({ nav: { ...state.nav, stack: state.nav.stack.slice(0, -1) } })),
+      popToRoot: () => set((state) => ({ nav: { ...state.nav, stack: [] } })),
     }),
     {
       name: 'mira-demo-v1',

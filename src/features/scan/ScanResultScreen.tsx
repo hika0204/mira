@@ -48,6 +48,7 @@ export function ScanResultScreen() {
   const profileId = profile?.id ?? 'yuki'
   const today = useMiraStore((state) => state.demoDateTime.slice(0, 10))
   const back = useMiraStore((state) => state.popScreen)
+  const returnToTab = useMiraStore((state) => state.popToRoot)
   const [examDate, setExamDate] = useState<string>(s.examDate)
   const [uncorrected, setUncorrected] = useState<EyeValues>({ right: fmt(s.uncorrected.right), left: fmt(s.uncorrected.left) })
   const [corrected, setCorrected] = useState<EyeValues>({ right: fmt(s.corrected.right), left: fmt(s.corrected.left) })
@@ -66,9 +67,9 @@ export function ScanResultScreen() {
 
   useEffect(() => {
     if (!registered) return
-    const timer = window.setTimeout(back, 900)
+    const timer = window.setTimeout(returnToTab, 900)
     return () => window.clearTimeout(timer)
-  }, [back, registered])
+  }, [registered, returnToTab])
 
   const register = () => {
     if (disabled) return
