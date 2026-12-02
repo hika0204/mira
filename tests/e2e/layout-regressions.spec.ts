@@ -1,4 +1,99 @@
-import { expect, test, type Page } from '@playwright/test'
+import { execFileSync } from 'node:child_process'
+import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+
+async function measureInk(page: Page, normalPng: Buffer, transparentPng: Buffer) {
+  return page.evaluate(async ({ normalBase64, transparentBase64 }) => {
+    const imagePixels = async (base64: string) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${base64}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.naturalWidth
+      canvas.height = image.naturalHeight
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      context.drawImage(image, 0, 0)
+      return { width: canvas.width, height: canvas.height, data: context.getImageData(0, 0, canvas.width, canvas.height).data }
+    }
+    const normal = await imagePixels(normalBase64)
+    const transparent = await imagePixels(transparentBase64)
+    if (normal.width !== transparent.width || normal.height !== transparent.height) {
+      throw new Error('Normal and transparent screenshots have different dimensions')
+    }
+
+    const changedRows: number[] = []
+    for (let y = 0; y < normal.height; y += 1) {
+      let rowChanged = false
+      for (let x = 0; x < normal.width; x += 1) {
+        const offset = (y * normal.width + x) * 4
+        const difference = Math.max(
+          Math.abs(normal.data[offset] - transparent.data[offset]),
+          Math.abs(normal.data[offset + 1] - transparent.data[offset + 1]),
+          Math.abs(normal.data[offset + 2] - transparent.data[offset + 2]),
+        )
+        if (difference > 12) {
+          rowChanged = true
+          break
+        }
+      }
+      if (rowChanged) changedRows.push(y)
+    }
+
+    if (changedRows.length === 0) throw new Error('No changed pixel rows found after making the label transparent')
+    const inkTop = changedRows[0]
+    const inkBottom = changedRows.at(-1)!
+    const top = inkTop
+    const bottom = normal.height - 1 - inkBottom
+    return {
+      width: normal.width,
+      height: normal.height,
+      inkTop,
+      inkBottom,
+      changedRows,
+      top,
+      bottom,
+      difference: Math.abs(top - bottom),
+    }
+  }, { normalBase64: normalPng.toString('base64'), transparentBase64: transparentPng.toString('base64') })
+}
+
+function resolvedFontFamily(font: string) {
+  return execFileSync('fc-match', ['--format=%{family}', font], { encoding: 'utf8' }).trim()
+}
+
+function ensureIpaGothicInstalled() {
+  if (process.platform !== 'linux' || !process.env.CI) return
+  if (!/ipa\s*gothic/i.test(resolvedFontFamily('IPAGothic'))) {
+    execFileSync('sudo', ['apt-get', 'install', '-y', 'fonts-ipafont-gothic'], { stdio: 'inherit' })
+    execFileSync('fc-cache', ['-f'], { stdio: 'ignore' })
+  }
+  const resolved = resolvedFontFamily('IPAGothic')
+  if (!/ipa\s*gothic/i.test(resolved)) throw new Error(`IPA Gothic font is unavailable (fc-match: ${resolved})`)
+}
+
+async function captureInk(page: Page, label: Locator, button: Locator, fontFamily: string, labelText: string, testInfo: TestInfo) {
+  const originalStyle = await label.evaluate((element, family) => {
+    const html = element as HTMLElement
+    const style = html.getAttribute('style') ?? ''
+    html.style.setProperty('font-family', family, 'important')
+    return style
+  }, fontFamily)
+  await label.evaluate(async (element) => {
+    await document.fonts.ready
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  })
+
+  const normal = await button.screenshot({ animations: 'disabled', scale: 'css' })
+  await label.evaluate((element) => (element as HTMLElement).style.setProperty('color', 'transparent', 'important'))
+  const transparent = await button.screenshot({ animations: 'disabled', scale: 'css' })
+  await label.evaluate((element, style) => {
+    if (style) (element as HTMLElement).setAttribute('style', style)
+    else (element as HTMLElement).removeAttribute('style')
+  }, originalStyle)
+
+  await testInfo.attach(`ink-${fontFamily.replaceAll(' ', '-')}-${labelText}-normal.png`, { body: normal, contentType: 'image/png' })
+  await testInfo.attach(`ink-${fontFamily.replaceAll(' ', '-')}-${labelText}-transparent.png`, { body: transparent, contentType: 'image/png' })
+  return measureInk(page, normal, transparent)
+}
 
 const viewports = [
   { name: '390x844', width: 390, height: 844 },
@@ -7,6 +102,10 @@ const viewports = [
 ]
 
 const tabs = ['ホーム', '記録', '目薬', '診察'] as const
+
+test.beforeAll(() => {
+  ensureIpaGothicInstalled()
+})
 
 async function openFreshApp(page: Page) {
   // Adobe Fonts の外部応答と保存済み状態を、既存の画面確認テストと同じ条件にする。
@@ -78,35 +177,48 @@ for (const viewport of viewports) {
       await testInfo.attach('T1-layout-gaps.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
     })
 
-    test('T2 記録期間の4ラベルで文字の上下余白差が1px以内', async ({ page }, testInfo) => {
+    test('T2 記録期間の4ラベルで文字インクの上下余白差が1px以内（Noto / IPA）', async ({ page }, testInfo) => {
       await openFreshApp(page)
       await selectTab(page, '記録')
 
       const radios = page.locator('[aria-label="記録期間"] [role="radio"]')
       await expect(radios).toHaveCount(4)
-      const metrics = await radios.evaluateAll((buttons) => buttons.map((button) => {
-        const label = Array.from(button.querySelectorAll('span')).find((span) =>
-          span.children.length === 0 && Boolean(span.textContent?.trim()),
-        )
-        if (!label) return null
+      const fonts = ['Noto Sans CJK JP', 'IPAGothic']
+      const metrics: Array<{
+        viewport: string
+        font: string
+        label: string
+        width: number
+        height: number
+        inkTop: number
+        inkBottom: number
+        top: number
+        bottom: number
+        difference: number
+      }> = []
 
-        const range = document.createRange()
-        range.selectNodeContents(label)
-        const glyphRect = range.getBoundingClientRect()
-        const buttonRect = button.getBoundingClientRect()
-        const top = glyphRect.top - buttonRect.top
-        const bottom = buttonRect.bottom - glyphRect.bottom
-        return { label: label.textContent?.trim() ?? '', top, bottom, difference: Math.abs(top - bottom) }
-      }))
+      for (const font of fonts) {
+        await page.evaluate(async (family) => {
+          await document.fonts.load(`500 16px "${family}"`, '日週月年')
+        }, font)
 
-      expect(metrics.every(Boolean), '各セグメントに計測可能な文字がある').toBe(true)
-      for (const metric of metrics) {
-        expect(metric!.difference, `${metric!.label}: 上 ${metric!.top.toFixed(2)}px / 下 ${metric!.bottom.toFixed(2)}px / 差 ${metric!.difference.toFixed(2)}px`)
-          .toBeLessThanOrEqual(1)
+        for (let index = 0; index < await radios.count(); index += 1) {
+          const button = radios.nth(index)
+          const label = button.locator('span').filter({ hasText: /\S/ }).last()
+          const labelText = (await label.textContent())?.trim() ?? ''
+          expect(labelText, `期間ラベル ${index + 1} のテキスト`).not.toBe('')
+          expect(await label.evaluate((element) => element.children.length), `${labelText}: 文字を持つleaf span`).toBe(0)
+          const ink = await captureInk(page, label, button, font, labelText, testInfo)
+          metrics.push({ viewport: viewport.name, font, label: labelText, ...ink })
+        }
       }
 
-      console.log(`O-031 T2 ${viewport.name} ${JSON.stringify(metrics)}`)
-      await testInfo.attach('T2-segment-glyph-margins.json', { body: JSON.stringify(metrics, null, 2), contentType: 'application/json' })
+      console.log(`O-043 T2 ${viewport.name} ${JSON.stringify(metrics)}`)
+      await testInfo.attach('T2-segment-pixel-ink-margins.json', { body: JSON.stringify(metrics, null, 2), contentType: 'application/json' })
+      for (const metric of metrics) {
+        expect(metric.difference, `${metric.font} ${metric.label}: 上 ${metric.top}px / 下 ${metric.bottom}px / 差 ${metric.difference}px`)
+          .toBeLessThanOrEqual(1)
+      }
     })
 
     test('T3 折りたたみ時に画面下端左側がシートに覆われる', async ({ page }, testInfo) => {
