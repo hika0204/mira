@@ -88,6 +88,7 @@ function App() {
   const [transition, setTransition] = useState<RouteTransition | null>(null)
   const lastRoute = useRef<RouteSnapshot | null>(null)
   const transitionSequence = useRef(0)
+  const scanReturnTransitionId = useRef<number | null>(null)
   const browserCanvasBackground = tab === 'consultation'
     ? 'linear-gradient(112deg, #1d175e 0%, #292275 100%)'
     : tab === 'medication'
@@ -200,6 +201,25 @@ function App() {
   const shadeEnters = transition?.kind === 'push' && transition.from.stack.length === 0
   const shadeExits = (transition?.kind === 'pop' && transition.to.stack.length === 0) || transition?.kind === 'replace'
   const shadeClass = `route-shade${shadeEnters ? ' route-shade-enter' : ''}${shadeExits ? ' route-shade-exit' : ''}`
+
+  useEffect(() => {
+    if (transition?.from.stack.at(-1) === 'scan-result') scanReturnTransitionId.current = transition.id
+    else if (transition && transition.id !== scanReturnTransitionId.current) return
+    else if (!transition && scanReturnTransitionId.current === null) return
+    const root = document.querySelector<HTMLElement>('[data-route-layer="root"]')
+    console.info('[O-033] committed route', JSON.stringify({
+      tab,
+      stack,
+      screen: screen ?? tab,
+      transition: transition && { id: transition.id, kind: transition.kind, from: routeId(transition.from), to: routeId(transition.to), motion: transition.motion },
+      rootClass: root?.className,
+      rootMotion: root?.getAttribute('data-motion-source'),
+      rootUnderlay: root?.dataset.testid === 'screen-transition-backdrop',
+      rootInert: root?.inert,
+      rootScreen: document.querySelector('main.appShell')?.getAttribute('data-screen'),
+    }))
+    if (!transition) scanReturnTransitionId.current = null
+  }, [tab, stack, screen, transition])
 
   const rootContent = (
     <>
