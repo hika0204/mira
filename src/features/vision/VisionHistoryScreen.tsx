@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { selectVisionSeries, type VisionPoint } from '../../store/selectors'
 import type { ISODate, Profile, VisionRecord } from '../../types'
 import { useMiraStore } from '../../store/useMiraStore'
-import LineChart, { type AgeVisionPoint } from '../../components/charts/LineChart'
+import LineChart, { AgeLabels, type AgeVisionPoint } from '../../components/charts/LineChart'
 import GlassButton from '../../components/common/GlassButton'
 import { setVisionDetailRecordId } from './visionDetailSelection'
 import styles from './VisionHistoryScreen.module.css'
@@ -91,26 +91,30 @@ export function VisionHistoryScreen() {
       <div className={styles.charts} data-node-id={expanded ? '20:10415' : '20:10214'}>
         <section className={styles.chartSection} data-node-id={expanded ? '20:10416' : '20:10215'} aria-labelledby="vision-right-title">
           <h2 data-node-id={expanded ? '20:10417' : '20:10216'} id="vision-right-title">右目</h2>
-          <div className={styles.chartPlot} data-node-id={expanded ? '20:10418' : '20:10217'}>
+          <div className={styles.chartPlot}>
             <LineChart
               eye="right"
               points={rightPoints}
               selectedRecordId={rightSelectedId}
+              chartNodeId={expanded ? '20:10418' : '20:10217'}
               onSelectPoint={(point) => setSelectedRight(point.recordId)}
               onOpenDetail={openDetail}
             />
+            <AgeLabels points={rightPoints} nodeId={expanded ? '20:10450' : '20:10249'} />
           </div>
         </section>
         <section className={styles.chartSection} data-node-id={expanded ? '20:10460' : '20:10259'} aria-labelledby="vision-left-title">
           <h2 data-node-id={expanded ? '20:10461' : '20:10260'} id="vision-left-title">左目</h2>
-          <div className={styles.chartPlot} data-node-id={expanded ? '20:10462' : '20:10261'}>
+          <div className={styles.chartPlot}>
             <LineChart
               eye="left"
               points={leftPoints}
               selectedRecordId={leftSelectedId}
+              chartNodeId={expanded ? '20:10462' : '20:10261'}
               onSelectPoint={(point) => setSelectedLeft(point.recordId)}
               onOpenDetail={openDetail}
             />
+            <AgeLabels points={leftPoints} nodeId={expanded ? '20:10494' : '20:10293'} />
           </div>
         </section>
       </div>

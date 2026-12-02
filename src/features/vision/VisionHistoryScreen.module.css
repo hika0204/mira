@@ -90,10 +90,6 @@
   width: 100%;
 }
 
-.chartPlot :global(svg text[class*='axisAge']) {
-  fill: #fff;
-}
-
 /* Figma places both selected-value bubbles at the same fixed chart offset. */
 .chartSection :global(svg[role='group'] foreignObject) {
   y: 20.125px;
