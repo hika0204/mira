@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-02 12:13 JST | Codex | ユーザー指示によりT107/U4のheader側 `.mira-top-glass` からbackdrop blurを削除。白1%面は維持し、Figma Status Bar `5:2012` 対応のsafe-area専用blurだけ残す。 |
 | 2026-12-02 04:47 JST | Codex | T107/U4のユーザー再指摘を反映。Status Bar `5:2012` はmainページ上のx=0,y=0,402×62px。赤く示された最上部領域を下のheader glassとは別のsafe-area overlayとして実装し、既存glassはsafe-areaの下から開始させる。Safari UIを紫で塗っていたopaque `theme-color`指定を除去。Figma MCP contextでは `StatusBarIPhone` componentとして返る。 |
 | 2026-12-02 04:18 JST | Codex | O-020/T107のU1〜U6を再測定。home `5:1544`・診察 `20:11289` は402×874。診察header `20:11296` はy=62・402×80、タイトル`20:11297` はローカルy=24・64×32→画面y=86〜118、Patient Card Carousel `20:11305` は画面y=142、見出し〜カード間24px。記録展開`5:2395` の良好時間はMira268分・タブレット31分・スマホ52分、表示合計は298/32/83分。selector `5:2080` は370×40、padding4、各button90.5×32。入力済み質問`93:1080`はゆき（Figma表示名：松下 雪）のフレーム。Status Bar `5:2012` は402×62、`93:1189` のコンテキストは白1%・blur15px。T107仕様書のblur30px指定を実装し、差を記録。 |
 | 2026-12-02 00:54 JST | Codex | T104公開確認を追記。S1 `5:1300` badge141×71、S3 `5:2080` selector370×40／button90.5×32、S8 `20:11963` card345×214・radius16・shadow0/4/30/#00025%、S10 `20:11361` content y292・top radius32・white80% overlayを実装値と照合。S3のPC縮小幅はlayout CSS pixels基準へ修正し、WebKit／Chromeの4状態で選択中心差0px。 |
