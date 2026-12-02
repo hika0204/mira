@@ -36,3 +36,11 @@ jobs:
             playwright-report/
           retention-days: 14
           if-no-files-found: ignore
+      - name: O-032 遷移中スクリーンショットを保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o032-transition-screenshot
+          path: test-results/**/o-032-subscreen-transition-390x844.png
+          retention-days: 14
+          if-no-files-found: ignore
