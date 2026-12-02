@@ -181,6 +181,12 @@ function App() {
     }
   }, [tab, stack])
 
+  useEffect(() => useMiraStore.subscribe((state, previous) => {
+    if (previous.nav.stack.length === 0 || state.nav.stack.length === 0) {
+      console.info('[O-033] store nav change', JSON.stringify({ from: previous.nav, to: state.nav }))
+    }
+  }), [])
+
   const completeTransition = (id: number) => {
     setTransition((current) => current?.id === id ? null : current)
   }

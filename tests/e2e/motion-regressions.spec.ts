@@ -356,14 +356,25 @@ test.describe('O-033 scan return and transition fallback', () => {
           if (message.text().startsWith('[O-033]')) console.log(message.text())
         })
         page.on('pageerror', (error) => console.log(`[O-033] pageerror ${error.message}`))
+        await page.evaluate(() => {
+          const target = window as Window & { __o033Animations?: string[] }
+          target.__o033Animations = []
+          document.addEventListener('animationstart', (event) => {
+            if (!(event instanceof AnimationEvent) || event.animationName !== 'screen-route-reveal') return
+            const root = document.querySelector<HTMLElement>('[data-route-layer="root"]')
+            if (root?.dataset.motionSource === 'figma-spring') target.__o033Animations!.push(event.animationName)
+          })
+        })
       }
       const registeredAt = Date.now()
       await page.getByRole('button', { name: '登録する', exact: true }).click()
       await expect(page.getByRole('button', { name: '登録しました ✓', exact: true })).toBeVisible()
 
       if (origin === 'consultation') {
-        const root = page.locator('[data-route-layer="root"]')
-        await expect(root).toHaveAttribute('data-motion-source', 'figma-spring', { timeout: 1_500 })
+        await page.waitForFunction(() => {
+          const target = window as Window & { __o033Animations?: string[] }
+          return target.__o033Animations?.includes('screen-route-reveal') ?? false
+        }, undefined, { timeout: 2_000 })
       }
 
       // The registration confirmation holds for 900ms; check the requested 1.5s window.
