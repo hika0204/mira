@@ -352,10 +352,6 @@ test.describe('O-033 scan return and transition fallback', () => {
     test(`${origin}から登録すると元のタブへ戻り、サブ画面を残さない`, async ({ page }) => {
       await reachScanResult(page, origin)
       if (origin === 'consultation') {
-        page.on('console', (message) => {
-          if (message.text().startsWith('[O-033]')) console.log(message.text())
-        })
-        page.on('pageerror', (error) => console.log(`[O-033] pageerror ${error.message}`))
         await page.evaluate(() => {
           const target = window as Window & { __o033Animations?: string[] }
           target.__o033Animations = []

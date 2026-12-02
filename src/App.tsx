@@ -88,7 +88,6 @@ function App() {
   const [transition, setTransition] = useState<RouteTransition | null>(null)
   const lastRoute = useRef<RouteSnapshot | null>(null)
   const transitionSequence = useRef(0)
-  const scanReturnTransitionId = useRef<number | null>(null)
   const browserCanvasBackground = tab === 'consultation'
     ? 'linear-gradient(112deg, #1d175e 0%, #292275 100%)'
     : tab === 'medication'
@@ -145,9 +144,6 @@ function App() {
     if (!previous) return
 
     const next = { tab, stack: [...stack] }
-    if (previous.stack.at(-1) === 'scan-result') {
-      console.info('[O-033] route effect', JSON.stringify({ from: previous, to: next, reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches }))
-    }
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setTransition(null)
       return
@@ -159,10 +155,6 @@ function App() {
       previous.stack.at(-1) === 'scan-result' &&
       stack.length === 0
     const figmaReplace = previous.tab !== tab && hasFigmaMotion(routeId(previous), routeId(next))
-
-    if (previous.stack.at(-1) === 'scan-result') {
-      console.info('[O-033] App route change', JSON.stringify({ from: previous, to: next, scanReturnedToTab, figmaReplace }))
-    }
 
     if (!pushed && !popped && !scanReturnedToTab && !figmaReplace) {
       setTransition(null)
@@ -176,16 +168,7 @@ function App() {
       to: next,
       motion: motionFor(previous, next),
     })
-    if (previous.stack.at(-1) === 'scan-result') {
-      console.info('[O-033] transition set', JSON.stringify({ kind: pushed ? 'push' : popped ? 'pop' : 'replace', from: routeId(previous), to: routeId(next), motion: motionFor(previous, next) }))
-    }
   }, [tab, stack])
-
-  useEffect(() => useMiraStore.subscribe((state, previous) => {
-    if (previous.nav.stack.length === 0 || state.nav.stack.length === 0) {
-      console.info('[O-033] store nav change', JSON.stringify({ from: previous.nav, to: state.nav }))
-    }
-  }), [])
 
   const completeTransition = (id: number) => {
     setTransition((current) => current?.id === id ? null : current)
@@ -207,25 +190,6 @@ function App() {
   const shadeEnters = transition?.kind === 'push' && transition.from.stack.length === 0
   const shadeExits = (transition?.kind === 'pop' && transition.to.stack.length === 0) || transition?.kind === 'replace'
   const shadeClass = `route-shade${shadeEnters ? ' route-shade-enter' : ''}${shadeExits ? ' route-shade-exit' : ''}`
-
-  useEffect(() => {
-    if (transition?.from.stack.at(-1) === 'scan-result') scanReturnTransitionId.current = transition.id
-    else if (transition && transition.id !== scanReturnTransitionId.current) return
-    else if (!transition && scanReturnTransitionId.current === null) return
-    const root = document.querySelector<HTMLElement>('[data-route-layer="root"]')
-    console.info('[O-033] committed route', JSON.stringify({
-      tab,
-      stack,
-      screen: screen ?? tab,
-      transition: transition && { id: transition.id, kind: transition.kind, from: routeId(transition.from), to: routeId(transition.to), motion: transition.motion },
-      rootClass: root?.className,
-      rootMotion: root?.getAttribute('data-motion-source'),
-      rootUnderlay: root?.dataset.testid === 'screen-transition-backdrop',
-      rootInert: root?.inert,
-      rootScreen: document.querySelector('main.appShell')?.getAttribute('data-screen'),
-    }))
-    if (!transition) scanReturnTransitionId.current = null
-  }, [tab, stack, screen, transition])
 
   const rootContent = (
     <>

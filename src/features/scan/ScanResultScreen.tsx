@@ -68,7 +68,6 @@ export function ScanResultScreen() {
   useEffect(() => {
     return () => {
       if (returnTimer.current !== null) {
-        console.info('[O-033] return timer cleanup')
         window.clearTimeout(returnTimer.current)
       }
     }
@@ -101,12 +100,8 @@ export function ScanResultScreen() {
 
     setRegistered(true)
     if (returnTimer.current !== null) window.clearTimeout(returnTimer.current)
-    console.info('[O-033] return timer scheduled')
     returnTimer.current = window.setTimeout(() => {
-      const state = useMiraStore.getState()
-      console.info('[O-033] return timer fired', JSON.stringify({ tab: state.nav.tab, stack: state.nav.stack, popToRoot: typeof state.popToRoot }))
-      state.popToRoot()
-      console.info('[O-033] return stack after', JSON.stringify(useMiraStore.getState().nav.stack))
+      useMiraStore.getState().popToRoot()
     }, 900)
   }
 
