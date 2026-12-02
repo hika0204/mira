@@ -572,10 +572,9 @@
   flex: none;
   color: var(--mira-color-violet);
   font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese);
-  font-size: 20px;
   font-weight: var(--mira-weight-body);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.6px;
   white-space: nowrap;
 }
 
@@ -587,7 +586,8 @@
   height: 8px;
   overflow: hidden;
   border-radius: 100px;
-  background: rgb(1 0 53 / 8%);
+  background-color: transparent;
+  background-image: none;
 }
 
 .deviceUsageBar i {
@@ -598,15 +598,11 @@
 }
 
 .goodSegment {
-  background: linear-gradient(270deg, rgb(117 101 251 / 50%) 0%, #7565fb 100%);
+  background: linear-gradient(270deg, rgb(117 101 251 / 50%) 0%, #7565fb 100%), #fff;
 }
 
 .closeSegment {
   background: var(--mira-color-orange);
-}
-
-.unmeasuredSegment {
-  background: rgb(1 0 53 / 24%);
 }
 
 .deviceSummary {

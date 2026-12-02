@@ -13,7 +13,6 @@ import styles from './HomeDetails.module.css'
 
 const DAY_START_HOUR = 6
 const DAY_END_HOUR = 24
-const TIMELINE_MINUTES = (DAY_END_HOUR - DAY_START_HOUR) * 60
 const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
 let hasAnimatedTodoList = false
 
@@ -21,22 +20,48 @@ function deviceIconName(deviceId: DeviceId): IconName {
   return deviceId === 'mira' ? 'lamp-desk' : deviceId
 }
 
-type TimelineStatus = 'good' | 'tooClose' | 'unmeasured' | 'future'
+type TimelineStatus = 'measured' | 'unmeasured' | 'future'
+interface TimelineRange {
+  start: number
+  end: number
+}
 interface TimelineSegment {
   status: TimelineStatus
   start: number
   end: number
+  tooClose: TimelineRange[]
 }
 
-function appendTimelineSegment(segments: TimelineSegment[], status: TimelineStatus, start: number, duration: number) {
+function appendTooCloseBand(segment: TimelineSegment, start: number, duration: number) {
+  if (duration <= 0) return
+  const end = start + duration
+  const previous = segment.tooClose.at(-1)
+  if (previous?.end === start) {
+    previous.end = end
+    return
+  }
+  segment.tooClose.push({ start, end })
+}
+
+function appendTimelineSegment(
+  segments: TimelineSegment[],
+  status: TimelineStatus,
+  start: number,
+  duration: number,
+  tooCloseStart?: number,
+  tooCloseDuration = 0,
+) {
   if (duration <= 0) return
   const end = start + duration
   const last = segments.at(-1)
   if (last?.status === status && last.end === start) {
     last.end = end
+    if (tooCloseStart !== undefined) appendTooCloseBand(last, tooCloseStart, tooCloseDuration)
     return
   }
-  segments.push({ status, start, end })
+  const segment: TimelineSegment = { status, start, end, tooClose: [] }
+  if (tooCloseStart !== undefined) appendTooCloseBand(segment, tooCloseStart, tooCloseDuration)
+  segments.push(segment)
 }
 
 function formatDuration(minutes: number) {
@@ -46,19 +71,43 @@ function formatDuration(minutes: number) {
   return hours > 0 ? `${hours}時間${remainder}分` : `${remainder}分`
 }
 
-function DeviceGoodTime({ minutes }: { minutes: number }) {
+export function DurationText({
+  minutes,
+  variant = 'main',
+  className,
+  testId,
+}: {
+  minutes: number
+  variant?: 'main' | 'summary'
+  className?: string
+  testId?: string
+}) {
   const safeMinutes = Math.max(0, Math.round(useCountUp(minutes)))
   const hours = Math.floor(safeMinutes / 60)
   const remainder = safeMinutes % 60
 
-  return <span className={styles.deviceGoodTime} data-testid="home-device-good-time">
-    {hours > 0 && <><span>{hours}</span><small>時間</small></>}
-    <span>{remainder}</span><small>分</small>
+  return <span
+    className={`${styles.durationText}${className ? ` ${className}` : ''}`}
+    data-duration-text
+    data-duration-variant={variant}
+    data-testid={testId}
+  >
+    {hours > 0 && <>
+      <span data-duration-number>{hours}</span>
+      <span data-duration-unit="時">時</span>
+      <span data-duration-unit="間">間</span>
+    </>}
+    <span data-duration-number>{remainder}</span>
+    <span data-duration-unit="分">分</span>
   </span>
 }
 
+function DeviceGoodTime({ minutes }: { minutes: number }) {
+  return <DurationText minutes={minutes} className={styles.deviceGoodTime} testId="home-device-good-time" />
+}
+
 function DeviceTotalTime({ minutes }: { minutes: number }) {
-  return <span data-testid="home-device-total-time">{formatDuration(useCountUp(minutes))}</span>
+  return <DurationText minutes={minutes} variant="summary" testId="home-device-total-time" />
 }
 
 function formatChange(value: number | null) {
@@ -185,18 +234,13 @@ export default function HomeDetails() {
     const tooClose = Math.min(bucket?.tooClose ?? 0, Math.max(0, elapsedMinutes - good))
     const unmeasured = Math.max(0, elapsedMinutes - good - tooClose)
     const start = (hour - DAY_START_HOUR) * 60
-    let cursor = start
-    appendTimelineSegment(timelineSegments, 'good', cursor, good)
-    cursor += good
-    appendTimelineSegment(timelineSegments, 'tooClose', cursor, tooClose)
-    cursor += tooClose
+    const measured = good + tooClose
+    appendTimelineSegment(timelineSegments, 'measured', start, measured, start + good, tooClose)
+    let cursor = start + measured
     appendTimelineSegment(timelineSegments, 'unmeasured', cursor, unmeasured)
     cursor += unmeasured
     appendTimelineSegment(timelineSegments, 'future', cursor, futureMinutes)
   }
-  const alertEvents = state.distanceEvents.filter((event) =>
-    event.profileId === activeProfileId && event.at.slice(0, 10) === today && event.type === 'alert',
-  )
   const changeLabel = formatChange(weekChange)
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
@@ -241,19 +285,43 @@ export default function HomeDetails() {
             </div>
           </div>
           <div className={styles.timeline} role="img" aria-label="今日の距離記録。紫は目にやさしい距離、オレンジは近すぎる距離、灰色は未計測、縞模様はこれからの時間です。">
-            <div className={styles.timelineTrack} data-node-id="5:1596" aria-hidden="true">
-              {timelineSegments.map((segment) => (
-                <i
-                  className={`${styles.timelineSegment} ${styles[`timeline${segment.status[0].toUpperCase()}${segment.status.slice(1)}`]}`}
+            <div className={styles.timelineTrack} data-node-id="5:1596" data-testid="home-timeline-track" aria-hidden="true">
+              {timelineSegments.map((segment) => {
+                const duration = segment.end - segment.start
+                const segmentClass = segment.status === 'measured'
+                  ? styles.timelineMeasured
+                  : segment.status === 'unmeasured'
+                    ? styles.timelineUnmeasured
+                    : styles.timelineFuture
+                const nodeId = segment.status === 'measured' ? '5:1598' : segment.status === 'unmeasured' ? '5:1597' : '5:1609'
+
+                return <span
+                  className={`${styles.timelineSegment} ${segmentClass}`}
                   key={`${segment.status}-${segment.start}`}
-                  style={{ left: `${(segment.start / TIMELINE_MINUTES) * 100}%`, width: `${((segment.end - segment.start) / TIMELINE_MINUTES) * 100}%` }}
-                />
-              ))}
-              {alertEvents.map((event) => {
-                const [hour, minute] = event.at.slice(11, 16).split(':').map(Number)
-                const eventMinute = (hour - DAY_START_HOUR) * 60 + minute
-                if (eventMinute < 0 || eventMinute > TIMELINE_MINUTES) return null
-                return <i className={styles.timelineEvent} key={event.id} style={{ left: `${(eventMinute / TIMELINE_MINUTES) * 100}%` }} />
+                  data-node-id={nodeId}
+                  data-testid="home-timeline-segment"
+                  data-segment-status={segment.status}
+                  data-start-minute={segment.start}
+                  data-duration-minutes={duration}
+                  style={{ flexGrow: duration, flexBasis: 0 }}
+                >
+                  {segment.status === 'measured' && segment.tooClose.map((band, index) => (
+                    <i
+                      className={styles.timelineTooCloseBand}
+                      key={`${band.start}-${index}`}
+                      data-node-id="5:1599"
+                      data-testid="home-timeline-too-close-band"
+                      data-duration-minutes={band.end - band.start}
+                      style={{
+                        left: `${((band.start - segment.start) / duration) * 100}%`,
+                        width: `${((band.end - band.start) / duration) * 100}%`,
+                      }}
+                    />
+                  ))}
+                  {segment.status === 'future' && <span className={styles.timelineFutureTrack} data-node-id="5:1610">
+                    {Array.from({ length: 56 }, (_, index) => <i className={styles.timelineFutureMarker} key={index} data-node-id={`5:${1611 + index}`} />)}
+                  </span>}
+                </span>
               })}
             </div>
             <div className={styles.timelineLabels} aria-hidden="true"><span>6:00</span><span>12:00</span><span>18:00</span><span>0:00</span></div>
@@ -312,10 +380,9 @@ export default function HomeDetails() {
                     <span className={styles.deviceNameGroup}>{closeIsDominant && <AlertIcon />}<span className={styles.deviceName}>{device.name}</span><ChevronIcon className={styles.deviceChevron} /></span>
                     <DeviceGoodTime minutes={device.goodMin} />
                   </span>
-                  <span className={styles.deviceUsageBar} aria-label={`目にやさしい距離 ${formatDuration(device.goodMin)}、近すぎる ${formatDuration(device.tooCloseMin)}、未計測 ${formatDuration(device.unmeasuredMin)}`}>
+                  <span className={styles.deviceUsageBar} data-node-id="5:2230" data-testid="home-device-usage-bar" aria-label={`目にやさしい距離 ${formatDuration(device.goodMin)}、近すぎる ${formatDuration(device.tooCloseMin)}、未計測 ${formatDuration(device.unmeasuredMin)}`}>
                     {device.goodMin > 0 && <i className={styles.deviceGoodSegment} style={{ flexGrow: device.goodMin }} />}
                     {device.tooCloseMin > 0 && <i className={styles.deviceCloseSegment} style={{ flexGrow: device.tooCloseMin }} />}
-                    {device.unmeasuredMin > 0 && <i className={styles.deviceUnmeasuredSegment} style={{ flexGrow: device.unmeasuredMin }} />}
                   </span>
                   <span className={styles.deviceSummary}><span><DeviceTotalTime minutes={device.totalMin} />のうち</span><span className={styles.goodDistanceLabel}>目にやさしい距離</span></span>
                 </span>

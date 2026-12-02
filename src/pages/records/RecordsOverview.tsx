@@ -21,6 +21,7 @@ import {
 } from '../../utils/date'
 import styles from './RecordsOverview.module.css'
 import { useCountUp } from '../../utils/useCountUp'
+import { DurationText } from '../home/HomeDetails'
 
 type Range = { startDate: ISODate; endDate: ISODate }
 
@@ -129,11 +130,6 @@ function MetricEyePair({ period }: { period: DistancePeriod }) {
     <i className={styles.metricClosedEye}><img src={`${import.meta.env.BASE_URL}assets/characters/eye-expression-90-80.svg`} alt="" /></i>
     <i className={styles.metricClosedEye}><img src={`${import.meta.env.BASE_URL}assets/characters/eye-expression-90-80.svg`} alt="" /></i>
   </span>
-}
-
-/** R04 / M05: 値が変わったら前の値から数えて動く */
-function AnimatedDuration({ minutes }: { minutes: number }) {
-  return <>{formatDuration(useCountUp(minutes))}</>
 }
 
 function AnimatedPercent({ ratio }: { ratio: number | null }) {
@@ -245,14 +241,13 @@ function DeviceUsageList() {
             <span className={styles.deviceDetails}>
               <span className={styles.deviceHeader}>
                 <span className={styles.deviceNameGroup}>{closeIsDominant && <AlertIcon />}<span className={styles.deviceName}>{device.name}</span><ChevronIcon className={styles.deviceChevron} /></span>
-                <span className={styles.goodTime}><AnimatedDuration minutes={device.goodMin} /></span>
+                <DurationText minutes={device.goodMin} className={styles.goodTime} testId="records-device-good-time" />
               </span>
-              <span className={styles.deviceUsageBar} aria-label={`目にやさしい距離 ${formatDuration(device.goodMin)}、近すぎる ${formatDuration(device.tooCloseMin)}、未計測 ${formatDuration(device.unmeasuredMin)}`}>
+              <span className={styles.deviceUsageBar} data-node-id="5:2230" data-testid="records-device-usage-bar" aria-label={`目にやさしい距離 ${formatDuration(device.goodMin)}、近すぎる ${formatDuration(device.tooCloseMin)}、未計測 ${formatDuration(device.unmeasuredMin)}`}>
                 {device.goodMin > 0 && <i className={styles.goodSegment} style={{ flexGrow: device.goodMin }} />}
                 {device.tooCloseMin > 0 && <i className={styles.closeSegment} style={{ flexGrow: device.tooCloseMin }} />}
-                {device.unmeasuredMin > 0 && <i className={styles.unmeasuredSegment} style={{ flexGrow: device.unmeasuredMin }} />}
               </span>
-              <span className={styles.deviceSummary}><span><AnimatedDuration minutes={device.totalMin} />のうち</span><span>目にやさしい距離</span></span>
+              <span className={styles.deviceSummary}><span><DurationText minutes={device.totalMin} variant="summary" />のうち</span><span>目にやさしい距離</span></span>
             </span>
           </div>
           {index < devices.length - 1 && <span className={styles.deviceDivider} />}
