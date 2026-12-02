@@ -334,18 +334,19 @@
 .sheet {
   position: absolute;
   z-index: 1;
+  top: calc(178px - var(--mira-top-inset));
   right: 0;
-  bottom: 0;
+  bottom: var(--sheet-offset, 0px);
   left: 0;
-  height: min(634px, calc(100% - 214px));
+  height: auto;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
   color: var(--mira-color-ink);
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
-  transform: translate3d(0, var(--sheet-offset, 376px), 0);
-  transition: transform 300ms var(--mira-ease-sheet);
+  transform: translate3d(0, var(--sheet-offset, 0px), 0);
+  transition: transform 300ms var(--mira-ease-sheet), bottom 300ms var(--mira-ease-sheet);
   will-change: transform;
 }
 

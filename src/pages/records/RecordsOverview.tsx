@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Glass } from 'glisse'
-import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
 import {
   selectDeviceTotals,
   selectGoodRatio,
@@ -330,10 +330,12 @@ function TodayActivityLog() {
 
 export function RecordsDeviceDetails({
   expanded = false,
+  layoutKey,
   onToggleExpanded,
   onExpandedChange,
 }: {
   expanded?: boolean
+  layoutKey: string
   onToggleExpanded?: () => void
   onExpandedChange?: (expanded: boolean) => void
 }) {
@@ -341,9 +343,10 @@ export function RecordsDeviceDetails({
   const sheet = useSheetDrag<HTMLDivElement>({
     expanded,
     onExpandedChange: onExpandedChange ?? ((next) => { if (next !== expanded) onToggleExpanded?.() }),
+    layoutKey,
     getStops: (element) => {
       return {
-        collapsed: getSheetOffsetForFigmaTop(element, 691), // Figma 5:2211
+        collapsed: getSheetOffsetForProtectedBottom(element, "[data-node-id='5:2166']", 206, 691), // Figma 5:1806: labels bottom 485px → sheet top 691px
         expanded: getSheetOffsetForFigmaTop(element, 100), // Figma 5:2522
       }
     },
@@ -379,11 +382,13 @@ export default function RecordsOverview({ period, children, expanded, onToggleEx
   const isExpanded = expanded ?? localExpanded
   const toggleExpanded = onToggleExpanded ?? (() => setLocalExpanded((value) => !value))
   const changeExpanded = onExpandedChange ?? ((next: boolean) => { if (next !== isExpanded) toggleExpanded() })
+  const activeProfileId = useMiraStore((state) => state.activeProfileId)
+  const sheetLayoutKey = `${activeProfileId}|${period}`
 
   return <div className={styles.overview} data-node-id="5:3075">
     <RecordsMetricSummary period={period} />
     {children}
     <RecordsAdvice period={period} />
-    <RecordsDeviceDetails expanded={isExpanded} onToggleExpanded={toggleExpanded} onExpandedChange={changeExpanded} />
+    <RecordsDeviceDetails expanded={isExpanded} layoutKey={sheetLayoutKey} onToggleExpanded={toggleExpanded} onExpandedChange={changeExpanded} />
   </div>
 }

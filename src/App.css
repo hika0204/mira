@@ -73,7 +73,7 @@ body {
   height: calc(100% - var(--mira-top-inset));
   overflow: clip;
   padding-top: 142px;
-  padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
@@ -112,7 +112,8 @@ body {
 
 .appShell[data-screen='records'] [data-node-id='5:2211'] {
   top: calc(103px + var(--mira-top-inset));
-  height: calc(100% - 103px - var(--mira-top-inset));
+  bottom: var(--sheet-offset, 0px);
+  height: auto;
 }
 
 .appShell[data-screen='home'] > .homeScroll,

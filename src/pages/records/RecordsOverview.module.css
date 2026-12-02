@@ -271,14 +271,13 @@
   position: fixed;
   z-index: 1;
   right: 0;
-  bottom: 0;
   left: 0;
   display: flex;
   flex-direction: column;
   width: 100%;
   top: 103px;
-  bottom: 0;
-  height: calc(100% - 103px);
+  bottom: var(--sheet-offset, 0px);
+  height: auto;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -287,8 +286,24 @@
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   transform: translate3d(0, var(--sheet-offset, 0px), 0);
-  transition: transform 300ms var(--mira-ease-sheet);
+  transition: transform 300ms var(--mira-ease-sheet), bottom 300ms var(--mira-ease-sheet);
   will-change: transform;
+}
+
+.detailsPanel:not([data-expanded='true']) {
+  overflow: visible;
+}
+
+.detailsPanel:not([data-expanded='true'])::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  background: transparent;
+  pointer-events: auto;
 }
 
 .detailsPanel[data-expanded='true'] {
@@ -297,12 +312,12 @@
 
 .sheetScroller {
   display: flex;
-  height: 181px;
+  height: min(181px, 100%);
   flex: none;
   flex-direction: column;
   gap: 32px;
   box-sizing: border-box;
-  padding: 32px 16px 128px;
+  padding: 32px 16px calc(128px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;

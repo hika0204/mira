@@ -23,6 +23,8 @@ interface UseSheetDragOptions {
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
   getStops: (sheet: HTMLElement) => SheetStops
+  /** Re-measure stops after profile, period, or calendar view changes. */
+  layoutKey?: string | number
   scrollerRef?: RefObject<HTMLElement | null>
   /** Kept for existing callers; scroll position is checked by the shared gesture handler. */
   canDrag?: (expanded: boolean) => boolean
@@ -79,11 +81,32 @@ export function getSheetOffsetForFigmaTop(element: HTMLElement, figmaTop: number
   return figmaTop - statusBarHeight - baseTop
 }
 
+/** Place a collapsed sheet a Figma-measured distance below protected content. */
+export function getSheetOffsetForProtectedBottom(
+  element: HTMLElement,
+  protectedSelector: string,
+  gap: number,
+  fallbackFigmaTop: number,
+) {
+  const appShell = element.closest<HTMLElement>('.appShell')
+  const protectedElement = appShell?.querySelector<HTMLElement>(protectedSelector)
+  const shellRect = appShell?.getBoundingClientRect()
+  if (!appShell || !protectedElement || !shellRect) return getSheetOffsetForFigmaTop(element, fallbackFigmaTop)
+
+  const shellScale = appShell.offsetWidth > 0 ? shellRect.width / appShell.offsetWidth || 1 : 1
+  const transform = getComputedStyle(element).transform
+  const currentOffset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42
+  const baseTop = ((element.getBoundingClientRect().top - shellRect.top) / shellScale) - currentOffset
+  const protectedBottom = (protectedElement.getBoundingClientRect().bottom - shellRect.top) / shellScale
+
+  return protectedBottom + gap - baseTop
+}
+
 /**
  * Shared, ref-driven sheet interaction. Pointer and touch gestures start from the
  * app surface; touch scrolling remains native until the inner scroller reaches 0.
  */
-export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, onExpandedChange, getStops, scrollerRef, enableWheel = true }: UseSheetDragOptions) {
+export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, onExpandedChange, getStops, layoutKey, scrollerRef, enableWheel = true }: UseSheetDragOptions) {
   const ref = useRef<T>(null)
   const expandedRef = useRef(expanded)
   const onExpandedChangeRef = useRef(onExpandedChange)
@@ -125,7 +148,15 @@ export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, on
     const surface = sheet.closest<HTMLElement>('.homeScroll') ?? sheet.closest<HTMLElement>('.appShell')
     const stops = currentStops()
     surface?.style.setProperty('--sheet-progress', String(progressForOffset(offset, stops)))
-  }, [currentStops, dragging, expanded, layoutVersion, targetOffset])
+  }, [currentStops, dragging, expanded, layoutKey, layoutVersion, targetOffset])
+
+  // Re-measure after layout-key animations have reached their final geometry.
+  // getBoundingClientRect includes transforms, so measuring during an entrance
+  // scale/slide would bake a transient position into the collapsed stop.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLayoutVersion((version) => version + 1), 360)
+    return () => window.clearTimeout(timer)
+  }, [expanded, layoutKey])
 
   useEffect(() => {
     const sheet = ref.current

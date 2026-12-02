@@ -3,7 +3,7 @@ import type { DoseSlot, ProfileId } from '../../types'
 import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
-import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
@@ -62,6 +62,7 @@ export function MedicationPage() {
   const [visibleMonth, setVisibleMonth] = useState<MonthValue>({ year: todayParts[0], month: todayParts[1] })
   const [selectedDate, setSelectedDate] = useState(today)
   const [expanded, setExpanded] = useState(false)
+  const collapsedSheetOffset = useRef<number | null>(null)
   const [completedAnimation, setCompletedAnimation] = useState(false)
   const [slideDirection, setSlideDirection] = useState<'next' | 'prev' | null>(null)
   const previousCompletion = useRef<{ key: string; full: boolean } | null>(null)
@@ -72,9 +73,17 @@ export function MedicationPage() {
     expanded,
     onExpandedChange: setExpanded,
     scrollerRef: sheetScrollRef,
+    layoutKey: `${profileId}|${view}|${visibleMonth.year}-${visibleMonth.month}`,
     getStops: (element) => {
+      const protectedSelector = view === 'year'
+        ? '[data-sheet-stop="medication-year"]'
+        : '[data-sheet-stop="medication-month"]'
+      if (!expanded || collapsedSheetOffset.current === null) {
+        const nextOffset = getSheetOffsetForProtectedBottom(element, protectedSelector, 32, 616) // Figma 18:5090/20:12444 → 18:5168: 32px
+        if (!expanded) collapsedSheetOffset.current = nextOffset
+      }
       return {
-        collapsed: getSheetOffsetForFigmaTop(element, 616), // Figma 18:5168
+        collapsed: collapsedSheetOffset.current ?? getSheetOffsetForFigmaTop(element, 616),
         expanded: getSheetOffsetForFigmaTop(element, 240), // Figma 18:6782
       }
     },
@@ -226,7 +235,7 @@ export function MedicationPage() {
               })}
               </div>
             </div>
-            <div className={styles.monthControls}>
+            <div className={styles.monthControls} data-sheet-stop="medication-month">
               <GlassButton type="button" aria-label="前のプロフィール" onClick={() => selectProfile(-1)}><Chevron direction="left" /></GlassButton>
               <span>{displayedName}</span>
               <GlassButton type="button" aria-label="次のプロフィール" onClick={() => selectProfile(1)}><Chevron direction="right" /></GlassButton>
@@ -275,7 +284,7 @@ export function MedicationPage() {
           </div>
         )}
         {view === 'year' && (
-          <div className={styles.yearControls}>
+          <div className={styles.yearControls} data-sheet-stop="medication-year">
             <GlassButton type="button" aria-label="前年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year - 1 }))}><Chevron direction="left" /></GlassButton>
             <span>{displayedName}</span>
             <GlassButton type="button" aria-label="翌年" onClick={() => setVisibleMonth((current) => ({ ...current, year: current.year + 1 }))}><Chevron direction="right" /></GlassButton>

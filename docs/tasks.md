@@ -74,6 +74,7 @@
 | T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DONE | 2026-12-02：共通`useSheetDrag`を統合。WebKit（iPhone相当390×844・touch emulation）とPC Chromeで3画面×5項目を確認。各画面の結果・制約は下記。Pages run `46713067410` success、公開版4タブとホーム／記録シートの開閉も確認。実機Safari・物理タッチ／トラックパッドは未確認 |
 | T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み。source `7f4207e`、Status Bar再修正 `e40af5c`、header blur削除 `30bbbcd`、本記録commit |
+| T108 | 【ユーザー指摘】シート停止位置と下端の帯（O-026〜O-028） | Figma部品の下端から動的に位置を計算し、3画面×3サイズのWebKit測定、記録の下端hit-test、typecheck/buildを確認 | P0 | DONE | Figma間隔: home30px／records206px／medication32px。WebKit 390×844・390×664・402×874で検証。数値とhit-testは下記。実機iPhone Safariは未確認 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意） | 採用担当者向けに短く | P1 | DONE | verify版を統合。リセット手順はO-023で削除 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -642,3 +643,19 @@
 Figmaページ一覧・main frame構成は同日13:14 JSTに再取得。予約編集・QR sheet・点眼設定は現行Figmaに専用frameがない。O-024に従い、その領域の文言は推測で変更せずPM確認待ちとする。
 
 検証：`npm run typecheck`、`npm run build`、`git diff --check`成功（JS chunk 567.29KBの既存警告）。ローカルブラウザーで4タブを選択・遷移し、home/consultationのresetリンクなし、診察券の見出し・ふりがな・番号、受診後メモ、目薬の残量表示、平均ラベル、スキャン中／結果を目視・DOMで確認。予約編集と点眼設定では説明文が残ることを確認。QR sheetの文言は画面未確認だがFigma専用frameなしのため維持。 |
+
+## 2026-12-02 O-028 / O-027 / O-026 — シート位置と下端の帯
+
+- Figma MCP実測：home `5:1544` はプロフィール切替の下端 y=532、シート y=562で間隔30px。records `5:1806` は横軸ラベル下端 y=485、折りたたみシート y=691で間隔206px。medicationはcalendar/profile control row `20:12444` の親配置とDetails `18:5168` を参照し、詰めたステータスバー後の下端から32px。
+- 実装：home `5:1570`、records `5:2166`、medicationの月／年コントロールを`getBoundingClientRect()`で測る。`layoutKey`でprofile・期間・月／年切替後に再計測し、ResizeObserver／window resize／`visualViewport` resize・scrollでも更新。O-025の浮遊ナビ配置は維持。
+- 記録の`recordsContent`下paddingを0にし、128px＋safe-area余白をsheet scroller末尾へ移動。records panelは画面下端へ固定、ホームも外側下paddingを0にし、目薬panelも最下部まで延長。390×664の記録はFigma上端 y=660で表示が4pxほどになるため、視覚を変えずドラッグ開始できる6px透明hit領域を追加。
+
+| WebKit viewport | Home: protected bottom → sheet top / gap | Records: axis bottom → sheet top / gap / panel bottom / hit at height−10 | Medication month: control bottom → sheet top / gap / panel bottom |
+|---|---:|---:|---:|
+| 390×844 | 470.28 → 500.28 / 30px | 454 → 660 / 206px / 844 / sheet child | 522 → 554 / 32px / 844 |
+| 390×664 | 470.28 → 500.28 / 30px | 454 → 660 / 206px / 664 / panel (`document.elementFromPoint(195,654)`) | 522 → 554 / 32px / 664 |
+| 402×874 | 470.28 → 500.28 / 30px | 454 → 660 / 206px / 874 / panel child | 522 → 554 / 32px / 874 |
+
+- 390×844の記録で日・週・月・年に切り替えても、横軸下端454px・シート上端660px・間隔206pxを維持。目薬の年表示も402×874で下端495.63px→上端527.63px、32px。402×874の展開位置はhome y=37、records y=38、medication y=178、各panel下端874px。
+- Playwright WebKitで全サイズ・3画面を確認。記録の3サイズすべてで下端の`elementFromPoint`がシート内を返し、全画面でナビ全体がviewport内。WebKit pageerror 0件。Safariのネイティブアドレス／ツールバーはPlaywrightに描画されないため、O-028指定の下端hit-testでパネルの被覆を検証。実機iPhone Safariは未確認。
+- `npm run typecheck`、`npm run build`、`git diff --check`成功。Viteの既存chunk-size warning（JS 568.12KB）。

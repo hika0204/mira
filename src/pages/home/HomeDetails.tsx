@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getSheetOffsetForFigmaTop, useSheetDrag } from '../../components/common/useSheetDrag'
+import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
@@ -93,20 +93,20 @@ function getTodoCopy(kind: TodoKind, refId: string | undefined, title: string) {
 }
 
 type SheetStage = 'normal' | 'raised'
-const COLLAPSED_SHEET_FIGMA_TOP = 562 // Figma 5:1544; 30px below the profile switcher
 const RAISED_SHEET_FIGMA_TOP = 99 // Figma 5:1278
 
 /** H07 「直近の記録」シート。ドラッグ処理は共通フックに集約する。 */
-function useHomeSheet() {
+function useHomeSheet(profileId: string) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState<SheetStage>('normal')
   const [sheetHeight, setSheetHeight] = useState<number | undefined>()
   const sheet = useSheetDrag<HTMLElement>({
     expanded: stage === 'raised',
     onExpandedChange: (expanded) => setStage(expanded ? 'raised' : 'normal'),
+    layoutKey: profileId,
     getStops: (element) => {
       return {
-        collapsed: getSheetOffsetForFigmaTop(element, COLLAPSED_SHEET_FIGMA_TOP),
+        collapsed: getSheetOffsetForProtectedBottom(element, "[data-node-id='5:1570']", 30, 562), // Figma 5:1544: switcher bottom + 30px
         expanded: getSheetOffsetForFigmaTop(element, RAISED_SHEET_FIGMA_TOP),
       }
     },
@@ -183,7 +183,7 @@ export default function HomeDetails() {
   const changeLabel = formatChange(weekChange)
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
-  const sheet = useHomeSheet()
+  const sheet = useHomeSheet(activeProfileId)
 
   return (
     <section

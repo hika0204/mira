@@ -238,12 +238,13 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
         <div className={styles.xAxisRow}>
           <span className={styles.axisSpacer} aria-hidden="true" />
           {period === 'day' ? (
-            <div className={`${styles.dayLabels} ${styles.xAxisLabels}`} aria-hidden="true">
+            <div className={`${styles.dayLabels} ${styles.xAxisLabels}`} data-node-id="5:2166" aria-hidden="true">
               {xLabels.map((item) => <span key={item.key}>{item.label}</span>)}
             </div>
           ) : (
             <div
               className={`${styles.xAxisLabels} ${period === 'month' ? styles.monthLabels : ''} ${period === 'year' ? styles.yearLabels : ''}`}
+              data-node-id="5:2166"
               style={{ gridTemplateColumns: `repeat(${xLabels.length}, minmax(0, 1fr))` }}
               aria-hidden="true"
             >
