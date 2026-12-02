@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SCAN_FOLLOW_UPS, SCAN_SAMPLE } from '../../data/scanSample'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { Todo, VisionRecord } from '../../types'
@@ -48,7 +48,7 @@ export function ScanResultScreen() {
   const profileId = profile?.id ?? 'yuki'
   const today = useMiraStore((state) => state.demoDateTime.slice(0, 10))
   const back = useMiraStore((state) => state.popScreen)
-  const returnToTab = useMiraStore((state) => state.popToRoot)
+  const returnTimer = useRef<number | null>(null)
   const [examDate, setExamDate] = useState<string>(s.examDate)
   const [uncorrected, setUncorrected] = useState<EyeValues>({ right: fmt(s.uncorrected.right), left: fmt(s.uncorrected.left) })
   const [corrected, setCorrected] = useState<EyeValues>({ right: fmt(s.corrected.right), left: fmt(s.corrected.left) })
@@ -66,10 +66,10 @@ export function ScanResultScreen() {
   const disabled = invalid || dateInvalid || registered
 
   useEffect(() => {
-    if (!registered) return
-    const timer = window.setTimeout(returnToTab, 900)
-    return () => window.clearTimeout(timer)
-  }, [registered, returnToTab])
+    return () => {
+      if (returnTimer.current !== null) window.clearTimeout(returnTimer.current)
+    }
+  }, [])
 
   const register = () => {
     if (disabled) return
@@ -97,6 +97,8 @@ export function ScanResultScreen() {
     useMiraStore.getState().addVisionRecordFromScan(record, { todos })
 
     setRegistered(true)
+    if (returnTimer.current !== null) window.clearTimeout(returnTimer.current)
+    returnTimer.current = window.setTimeout(() => useMiraStore.getState().popToRoot(), 900)
   }
 
   const row = (label: string, v: EyeValues, set: (v: EyeValues) => void, key: string, narrow = false) => (
