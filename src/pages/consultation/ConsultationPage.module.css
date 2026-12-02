@@ -83,11 +83,16 @@
 .headerActions svg {
   width: 24px;
   height: 24px;
+  overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.headerActions svg circle {
+  stroke: none;
 }
 
 
