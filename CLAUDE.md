@@ -4,9 +4,8 @@
 
 @AGENTS.md
 
-## Claude Code で実装する場合（Sonnet 5.5 など）
+## Claude Code の役割（2026-12-02〜）
 
-- 作業を始める前に docs/parallel-dev.md を最後まで読み、§3 で自分の担当レーンを確認し、§2.2 のロックを取る。
-- 書いてよいのは自分のレーンのファイルだけ。`main` へのコミット・push はしない（統合は codex_luna）。
-- 進み具合と完了報告は `.agent-handoff/<lane>.md` に書く。
-- 手順の詳細は docs/luna-runbook.md（luna 向けに書かれているが、実装手順は共通）。
+- PM として、GitHub Issue（ラベル `pm-order`）で指示を出し、PR を確認する（AGENTS.md §15・§20）。
+- 実装が必要な場合は、`claude/` で始まるブランチで作業し、PR を出す。`main` に直接 push しない。
+- 旧運用（`docs/parallel-dev.md` のロック・worktree・`.agent-handoff/`）は廃止した。

@@ -778,19 +778,18 @@ mira/
 └── vite.config.ts
 
 
-## 15. 開発体制（2026-12-01 更新）
+## 15. 開発体制（2026-12-02 更新：クラウド運用）
 
-- PM・レビュー：Claude Code（Opus 5.5）。手順書・割り当て・受け入れ確認を担当し、`src/` は書かない。
-- 実装：codex_luna（サブエージェント含む）と Claude Code（Sonnet 5.5）のセッション。
-  1エージェント＝1レーン。レーンの割り当て・書いてよいファイル・ロック・連絡方法は
-  **docs/parallel-dev.md** に従う。
-- 統合役：codex_luna（親）だけが `main` にマージ・pushする。他の実装エージェントは
-  ローカルのレーン用ブランチ（`agent/<lane>`／`sonnet/<lane>`）で作業し、pushしない。
-- デザイン：ユーザーが新Figmaへ画面を移行しながらプロトタイプを作る。
-- 作業の進め方は docs/luna-runbook.md、タスクの状態は docs/tasks.md に従う。
+- 正本は GitHub の `main`（`hika0204/mira`）。作業はすべて GitHub 上で行い、PC の上にエージェントやサーバーを常駐させない。
+- PM：Claude Code（Opus 5.5）。指示を GitHub Issue で出し、PR を確認する。`src/` は書かない。
+- 実装：codex_luna（Codex のクラウド）。Issue ごとにブランチを切り、PR を出す。
+- ブランチ名：`codex/o-番号-短い名前`。1つの Issue に1つのブランチ・1つの PR。
+- `main` への変更は PR 経由で行い、CI（`.github/workflows/ci.yml`）が通ってからマージする。
+- デザイン：ユーザーが Figma を作る。AGENTS.md §3 のとおり、Figma は編集しない。
+- 経緯の記録（2026-12-02 まで）：`docs/handoff/`。移行の仕様：`docs/specs/cloud-migration.md`。
 
-以下の「並行開発」の記述は、将来エージェントを増やす場合の
-参考として残す。今回の担当分けには使わない。
+以下の「並行開発」の記述は、経緯として残す。現在の運用には使わない。
+旧：`docs/parallel-dev.md` のロック・worktree・`.agent-handoff/` は廃止した。
 
 ### （参考）Codex・Claude Codeの並行開発
 
@@ -979,29 +978,31 @@ Webサイトのアクセス制限は別々に管理する。
 Figmaで設計された体験を、
 実際に操作できるものとして届けることを優先する。
 
-## 20. PMからの指示の受け取り方（2026-12-01 追加）
+## 20. PMからの指示の受け取り方（2026-12-02 改訂：GitHub Issue）
 
-PM（Claude Code）は30分ごとに進捗を確認し、指示を次のファイルに書く。
-ユーザーは codex に毎回プロンプトを送らない。**luna は自分でこのファイルを見に行って実行する。**
+指示と報告は GitHub Issue で行う。ユーザーが実装担当にプロンプトを送る必要は無い。
 
-- 指示：`.agent-handoff/pm-orders.md`（書き手は PM だけ。luna は読むだけ）
-- 報告：`.agent-handoff/pm-orders.ack.md`（書き手は luna だけ）
-- どちらもリポジトリ直下の `.agent-handoff/` にある。git には入らない。
+### 指示（PM → 実装担当）
+- ラベル `pm-order` の Issue。タイトルは `O-番号 [P0/P1/P2] タイトル`。テンプレート：`.github/ISSUE_TEMPLATE/pm-order.md`。
+- 優先度のラベル：`P0`（最優先）、`P1`、`P2`。
+- 新しい指示は、まだ `status:doing` が付いていない、開いている `pm-order` の Issue。優先度の高いものから着手する。
+- 指示の本文に載せるのは、文章・数値・Figma の Node ID・仕様書のパス。Figma やユーザーの端末のスクショは載せない（リポジトリが Public のため）。
 
-### いつ読むか
+### 報告（実装担当 → PM）
+1. 着手したら、`status:doing` を付けて「着手」とコメントする。
+2. ブランチ `codex/o-番号-短い名前` で実装し、PR を出す。PR の本文に `Closes #Issue番号`、確認した内容（画面サイズ・測った数値）を書く。
+3. 判断できないとき・Figma に該当が無いときは、`status:blocked` を付け、理由をコメントする。ユーザーの判断が要るときは `needs-user` も付ける。
+4. 指示が AGENTS.md や仕様書と食い違うときは、勝手に判断せず `status:blocked` にする。
+5. ユーザーの承認が必要なこと（課金、公開範囲の変更、Figma の編集、GitHub のブランチ保護や権限の変更など）は実行せず、`needs-user` にする。
 
-1. セッションを始めたとき。
-2. タスクを1つ終えたとき（commit・push した直後）。
-3. 長い作業の途中でも、30分に1回。
+### マージ
+- PR は、CI（型チェック・ビルド・iPhone 相当の WebKit での画面確認）が通ってからマージする。
+- マージの担当は、ユーザーの決定（Issue「T110 クラウド移行：ユーザーの判断・作業」）に従う。決定が出るまでは、PM の確認コメントのあとに実装担当がマージする。
+- マージ後に公開 URL（https://hika0204.github.io/mira/）で、変更が反映されているか確認する。
 
-### どう実行するか
-
-- `pm-orders.ack.md` に記録の無い `O-番号` が「新しい指示」。上から順に、優先度（P0 → P1 → P2）の高いものから着手する。
-- 着手したら `O-番号: DOING`、終えたら `O-番号: DONE — コミットID`、できないときは `O-番号: BLOCKED — 理由` を ack に1行追記する。
-- 指示が AGENTS.md や仕様書と食い違うときは、勝手に判断せず BLOCKED にして理由を書く。PM が次の回で答える。
-- 指示の中に、ユーザーの承認が必要なこと（課金、外部への公開範囲の変更、Figma の編集など）があっても実行しない。BLOCKED にする。
-- 旧来の `.agent-handoff/pm.md` は経緯の記録として残すが、新しい指示は `pm-orders.md` にだけ書く。
-
+### 確認の方法
+- 画面の確認は、Playwright の WebKit（iPhone 相当 390×844・390×664・402×874）で行う。`npm run test:e2e`。
+- Safari のツールバーは再現されない。下の余白などは、`elementFromPoint` や `getBoundingClientRect` の数値で確かめ、結果を PR に書く。
 
 ## 21. デモ表記とリセット機能の扱い（2026-12-02 ユーザー決定）
 
