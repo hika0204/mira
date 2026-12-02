@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Glass } from 'glisse'
-import { useSheetDrag } from '../../components/common/useSheetDrag'
+import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
 import {
   selectDeviceTotals,
   selectGoodRatio,
@@ -342,9 +342,7 @@ export function RecordsDeviceDetails({
     expanded,
     onExpandedChange: onExpandedChange ?? ((next) => { if (next !== expanded) onToggleExpanded?.() }),
     getStops: (element) => {
-      // position: fixed なので offsetParent は null。アプリの外枠の高さで測る
-      const parent = (element.offsetParent ?? element.closest('[data-screen]')) as HTMLElement | null
-      const travel = Math.max(0, (parent?.clientHeight ?? window.innerHeight) - 103 - 181)
+      const travel = Math.max(0, getVisibleAppHeight(element) - 103 - 181)
       return { collapsed: travel, expanded: 0 }
     },
     scrollerRef,

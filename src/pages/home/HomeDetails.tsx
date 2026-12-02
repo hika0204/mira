@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Pressable from '../../components/common/Pressable'
 import DemoResetSheet from '../../components/common/DemoResetSheet'
-import { useSheetDrag } from '../../components/common/useSheetDrag'
+import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
 import type { DeviceId, TodoKind } from '../../types'
@@ -105,7 +105,11 @@ function useHomeSheet() {
   const sheet = useSheetDrag<HTMLElement>({
     expanded: stage === 'raised',
     onExpandedChange: (expanded) => setStage(expanded ? 'raised' : 'normal'),
-    getStops: (element) => ({ collapsed: 0, expanded: -Math.max(0, element.offsetTop - RAISED_SHEET_TOP) }),
+    getStops: (element) => {
+      const surfaceHeight = element.closest<HTMLElement>('.homeScroll')?.clientHeight ?? getVisibleAppHeight(element)
+      const collapsed = Math.min(0, getVisibleAppHeight(element) - surfaceHeight)
+      return { collapsed, expanded: -Math.max(0, element.offsetTop - RAISED_SHEET_TOP) }
+    },
     scrollerRef,
   })
 

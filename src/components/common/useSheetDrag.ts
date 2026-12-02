@@ -51,6 +51,17 @@ function eventElement(target: EventTarget | null) {
   return target instanceof Element ? target : null
 }
 
+/** Height of the app surface currently visible above Safari's collapsing browser chrome. */
+export function getVisibleAppHeight(element: HTMLElement) {
+  const appShell = element.closest<HTMLElement>('.appShell')
+  const layoutHeight = appShell?.clientHeight ?? window.innerHeight
+  if (!window.matchMedia('(max-width: 599px)').matches || !window.visualViewport) return layoutHeight
+
+  const shellTop = appShell?.getBoundingClientRect().top ?? 0
+  const viewportBottom = window.visualViewport.offsetTop + window.visualViewport.height
+  return Math.max(0, Math.min(layoutHeight, viewportBottom - shellTop))
+}
+
 /**
  * Shared, ref-driven sheet interaction. Pointer and touch gestures start from the
  * app surface; touch scrolling remains native until the inner scroller reaches 0.
@@ -397,6 +408,10 @@ export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, on
     const handleResize = () => setLayoutVersion((version) => version + 1)
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(handleResize)
     observer?.observe(root)
+    const visualViewport = window.visualViewport
+    window.addEventListener('resize', handleResize)
+    visualViewport?.addEventListener('resize', handleResize)
+    visualViewport?.addEventListener('scroll', handleResize)
 
     root.addEventListener('pointerdown', startPointer)
     window.addEventListener('pointermove', movePointer, { passive: false })
@@ -411,6 +426,9 @@ export function useSheetDrag<T extends HTMLElement = HTMLElement>({ expanded, on
 
     return () => {
       observer?.disconnect()
+      window.removeEventListener('resize', handleResize)
+      visualViewport?.removeEventListener('resize', handleResize)
+      visualViewport?.removeEventListener('scroll', handleResize)
       root.removeEventListener('pointerdown', startPointer)
       window.removeEventListener('pointermove', movePointer)
       window.removeEventListener('pointerup', endPointer)

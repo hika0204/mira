@@ -56,6 +56,25 @@ function App() {
     }
   }, [browserCanvasBackground])
 
+  useLayoutEffect(() => {
+    const updateVisibleViewport = () => {
+      const viewport = window.visualViewport
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+      document.documentElement.style.setProperty('--mira-visible-viewport-bottom', `${bottom}px`)
+    }
+
+    updateVisibleViewport()
+    window.addEventListener('resize', updateVisibleViewport)
+    window.visualViewport?.addEventListener('resize', updateVisibleViewport)
+    window.visualViewport?.addEventListener('scroll', updateVisibleViewport)
+    return () => {
+      window.removeEventListener('resize', updateVisibleViewport)
+      window.visualViewport?.removeEventListener('resize', updateVisibleViewport)
+      window.visualViewport?.removeEventListener('scroll', updateVisibleViewport)
+      document.documentElement.style.removeProperty('--mira-visible-viewport-bottom')
+    }
+  }, [])
+
   return (
     <div className="appViewport" style={{ '--app-scale': appScale } as CSSProperties}>
       <div className="mira-status-bar-glass" data-node-id="5:2012" aria-hidden="true" />

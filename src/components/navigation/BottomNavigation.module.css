@@ -8,6 +8,14 @@
   transform: translateX(50%);
 }
 
+@media (max-width: 599px) {
+  .navigation {
+    position: fixed;
+    top: calc(var(--mira-visible-viewport-bottom, 100dvh) - 34px - env(safe-area-inset-bottom, 0px) - 72px);
+    bottom: auto;
+  }
+}
+
 .navigation .tabBar.tabBar {
   width: 276px;
   height: 72px;
