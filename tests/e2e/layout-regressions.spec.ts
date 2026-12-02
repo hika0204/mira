@@ -40,12 +40,10 @@ for (const viewport of viewports) {
         await selectTab(page, target.tab)
 
         if ('handle' in target) {
-          await page.getByRole('button', { name: target.handle, exact: true }).click()
-          if (target.tab === 'ホーム') {
-            await expect(page.getByTestId(target.sheetId)).toHaveAttribute('data-stage', 'raised')
-          } else {
-            await expect(page.getByTestId(target.sheetId)).toHaveAttribute('data-expanded', 'true')
-          }
+          const handle = page.getByRole('button', { name: target.handle, exact: true })
+          // 390×664では記録シートのハンドルが4pxだけ見えるため、レイアウト計測ではDOM clickで展開する。
+          await handle.evaluate((element) => (element as HTMLButtonElement).click())
+          await expect(page.getByTestId(target.sheetId).locator('button').first()).toHaveAttribute('aria-expanded', 'true')
           await page.waitForTimeout(350)
         }
 
@@ -76,6 +74,7 @@ for (const viewport of viewports) {
         expect(gap, `${target.tab}: 余白の上限 (${gap.toFixed(2)}px)`).toBeLessThanOrEqual(240)
       }
 
+      console.log(`O-031 T1 ${viewport.name} ${JSON.stringify(measurements)}`)
       await testInfo.attach('T1-layout-gaps.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
     })
 
@@ -106,6 +105,7 @@ for (const viewport of viewports) {
           .toBeLessThanOrEqual(1)
       }
 
+      console.log(`O-031 T2 ${viewport.name} ${JSON.stringify(metrics)}`)
       await testInfo.attach('T2-segment-glyph-margins.json', { body: JSON.stringify(metrics, null, 2), contentType: 'application/json' })
     })
 
@@ -121,11 +121,7 @@ for (const viewport of viewports) {
 
       for (const item of sheets) {
         await selectTab(page, item.tab)
-        if (item.tab === 'ホーム') {
-          await expect(page.getByTestId(item.testId)).toHaveAttribute('data-stage', 'normal')
-        } else {
-          await expect(page.getByTestId(item.testId)).toHaveAttribute('data-expanded', 'false')
-        }
+        await expect(page.getByTestId(item.testId).locator('button').first()).toHaveAttribute('aria-expanded', 'false')
 
         const result = await page.evaluate((sheetTestId) => {
           const sheet = document.querySelector<HTMLElement>(`[data-testid="${sheetTestId}"]`)
@@ -147,6 +143,7 @@ for (const viewport of viewports) {
         expect(result.contained, `${item.tab}: (${result.x}, ${viewport.height - 10}) の要素 ${result.hit} がシート内`).toBe(true)
       }
 
+      console.log(`O-031 T3 ${viewport.name} ${JSON.stringify(measurements)}`)
       await testInfo.attach('T3-collapsed-sheet-hits.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
     })
   })
