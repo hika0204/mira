@@ -134,4 +134,5 @@
 - M06：初回アニメーション250ms、遅延0/40/80/120ms、ease-out cubic-bezier、上方向8px。タブ復帰時はアニメーションなし。reduced-motionでは遷移・カウント・表示アニメーションなし。
 - CI run `46894480896` はO-031を含む17件が成功。390×844 WebKitの遷移途中スクリーンショットをActions artifact `15612756757` に保存。
 - 個別スクリーンショットartifact用CI run `46898302247` はWebKit依存パッケージの取得中に20分上限でキャンセル。runnerのログでは137MB・181パッケージの取得まで進んでいたため、CI job timeoutを30分へ拡張。
+- run `46902737957` は16/17件で、遷移比率の小数丸め（実測−0.3を厳密な`>-0.3`と比較）と、scan-result待ち2秒の境界で不安定になった。比率は−0.30±0.01で比較し、scan-result待ちを5秒に延長。画面実装への変更はない。
 - Figmaとの差：既存Figma reactionがある8経路は645.56ms springを優先し、motion-specの一律400msとは異なる。Figma固有の`SMART_ANIMATE`をCSSへ近似しており、物理的なSpring完全一致ではない。

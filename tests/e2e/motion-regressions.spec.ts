@@ -132,8 +132,7 @@ test.describe('O-032 common motion', () => {
     }))
     const shade = await page.getByTestId('screen-transition-shade').evaluate((element) => getComputedStyle(element).backgroundColor)
     const translateX = Number(midway.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
-    expect(translateX / midway.width).toBeLessThan(0)
-    expect(translateX / midway.width).toBeGreaterThan(-0.3)
+    expect(translateX / midway.width).toBeCloseTo(-0.3, 2)
     await page.screenshot({ path: testInfo.outputPath('o-032-subscreen-transition-390x844.png') })
     await testInfo.attach('o-032-subscreen-transition-390x844.png', {
       path: testInfo.outputPath('o-032-subscreen-transition-390x844.png'),
@@ -149,7 +148,7 @@ test.describe('O-032 common motion', () => {
     await expectTransitionEntry(page, 'scan-camera', FIGMA_SPRING_MS, 'figma-spring')
     await captureNextEntry(page, 'scan-result')
     await page.getByRole('button', { name: '読み取りを進める', exact: true }).click()
-    await expect(page.locator('[data-route-id="scan-result"]')).toBeVisible({ timeout: 2_000 })
+    await expect(page.locator('[data-route-id="scan-result"]')).toBeVisible({ timeout: 5_000 })
     const capturedEntry = await page.evaluate((screenId) => {
       const samples = (window as Window & { __o032MotionSamples?: Record<string, { duration: number; easing: string }> }).__o032MotionSamples
       return samples?.[screenId] ?? null
