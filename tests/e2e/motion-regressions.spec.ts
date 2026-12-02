@@ -119,27 +119,37 @@ test.describe('O-032 common motion', () => {
     await selectTab(page, 'ホーム')
     await page.getByRole('button', { name: '受診報告書をスキャン', exact: true }).click()
     entry = await expectTransitionEntry(page, 'scan-camera', FIGMA_SPRING_MS, 'figma-spring')
+    // The back layer reaches its final -30% position with the front transition; wait for the
+    // route animation to settle before taking the screenshot or interacting with its controls.
+    await expect(page.locator('.screen-route-enter[data-route-id="scan-camera"]')).toHaveCount(0)
     const backdrop = page.getByTestId('screen-transition-backdrop')
     await expect(backdrop).toBeVisible()
-    const midway = await page.evaluate(() => new Promise<{ transform: string; width: number }>((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        const layer = document.querySelector<HTMLElement>('[data-testid="screen-transition-backdrop"]')!
-        resolve({
-          transform: getComputedStyle(layer).transform,
-          width: layer.getBoundingClientRect().width,
-        })
-      }))
-    }))
+    let settledBackdrop = await backdrop.evaluate((element) => {
+      const transform = getComputedStyle(element).transform
+      const translateX = Number(transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
+      const width = element.getBoundingClientRect().width
+      return { transform, width, shiftRatio: translateX / width }
+    })
+    await expect.poll(async () => {
+      settledBackdrop = await backdrop.evaluate((element) => {
+        const transform = getComputedStyle(element).transform
+        const translateX = Number(transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
+        const width = element.getBoundingClientRect().width
+        return { transform, width, shiftRatio: translateX / width }
+      })
+      return settledBackdrop.shiftRatio
+    }, { message: 'the backdrop settles at the specified -30% shift', timeout: 3_000 }).toBeCloseTo(-0.3, 3)
     const shade = await page.getByTestId('screen-transition-shade').evaluate((element) => getComputedStyle(element).backgroundColor)
-    const translateX = Number(midway.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
-    expect(translateX / midway.width).toBeCloseTo(-0.3, 2)
+    expect(settledBackdrop.shiftRatio).toBeCloseTo(-0.3, 2)
     await page.screenshot({ path: testInfo.outputPath('o-032-subscreen-transition-390x844.png') })
     await testInfo.attach('o-032-subscreen-transition-390x844.png', {
       path: testInfo.outputPath('o-032-subscreen-transition-390x844.png'),
       contentType: 'image/png',
     })
     measurements.push({ screen: 'scan-camera', entryMs: entry.duration, exitMs: FIGMA_SPRING_MS, source: 'Figma CUSTOM_SPRING' })
-    await page.getByRole('button', { name: '閉じる', exact: true }).click()
+    const closeScan = page.getByRole('button', { name: '閉じる', exact: true })
+    await expect(closeScan).toBeInViewport()
+    await closeScan.click()
     exit = await expectTransitionExit(page, 'scan-camera', FIGMA_SPRING_MS, 'figma-spring')
     measurements[3].exitMs = exit.duration
     await expect(page.locator('[data-screen="scan-camera"]')).toHaveCount(0)
@@ -165,20 +175,25 @@ test.describe('O-032 common motion', () => {
     await selectTab(page, '診察')
     await page.getByRole('button', { name: '視力の推移を見る', exact: true }).click()
     entry = await expectTransitionEntry(page, 'vision-history', FIGMA_SPRING_MS, 'figma-spring')
+    await expect(page.locator('.screen-route-enter[data-route-id="vision-history"]')).toHaveCount(0)
     const transitionShade = await page.getByTestId('screen-transition-shade').evaluate((element) => getComputedStyle(element).backgroundColor)
-    await page.waitForFunction(() => {
-      const layer = document.querySelector<HTMLElement>('[data-testid="screen-transition-backdrop"]')
-      if (!layer) return false
-      const match = getComputedStyle(layer).transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)
-      const translateX = Number(match?.[1])
-      return Number.isFinite(translateX) && Math.abs(translateX / layer.getBoundingClientRect().width + 0.3) < 0.002
-    }, null, { timeout: 3_000 })
-    const settled = await page.getByTestId('screen-transition-backdrop').evaluate((element) => ({
-      transform: getComputedStyle(element).transform,
-      width: element.getBoundingClientRect().width,
-    }))
-    const x = Number(settled.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
-    const shiftRatio = x / settled.width
+    const historyBackdrop = page.getByTestId('screen-transition-backdrop')
+    let historySettled = await historyBackdrop.evaluate((element) => {
+      const transform = getComputedStyle(element).transform
+      const translateX = Number(transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
+      const width = element.getBoundingClientRect().width
+      return { transform, width, shiftRatio: translateX / width }
+    })
+    await expect.poll(async () => {
+      historySettled = await historyBackdrop.evaluate((element) => {
+        const transform = getComputedStyle(element).transform
+        const translateX = Number(transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
+        const width = element.getBoundingClientRect().width
+        return { transform, width, shiftRatio: translateX / width }
+      })
+      return historySettled.shiftRatio
+    }, { message: 'the vision-history backdrop settles at the specified -30% shift', timeout: 3_000 }).toBeCloseTo(-0.3, 3)
+    const shiftRatio = historySettled.shiftRatio
     const alpha = Number(transitionShade.match(/rgba?\([^,]+,[^,]+,[^,]+,\s*([^)]+)\)/)?.[1])
     expect(shiftRatio).toBeCloseTo(-0.3, 2)
     expect(alpha).toBeCloseTo(0.12, 2)
@@ -200,9 +215,9 @@ test.describe('O-032 common motion', () => {
     const visionExit = await expectTransitionExit(page, 'vision-history', FIGMA_SPRING_MS, 'figma-spring')
     measurements.find((item) => item.screen === 'vision-history')!.exitMs = visionExit.duration
 
-    console.log(`O-032 M03 390x844 ${JSON.stringify({ measurements, midwayTransform: midway.transform, midwayWidth: midway.width, underlayTransform: settled.transform, underlayWidth: settled.width, shiftRatio, shade, alpha, transitionScreenshot: testInfo.outputPath('o-032-subscreen-transition-390x844.png') })}`)
+    console.log(`O-032 M03 390x844 ${JSON.stringify({ measurements, scanBackdropTransform: settledBackdrop.transform, scanBackdropWidth: settledBackdrop.width, underlayTransform: historySettled.transform, underlayWidth: historySettled.width, shiftRatio, shade, alpha, transitionScreenshot: testInfo.outputPath('o-032-subscreen-transition-390x844.png') })}`)
     await testInfo.attach('O-032-transition-measurements.json', {
-      body: JSON.stringify({ measurements, midwayTransform: midway.transform, midwayWidth: midway.width, underlayTransform: settled.transform, underlayWidth: settled.width, shiftRatio, shade, alpha }, null, 2),
+      body: JSON.stringify({ measurements, scanBackdropTransform: settledBackdrop.transform, scanBackdropWidth: settledBackdrop.width, underlayTransform: historySettled.transform, underlayWidth: historySettled.width, shiftRatio, shade, alpha }, null, 2),
       contentType: 'application/json',
     })
   })
@@ -229,28 +244,37 @@ test.describe('O-032 common motion', () => {
     const percent = page.getByTestId('medication-remaining-percent-yuki-eye-drops')
     const before = await percent.textContent()
     const nightDose = page.getByRole('button', { name: /寝る前の点眼/ }).first()
+    const remainingMeter = page.getByRole('meter', { name: '目薬の推定残量' }).first()
+    const doseStartedAt = Date.now()
     await nightDose.click()
     await expect(nightDose).toHaveAttribute('aria-pressed', 'true')
-    await page.waitForTimeout(410)
+    const expectedAfterDoseValue = await remainingMeter.getAttribute('aria-valuenow')
+    expect(expectedAfterDoseValue).not.toBeNull()
+    const expectedAfterDose = `${expectedAfterDoseValue}%`
+    await expect.poll(() => percent.textContent()).toBe(expectedAfterDose)
     const afterDose = await percent.textContent()
     expect(afterDose).not.toBe(before)
-    const doseChange = { before, after: afterDose, waitedMs: 410 }
+    const doseChange = { before, after: afterDose, waitedMs: Date.now() - doseStartedAt }
 
+    const restoreStartedAt = Date.now()
     await nightDose.click()
     await expect(nightDose).toHaveAttribute('aria-pressed', 'false')
-    await page.waitForTimeout(410)
+    await expect.poll(() => percent.textContent()).toBe(before)
     const restored = await percent.textContent()
     expect(restored).toBe(before)
+    const restoreWaitedMs = Date.now() - restoreStartedAt
     await selectTab(page, 'ホーム')
     const deviceTotal = page.getByTestId('home-device-total-time').first()
     const totalBeforeProfileChange = await deviceTotal.textContent()
+    const profileChangeStartedAt = Date.now()
     await page.getByRole('button', { name: /次のプロフィール/ }).click()
-    await page.waitForTimeout(410)
+    await expect.poll(() => deviceTotal.textContent()).not.toBe(totalBeforeProfileChange)
     const totalAfterProfileChange = await deviceTotal.textContent()
     expect(totalAfterProfileChange).not.toBe(totalBeforeProfileChange)
-    console.log(`O-032 M05 390x844 ${JSON.stringify({ ...doseChange, restored, restoreWaitedMs: 410, totalBeforeProfileChange, totalAfterProfileChange, profileCountWaitedMs: 410 })}`)
+    const profileCountWaitedMs = Date.now() - profileChangeStartedAt
+    console.log(`O-032 M05 390x844 ${JSON.stringify({ ...doseChange, restored, restoreWaitedMs, totalBeforeProfileChange, totalAfterProfileChange, profileCountWaitedMs })}`)
     await testInfo.attach('O-032-count-up.json', {
-      body: JSON.stringify({ ...doseChange, restored, restoreWaitedMs: 410, totalBeforeProfileChange, totalAfterProfileChange, profileCountWaitedMs: 410 }, null, 2),
+      body: JSON.stringify({ ...doseChange, restored, restoreWaitedMs, totalBeforeProfileChange, totalAfterProfileChange, profileCountWaitedMs }, null, 2),
       contentType: 'application/json',
     })
   })
@@ -283,7 +307,7 @@ test.describe('O-032 common motion', () => {
     expect(firstPass.duration).toBe(250)
     expect(firstPass.delay).toBe(0)
     expectEaseOut(firstPass.timing)
-    await page.waitForTimeout(300)
+    await expect.poll(() => rows.first().evaluate((element) => element.getAnimations().length)).toBe(0)
     await selectTab(page, '記録')
     await selectTab(page, 'ホーム')
     const returned = await page.getByTestId('home-todo-row').first().evaluate((element) => ({
@@ -367,10 +391,10 @@ test.describe('O-033 scan return and transition fallback', () => {
       await expect(page.getByRole('button', { name: '登録しました ✓', exact: true })).toBeVisible()
 
       if (origin === 'consultation') {
-        await page.waitForFunction(() => {
+        await expect.poll(() => page.evaluate(() => {
           const target = window as Window & { __o033Animations?: string[] }
           return target.__o033Animations?.includes('screen-route-reveal') ?? false
-        }, undefined, { timeout: 2_000 })
+        }), { message: 'registration returns to consultation with the Figma reveal animation', timeout: 2_000 }).toBe(true)
       }
 
       // The registration confirmation holds for 900ms; check the requested 1.5s window.
@@ -387,7 +411,6 @@ test.describe('O-033 scan return and transition fallback', () => {
     const camera = page.locator('[data-route-layer="subscreen"][data-route-id="scan-camera"]')
     await expect(camera).toBeVisible()
     await camera.evaluate((element) => { (element as HTMLElement).style.animation = 'none' })
-    await page.waitForTimeout(800)
     await expect(camera).not.toHaveAttribute('inert', '')
     await page.getByRole('button', { name: '閉じる', exact: true }).click()
 
@@ -396,22 +419,18 @@ test.describe('O-033 scan return and transition fallback', () => {
     await page.locator('.screen-route-exit, .screen-route-reveal').evaluateAll((elements) => {
       for (const element of elements) (element as HTMLElement).style.animation = 'none'
     })
-    await page.waitForTimeout(800)
-    expect(await root.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await expect.poll(() => root.evaluate((element) => (element as HTMLElement).inert), { timeout: 2_000 }).toBe(false)
     await root.getByRole('button', { name: '受診報告書をスキャン', exact: true }).click()
     await expect(page.locator('[data-route-id="scan-camera"]')).toBeVisible()
     await page.getByRole('button', { name: '読み取りを進める', exact: true }).click()
     const result = page.locator('[data-route-layer="subscreen"][data-route-id="scan-result"]')
     await expect(result).toBeVisible({ timeout: 5_000 })
     await result.evaluate((element) => { (element as HTMLElement).style.animation = 'none' })
-    await page.waitForTimeout(800)
-    expect(await result.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await expect.poll(() => result.evaluate((element) => (element as HTMLElement).inert), { timeout: 2_000 }).toBe(false)
     await result.getByRole('button', { name: '戻る', exact: true }).click()
-    await page.waitForTimeout(800)
     const cameraLayer = page.locator('[data-route-layer="subscreen"][data-route-id="scan-camera"]')
-    expect(await cameraLayer.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await expect.poll(() => cameraLayer.evaluate((element) => (element as HTMLElement).inert), { timeout: 2_000 }).toBe(false)
     await page.getByRole('button', { name: '閉じる', exact: true }).click()
-    await page.waitForTimeout(800)
-    expect(await root.evaluate((element) => (element as HTMLElement).inert)).toBe(false)
+    await expect.poll(() => root.evaluate((element) => (element as HTMLElement).inert), { timeout: 2_000 }).toBe(false)
   })
 })
