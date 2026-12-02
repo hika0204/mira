@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04  # Playwright 1.54 は ubuntu-latest（26.04）の WebKit に未対応のため固定
-    timeout-minutes: 20
+    timeout-minutes: 30 # Fresh WebKit dependency installs can exceed 20 minutes.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,5 +34,13 @@ jobs:
           path: |
             test-results/
             playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: O-032 遷移中スクリーンショットを保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: o032-transition-screenshot
+          path: test-results/**/o-032-subscreen-transition-390x844.png
           retention-days: 14
           if-no-files-found: ignore

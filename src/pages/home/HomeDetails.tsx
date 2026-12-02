@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
@@ -7,12 +7,15 @@ import type { IconName } from '../../components/icons/Icon'
 import type { DeviceId, TodoKind } from '../../types'
 import { addDays, dateFromDateTime } from '../../utils/date'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME } from '../../utils/medication'
+import { motionDurationMs } from '../../styles/motion'
+import { useCountUp } from '../../utils/useCountUp'
 import styles from './HomeDetails.module.css'
 
 const DAY_START_HOUR = 6
 const DAY_END_HOUR = 24
 const TIMELINE_MINUTES = (DAY_END_HOUR - DAY_START_HOUR) * 60
 const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
+let hasAnimatedTodoList = false
 
 function deviceIconName(deviceId: DeviceId): IconName {
   return deviceId === 'mira' ? 'lamp-desk' : deviceId
@@ -44,14 +47,18 @@ function formatDuration(minutes: number) {
 }
 
 function DeviceGoodTime({ minutes }: { minutes: number }) {
-  const safeMinutes = Math.max(0, Math.round(minutes))
+  const safeMinutes = Math.max(0, Math.round(useCountUp(minutes)))
   const hours = Math.floor(safeMinutes / 60)
   const remainder = safeMinutes % 60
 
-  return <span className={styles.deviceGoodTime}>
+  return <span className={styles.deviceGoodTime} data-testid="home-device-good-time">
     {hours > 0 && <><span>{hours}</span><small>時間</small></>}
     <span>{remainder}</span><small>分</small>
   </span>
+}
+
+function DeviceTotalTime({ minutes }: { minutes: number }) {
+  return <span data-testid="home-device-total-time">{formatDuration(useCountUp(minutes))}</span>
 }
 
 function formatChange(value: number | null) {
@@ -161,6 +168,10 @@ export default function HomeDetails() {
   const weekChange = dailyRatio === null || previousDayRatio === null ? null : dailyRatio - previousDayRatio
   const todos = selectTodayTodos(activeProfileId, state)
     .filter((todo) => todo.kind !== 'appointment')
+  const animateTodoEntrance = useRef(false)
+  if (!hasAnimatedTodoList && !animateTodoEntrance.current && todos.length > 0) {
+    animateTodoEntrance.current = true
+  }
   const devices = selectDeviceTotals(activeProfileId, 'day', state)
     .filter((device) => device.totalMin > 0)
     .sort((left, right) => DEVICE_ORDER.indexOf(left.deviceId) - DEVICE_ORDER.indexOf(right.deviceId))
@@ -190,6 +201,10 @@ export default function HomeDetails() {
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
   const sheet = useHomeSheet(activeProfileId)
+
+  useEffect(() => {
+    if (animateTodoEntrance.current) hasAnimatedTodoList = true
+  }, [todos.length])
 
   return (
     <section
@@ -256,17 +271,20 @@ export default function HomeDetails() {
             const copy = getTodoCopy(todo.kind, todo.refId, todo.title)
             const icon = <span className={styles.todoIcon}>{todo.kind === 'medication' ? <PipetteIcon /> : <ScanIcon />}</span>
             const scanPrompt = todo.id === `${activeProfileId}-scan-follow-up`
-            const rowClass = `${styles.todoRow} ${todo.done ? styles.todoDone : ''} ${index < todos.length - 1 ? styles.todoRowBorder : ''}`
+            const rowClass = `${styles.todoRow} ${todo.done ? styles.todoDone : ''} ${index < todos.length - 1 ? styles.todoRowBorder : ''} ${animateTodoEntrance.current ? styles.todoEntrance : ''}`
+            const todoStyle = animateTodoEntrance.current
+              ? { '--todo-entry-delay': `${index * motionDurationMs.todoStagger}ms` } as CSSProperties
+              : undefined
 
             if (todo.kind === 'medication' || todo.kind === 'custom' || (todo.kind === 'scanFollowUp' && !scanPrompt)) {
-              return <div className={rowClass} key={todo.id}>
+              return <div className={rowClass} key={todo.id} style={todoStyle} data-testid="home-todo-row">
                 {icon}
                 <span className={styles.todoCopy}><span className={styles.todoTitle}>{copy.title}</span><span className={styles.todoSubtitle}>{copy.subtitle}</span></span>
                 <button className={styles.todoCheckbox} type="button" onClick={() => toggleTodo(todo.id)} aria-label={`${copy.title}を${todo.done ? '未完了に戻す' : '完了する'}`} aria-pressed={todo.done}>{todo.done && <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8 3.2 3.2L13 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}</button>
               </div>
             }
 
-            return <button className={`${styles.todoNavigation} ${rowClass}`} key={todo.id} type="button" onClick={() => scanPrompt ? pushScreen('scan-camera') : switchTab('consultation')} aria-label={`${copy.title}を開く`}>
+            return <button className={`${styles.todoNavigation} ${rowClass}`} key={todo.id} type="button" style={todoStyle} data-testid="home-todo-row" onClick={() => scanPrompt ? pushScreen('scan-camera') : switchTab('consultation')} aria-label={`${copy.title}を開く`}>
               {icon}
               <span className={styles.todoCopy}>
                 <span className={styles.todoHeading}><span className={styles.todoTitle}>{copy.title}</span>{todo.kind === 'scanFollowUp' && <span className={styles.newBadge}>NEW</span>}</span>
@@ -299,7 +317,7 @@ export default function HomeDetails() {
                     {device.tooCloseMin > 0 && <i className={styles.deviceCloseSegment} style={{ flexGrow: device.tooCloseMin }} />}
                     {device.unmeasuredMin > 0 && <i className={styles.deviceUnmeasuredSegment} style={{ flexGrow: device.unmeasuredMin }} />}
                   </span>
-                  <span className={styles.deviceSummary}><span>{formatDuration(device.totalMin)}のうち</span><span className={styles.goodDistanceLabel}>目にやさしい距離</span></span>
+                  <span className={styles.deviceSummary}><span><DeviceTotalTime minutes={device.totalMin} />のうち</span><span className={styles.goodDistanceLabel}>目にやさしい距離</span></span>
                 </span>
               </button>
               {index < devices.length - 1 && <span className={styles.deviceDivider} />}

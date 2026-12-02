@@ -20,7 +20,7 @@ import {
   startOfYear,
 } from '../../utils/date'
 import styles from './RecordsOverview.module.css'
-import { useCountUp } from './useCountUp'
+import { useCountUp } from '../../utils/useCountUp'
 
 type Range = { startDate: ISODate; endDate: ISODate }
 

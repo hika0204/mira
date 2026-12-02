@@ -63,4 +63,12 @@
   --mira-letter-spacing-tight: -0.03em;
   --mira-letter-spacing-heading: 0.03em;
   --mira-letter-spacing-wide: 0.05em;
+
+  /* O-032 motion values: Figma spring approximation plus M03/M06 geometry. */
+  --mira-dur-figma-spring: 645.56ms;
+  --mira-ease-figma-spring: linear(0, 0.3061 10%, 0.6502 20%, 0.8436 30%, 0.9342 40%, 0.9734 50%, 0.9895 60%, 0.996 70%, 0.9986 80%, 0.9996 90%, 1);
+  --mira-subscreen-shift: -30%;
+  --mira-subscreen-dim: 0.12;
+  --mira-todo-stagger: 40ms;
+  --mira-todo-rise: 8px;
 }

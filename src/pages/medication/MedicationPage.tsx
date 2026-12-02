@@ -9,9 +9,20 @@ import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
 import GlassButton from '../../components/common/GlassButton'
 import { Icon } from '../../components/icons/Icon'
+import { useCountUp } from '../../utils/useCountUp'
 
 const PROFILE_ORDER: ProfileId[] = ['yuki', 'aki']
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
+
+function RemainingDays({ scheduleId, days }: { scheduleId: string; days: number }) {
+  const count = useCountUp(days)
+  return <b data-testid={`medication-remaining-${scheduleId}`}>{Math.round(count)}</b>
+}
+
+function RemainingPercent({ scheduleId, percent }: { scheduleId: string; percent: number }) {
+  const count = useCountUp(percent)
+  return <span data-testid={`medication-remaining-percent-${scheduleId}`}>{Math.round(count)}%</span>
+}
 
 type CalendarCell = { date: string; day: number; inMonth: boolean }
 type MonthValue = { year: number; month: number }
@@ -364,8 +375,8 @@ export function MedicationPage() {
                       {profileId === 'aki' && <small>参天製薬</small>}
                       <p>1日{schedule.timesPerDay}回・1回{schedule.dropsPerDose}滴</p>
                       <div className={styles.remainingRow}>
-                        <strong>残り<b>{remaining?.daysLeft ?? 0}</b>日分ほど</strong>
-                        <span>{percent}%</span>
+                        <strong>残り<RemainingDays scheduleId={schedule.id} days={remaining?.daysLeft ?? 0} />日分ほど</strong>
+                        <RemainingPercent scheduleId={schedule.id} percent={percent} />
                       </div>
                       <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                         <span style={{ width: `${percent}%` }} />

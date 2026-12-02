@@ -23,9 +23,7 @@ export function ScanCameraScreen() {
   useEffect(() => {
     if (phase !== 'done') return
     const id = window.setTimeout(() => {
-      const { popScreen, pushScreen } = useMiraStore.getState()
-      popScreen()
-      pushScreen('scan-result')
+      useMiraStore.getState().pushScreen('scan-result')
     }, TO_RESULT_MS)
     return () => window.clearTimeout(id)
   }, [phase])

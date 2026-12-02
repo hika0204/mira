@@ -327,6 +327,16 @@
   text-align: left;
 }
 
+.todoEntrance {
+  animation: todo-enter var(--mira-dur-base) var(--mira-ease-out) both;
+  animation-delay: var(--todo-entry-delay, 0ms);
+}
+
+@keyframes todo-enter {
+  from { opacity: 0; transform: translateY(var(--mira-todo-rise)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .todoRowBorder {
   box-shadow: inset 0 -0.5px rgb(1 0 53 / 10%);
 }

@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-02 21:50 JST | Codex | O-032開始時に正本のページ一覧と`main`（`0:1`）全トップレベルフレームを再取得。home `5:1544`/`5:1278`、records `5:1806`/`5:2739`/`5:2395`/`18:3751`、medication `18:4742`/`18:6699`、consultation `20:11289`/`93:1080`、vision `20:9981`/`20:10406`、scan `20:14226`/`20:14251`を確認。現行Figmaのreactionを対象フレームの子孫まで読み取り、サブ画面遷移のあるノードと値は下記「O-032 motion reactions」に記録。予約編集・オンライン診療・点眼設定・検査詳細の専用フレームは無い。Figmaは編集していない。 |
 | 2026-12-02 17:48 JST | Codex | O-029開始時にページ一覧を再取得（`main` `0:1` のみ）。records `5:1806` の記録期間Selector `5:2080` は370×40px、各ボタン90.5×32px、Data Bars `5:2109` は149px高。診察展開 `93:1080` のQuestions Section `93:1160`、Questions List `93:1166`、Question Card `93:1167`、History Card `93:1183` と、Product Image `18:5189`（128×128px・角丸16px）をコンテキスト／スクリーンショット付きで確認。ペンアイコン`93:1173`のFigma SVGを取得。 |
 | 2026-12-02 13:14 JST | Codex | O-023/O-024対応でページ一覧と`main`（`0:1`）の全トップレベルフレームを再取得。点眼展開`18:6699`、診察`20:11289`・展開`93:1080`、視力`20:9981`/`20:10406`、スキャン`20:14226`/`20:14251`、ホーム展開`5:1278`をスクリーンショット付きで再確認。スキャンのデモタグ、結果の点眼案内、視力の別凡例、reset linkは各フレームに無い。診察券UIは存在する。予約編集・QR sheet・点眼設定の専用フレームは無し。設定icon `20:11302` のprototype reactionsは0件、QR開始のicon `20:11299` はscan `20:14226` へ遷移。現main `20:11289` の試作氏名は「松下 雪」、PF `35443:93525` は「鈴木 雪」。 |
 | 2026-12-02 12:13 JST | Codex | ユーザー指示によりT107/U4のheader側 `.mira-top-glass` からbackdrop blurを削除。白1%面は維持し、Figma Status Bar `5:2012` 対応のsafe-area専用blurだけ残す。 |
@@ -34,7 +35,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 ## ページとフレームの構成（今回の同期）
 
-- 2026-12-01 スキャン統合時に再取得。ページ `0:1` の現名称は `main`。ホーム通常 `5:1544`、展開 `5:1278`、スキャン `20:14226` / `20:14251` のIDは維持。背景 `bg_main2` は `40:14969`。
+- 2026-12-02 O-032開始時に再取得。ページ `0:1` の現名称は `main`。下記画面ID・フレームID・寸法は維持。背景 `bg_main2` は `40:14969`。
 
 - ページ一覧：`main`（0:1）の1ページ。画面ID表の旧ページ名 `AGENTS` は同じページを指す。
 - `home` セクション（1:5539）：ホーム初期状態は `home`（5:1544、402×874）。展開状態は `home/scroll-up`（5:1278、402×874）で、今日の記録・やることリスト・デバイス別記録が展開される。T101で両状態を再取得。
@@ -88,25 +89,42 @@ Figma icon-btn instances map to the home/common-header scan control, profile swi
 
 | 画面ID | 画面 | タブ | Figmaページ | Frame ID | フレーム名 | 状態 | 参照日時 | タスク | 不明点 |
 |---|---|---|---|---|---|---|---|---|---|
-| home | ホーム | home | main | 5:1544 | home | DONE | 2026-12-01 19:29 JST | T11,T12,T100 | 402×874。74%表示。header 5:1546（402×80）、プロフィール行5:1570（親フレーム基準x=16,y=340）。キャラクターset 1:3600。T100で最新contextとスクリーンショットを再確認。status barは18:03 |
+| home | ホーム | home | main | 5:1544 | home | DONE | 2026-12-02 21:50 JST | T11,T12,T100,O-032 | 402×874。O-032でフレーム・reactionを再確認。74%表示。header 5:1546、プロフィール行5:1570、キャラクターset 1:3600。 |
 | home-slideup | ホーム（記録シート展開） | home | AGENTS | 5:1278 | home/scroll-up | CHANGED | 2026-12-01 08:17 JST | T81 | 402×874。今日の記録・やることリスト・デバイス別記録が見える展開状態 |
 | records | 記録（週表示） | records | AGENTS | 5:2739 | detail_week | DONE | 2026-12-01 09:03 JST | T17,T18 | 402×874。週グラフ・比較値・助言・デバイスsheet。Figma screenshot `docs/figma-shots/records.png`。展開状態18:3751 |
-| records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-01 20:38 JST | T17,T18,T100,T103 | 402×874。6:00–0:00日グラフ・助言・デバイスsheet。rootはpt-[62px]。展開状態5:2395 |
-| records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-01 09:03 JST | T18 | 402×874。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
-| records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | CHANGED | 2026-12-02 04:18 JST | T18,T107 | 402×874。Mira 268/298分、タブレット31/32分、スマホ52/83分。下部ナビと今日のログまで表示。全体率74/75%と両立するためseed合計はprofiles別に変更（T107記録参照）。 |
+| records-day | 記録（日表示） | records | main | 5:1806 | detail_day | DONE | 2026-12-02 21:50 JST | T17,T18,T100,T103 | 402×874。O-032でフレームを再確認。6:00–0:00日グラフ・助言・デバイスsheet。rootはpt-[62px]。展開状態5:2395 |
+| records-week-scroll | 記録（週表示・展開） | records | AGENTS | 18:3751 | detail_week_scroll-up | DONE | 2026-12-02 21:50 JST | T18,O-032 | 402×874。O-032でフレームを再確認。端末別の利用時間・今日のログまで表示。Figma screenshot `docs/figma-shots/records-week-expanded.png` |
+| records-day-scroll | 記録（日表示・展開） | records | AGENTS | 5:2395 | detail_day_scroll-up | CHANGED | 2026-12-02 21:50 JST | T18,T107,O-032 | 402×874。O-032でフレームを再確認。Mira 268/298分、タブレット31/32分、スマホ52/83分。下部ナビと今日のログまで表示。 |
 | records-device | デバイス別の詳細記録 | records | 旧PF (33459:22) | 35443:98698 | 02_detail_day | PF_REF | 2026-12-01 06:37 JST | T18 | 独立画面は新Figmaに無し。PFの記録画面を参照 |
-| medication | 目薬（月カレンダー） | medication | main | 18:4742 | calender | READY | 2026-12-01 19:29 JST | T13,T14,T16,T100 | 402×874。T100で最新contextとスクリーンショットを再確認。ゆき表示の画面にジクアスLXのデモ表示があり、persona別seedと矛盾。表示データはseedを正とする |
-| medication-expanded | 目薬（詳細展開） | medication | AGENTS | 18:6699 | calender | READY | 2026-12-01 09:44 JST | T13,T14,T16 | 402×874。月カレンダー下部に今日の点眼・使用中の目薬・残量・オンライン診療導線 |
+| medication | 目薬（月カレンダー） | medication | main | 18:4742 | calender | READY | 2026-12-02 21:50 JST | T13,T14,T16,T100,O-032 | 402×874。O-032でフレーム・reactionを再確認。T100で最新contextとスクリーンショットを再確認。 |
+| medication-expanded | 目薬（詳細展開） | medication | AGENTS | 18:6699 | calender | READY | 2026-12-02 21:50 JST | T13,T14,T16,O-032 | 402×874。O-032でフレームを再確認。月カレンダー下部に今日の点眼・使用中の目薬・残量・オンライン診療導線 |
 | medication-year | 目薬 年カレンダー | medication | 旧PF (33459:22) | 35448:116743 | calender | PF_REF | 2026-12-01 09:57 JST | T15 | 新Figmaに独立フレームは無いが、プロトタイプで18:4742から「年」切替を確認。12か月ヒートマップの挙動は確認できたため、細部の見た目はPF年カレンダーを参照 |
 | medication-settings | 点眼設定 | medication | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T26 | 専用PFフレーム未特定。AGENTS §8から最小構成を推定 |
-| consultation | 診察 | consultation | main | 20:11289 | hospital | CHANGED | 2026-12-02 04:18 JST | T19–T21,T100,T107 | 402×874。header y=62 h=80、見出し下端y=118、中央カード上端y=142（gap24px）。新frame `93:1080`（hospital、402×1480）はゆき（Figma表示名：松下 雪）の質問・過去メモが入力済み。あき用の別vision/appointment値は見当たらず、AGENTS §9どおり追加しない。 |
+| consultation | 診察 | consultation | main | 20:11289 | hospital | CHANGED | 2026-12-02 21:50 JST | T19–T21,T100,T107,O-032 | 402×874。O-032でフレーム・reactionを再確認。header y=62 h=80、中央カード上端y=142。展開 `93:1080` は402×1480。 |
 | consultation-notes | 聞きたいことの追加・編集 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T21 | 専用画面なし。診察PFの部品・トークンを参照 |
 | appointment | 診察予約・確認・変更 | consultation | 旧PF (33459:22) | 35443:93525 | 04_hospital | PF_REF | 2026-12-01 06:37 JST | T25 | 専用画面なし。診察PF内の予約カードを参照 |
-| vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
-| vision-history-expanded | 視力の推移（履歴展開） | consultation | AGENTS | 20:10406 | hospital_eyesight | READY | 2026-12-01 09:44 JST | T22 | 402×874。過去4件の検査履歴を表示 |
+| vision-history | 視力の推移 | consultation | AGENTS | 20:9981 | hospital_eyesight | READY | 2026-12-02 21:50 JST | T22,O-032 | 402×874。O-032でフレーム・reactionを再確認。グラフ＋検査履歴。将来年齢10–11歳の目盛りに値を描かないこと |
+| vision-history-expanded | 視力の推移（履歴展開） | consultation | AGENTS | 20:10406 | hospital_eyesight | READY | 2026-12-02 21:50 JST | T22,O-032 | 402×874。O-032でフレーム・reactionを再確認。過去4件の検査履歴を表示 |
 | vision-detail | 検査結果の詳細 | consultation | AGENTS §8 | | | PF_REF | 2026-12-01 06:37 JST | T22 | 専用フレーム未特定。AGENTS §8から推定 |
-| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | DONE | 2026-12-01 | T23 | 402×874。Figmaの背景・サンプル報告書素材を使用し、デモ読み取りを明示 |
-| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | DONE | 2026-12-01 | T24 | 402×874。報告書に基づくToDo 2件を選択。点眼設定案内を追加 |
+| scan-camera | 受診報告書スキャン | consultation | AGENTS | 20:14226 | scan_step01 | DONE | 2026-12-02 21:50 JST | T23,O-032 | 402×874。O-032でフレーム・reactionを再確認。Figmaの背景・サンプル報告書素材を使用。 |
+| scan-result | 読み取り結果の確認 | consultation | AGENTS | 20:14251 | scan_step02 | DONE | 2026-12-02 21:50 JST | T24,O-032 | 402×874。O-032でフレーム・reactionを再確認。報告書に基づくToDo 2件、点眼設定案内あり。 |
+
+### O-032 motion reactions（2026-12-02 21:50 JST）
+
+正本の`main`ページで反応を持つ子レイヤーを読み取り専用で確認。以下は`SMART_ANIMATE` / `CUSTOM_SPRING`（mass 1、stiffness 300、damping 35）、duration `0.6455606818s`（約645.56ms）。T92のM03は、該当遷移にreactionがある場合はこの値を優先する。
+
+| Source node | 遷移先 | 関連するアプリ画面 | Trigger |
+|---|---|---|---|
+| `5:1553` | `20:14226` | home → scan-camera | `ON_CLICK` |
+| `20:11299` | `20:14226` | consultation → scan-camera | `ON_CLICK` |
+| `20:11396` | `20:9981` | consultation → vision-history | `ON_CLICK` |
+| `20:10208` | `20:11289` | vision-history → consultation | `ON_CLICK` |
+| `20:14248` | `20:14251` | scan-camera → scan-result | `ON_CLICK` |
+| `20:14241` | `5:1544` | scan-camera → home | `ON_CLICK` |
+| `20:14253` | `20:14226` | scan-result → scan-camera | `ON_CLICK` |
+| `20:14810` | `20:11289` | scan-result → consultation | `ON_CLICK` |
+
+`appointment-edit`、`appointment-online`、`medication-settings`、`vision-detail`には新Figmaの遷移元・遷移先フレームが無いため、承認済みの`docs/motion-spec.md` M03（400ms、ease-out）を使う。旧PFの`35443:93525`にも予約画面への画面遷移reactionは無く、既存の3件は診察券等の状態切替（300ms、ease-in-out）。
 
 タブの正式名称はFigmaに従う（上の「ホーム・記録・目薬・診察」は仮）。
 
