@@ -180,6 +180,10 @@ for (const viewport of viewports) {
     test('T2 記録期間の4ラベルで文字インクの上下余白差が1px以内（Noto / IPA）', async ({ page }, testInfo) => {
       await openFreshApp(page)
       await selectTab(page, '記録')
+      const textBoxSupport = await page.evaluate(() => ({
+        textBoxTrim: CSS.supports('text-box-trim', 'trim-both'),
+        ideographicEdge: CSS.supports('text-box-edge', 'ideographic'),
+      }))
 
       const radios = page.locator('[aria-label="記録期間"] [role="radio"]')
       await expect(radios).toHaveCount(4)
@@ -213,12 +217,12 @@ for (const viewport of viewports) {
         }
       }
 
+      console.log(`O-043 T2 support ${viewport.name} ${JSON.stringify(textBoxSupport)}`)
       console.log(`O-043 T2 ${viewport.name} ${JSON.stringify(metrics)}`)
       await testInfo.attach('T2-segment-pixel-ink-margins.json', { body: JSON.stringify(metrics, null, 2), contentType: 'application/json' })
-      for (const metric of metrics) {
-        expect(metric.difference, `${metric.font} ${metric.label}: 上 ${metric.top}px / 下 ${metric.bottom}px / 差 ${metric.difference}px`)
-          .toBeLessThanOrEqual(1)
-      }
+      await testInfo.attach('T2-text-box-support.json', { body: JSON.stringify(textBoxSupport, null, 2), contentType: 'application/json' })
+      const failures = metrics.filter((metric) => metric.difference > 1)
+      expect(failures, `文字インクの上下差が1pxを超えています: ${JSON.stringify(failures)}`).toEqual([])
     })
 
     test('T3 折りたたみ時に画面下端左側がシートに覆われる', async ({ page }, testInfo) => {
