@@ -25,6 +25,11 @@ function App() {
   const switchTab = useMiraStore((state) => state.switchTab)
   const pushScreen = useMiraStore((state) => state.pushScreen)
   const [appScale, setAppScale] = useState(1)
+  const browserCanvasBackground = tab === 'consultation'
+    ? 'linear-gradient(112deg, #1d175e 0%, #292275 100%)'
+    : tab === 'medication'
+      ? 'linear-gradient(145deg, #775afa 0%, #748af8 54%, #86a4f4 100%)'
+      : `#7565fb url("${homeBackground}") center / cover no-repeat`
 
   useLayoutEffect(() => {
     const updateScale = () => {
@@ -36,6 +41,20 @@ function App() {
     window.addEventListener('resize', updateScale)
     return () => window.removeEventListener('resize', updateScale)
   }, [])
+
+  useLayoutEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+    const previousHtmlBackground = html.style.background
+    const previousBodyBackground = body.style.background
+    html.style.background = browserCanvasBackground
+    body.style.background = browserCanvasBackground
+
+    return () => {
+      html.style.background = previousHtmlBackground
+      body.style.background = previousBodyBackground
+    }
+  }, [browserCanvasBackground])
 
   return (
     <div className="appViewport" style={{ '--app-scale': appScale } as CSSProperties}>
