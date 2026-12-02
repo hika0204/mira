@@ -1,6 +1,6 @@
 .navigation {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
   right: 50%;
   bottom: calc(34px + env(safe-area-inset-bottom, 0px));
   width: 276px;

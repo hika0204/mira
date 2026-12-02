@@ -22,6 +22,10 @@
   transition: opacity var(--mira-dur-base) ease, transform var(--mira-dur-base) var(--mira-ease-inout);
 }
 
+.expanded .pageHeader {
+  z-index: 0;
+}
+
 .page > .mira-top-glass {
   z-index: 2;
 }

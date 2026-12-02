@@ -83,7 +83,8 @@ body {
 }
 
 .homeScroll:has([data-stage='raised']) {
-  z-index: 1;
+  /* The raised sheet must cover the app header while the floating tab bar remains above it. */
+  z-index: 4;
 }
 
 .homeScroll > section:first-child {

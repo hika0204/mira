@@ -61,6 +61,11 @@
   scrollbar-width: none;
 }
 
+.recordsContent:has([data-expanded='true']) {
+  /* Raise the panel's stacking context above the profile header while expanded. */
+  z-index: 3;
+}
+
 .recordsContent::-webkit-scrollbar {
   display: none;
 }
