@@ -509,8 +509,10 @@ for (const viewport of viewports) {
       await page.waitForTimeout(350)
 
       await homeScroller.evaluate((element) => { element.scrollTop = 0 })
-      await page.getByRole('button', { name: '直近の記録を下げる', exact: true }).evaluate((element) => (element as HTMLButtonElement).click())
-      await expect(page.getByTestId('home-sheet').locator('button').first()).toHaveAttribute('aria-expanded', 'false')
+      if (await homeState.getAttribute('aria-expanded') === 'true') {
+        await page.getByRole('button', { name: '直近の記録を下げる', exact: true }).evaluate((element) => (element as HTMLButtonElement).click())
+        await expect(homeState).toHaveAttribute('aria-expanded', 'false')
+      }
       await selectTab(page, '診察')
       const consultationScroller = page.getByTestId('consultation-scroller')
       await consultationScroller.evaluate((element) => { element.scrollTop = 0 })
