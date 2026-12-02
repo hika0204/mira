@@ -8,3 +8,7 @@ dist
 # 並行開発のロック・連絡（docs/parallel-dev.md）
 /.agent-locks/
 /.agent-handoff/
+
+# Playwright
+/test-results/
+/playwright-report/
