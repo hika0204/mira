@@ -120,11 +120,50 @@ async function selectTab(page: Page, tab: typeof tabs[number]) {
   await page.getByRole('tab', { name: tab, exact: true }).click()
 }
 
+async function openFreshAppWithToolbar(page: Page) {
+  await page.addInitScript(() => {
+    const visualViewport = window.visualViewport
+    if (!visualViewport) throw new Error('WebKit の visualViewport がありません')
+
+    try {
+      Object.defineProperty(visualViewport, 'height', {
+        configurable: true,
+        get: () => window.innerHeight - 133,
+      })
+    } catch {
+      const simulatedViewport = new EventTarget() as EventTarget & { height: number; offsetTop: number }
+      Object.defineProperties(simulatedViewport, {
+        height: { configurable: true, get: () => window.innerHeight - 133 },
+        offsetTop: { configurable: true, get: () => 0 },
+      })
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: simulatedViewport })
+    }
+  })
+  await page.route('**/use.typekit.net/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
+  await page.goto('./')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(page.getByRole('tablist').first()).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.innerHeight - (window.visualViewport?.height ?? window.innerHeight))).toBe(133)
+}
+
+async function scrollToBottomWithNavigationVisible(scroller: ReturnType<Page['getByTestId']>, nav: ReturnType<Page['locator']>) {
+  const scrollArea = await scroller.evaluateHandle((element) => element.closest('.homeScroll') ?? element.closest('.appShell'))
+  // Keep the nav shown while measuring end-of-content spacing; T5 separately tests real hide/show scrolls.
+  await scrollArea.evaluate((element) => { (element as HTMLElement).dataset.sheetDragging = 'true' })
+  await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => scroller.evaluate((element) =>
+    Math.abs(element.scrollHeight - element.clientHeight - element.scrollTop),
+  )).toBeLessThanOrEqual(1)
+  await expect(nav).toHaveAttribute('data-hidden', 'false')
+  await scrollArea.evaluate((element) => { delete (element as HTMLElement).dataset.sheetDragging })
+}
+
 for (const viewport of viewports) {
   test.describe(`layout regressions ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } })
 
-    test('T1 最後のカードとナビの間隔が16〜240px', async ({ page }, testInfo) => {
+    test('T1 最後のカードとナビの間隔が24〜240px', async ({ page }, testInfo) => {
       await openFreshApp(page)
       const measurements: Array<{ viewport: string; tab: string; gap: number; lastElement: string }> = []
 
@@ -148,10 +187,8 @@ for (const viewport of viewports) {
 
         const scroller = page.getByTestId(target.scrollerId)
         await expect(scroller).toBeVisible()
-        await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
-        await expect.poll(async () => scroller.evaluate((element) =>
-          Math.abs(element.scrollHeight - element.clientHeight - element.scrollTop),
-        )).toBeLessThanOrEqual(1)
+        const nav = page.locator('nav[aria-label="メインナビゲーション"]')
+        await scrollToBottomWithNavigationVisible(scroller, nav)
 
         const lastContent = target.tab === '診察'
           ? page.getByTestId('consultation-content').locator(':scope > *').last()
@@ -169,7 +206,7 @@ for (const viewport of viewports) {
           return `${element.tagName.toLowerCase()}${nodeId ? `[data-node-id="${nodeId}"]` : ''}`
         })
         measurements.push({ viewport: viewport.name, tab: target.tab, gap: Number(gap.toFixed(2)), lastElement })
-        expect(gap, `${target.tab}: 最後のカード下端とナビ上端の間隔 (${gap.toFixed(2)}px)`).toBeGreaterThanOrEqual(16)
+        expect(gap, `${target.tab}: 最後のカード下端とナビ上端の間隔 (${gap.toFixed(2)}px)`).toBeGreaterThanOrEqual(24)
         expect(gap, `${target.tab}: 余白の上限 (${gap.toFixed(2)}px)`).toBeLessThanOrEqual(240)
       }
 
@@ -261,6 +298,182 @@ for (const viewport of viewports) {
 
       console.log(`O-031 T3 ${viewport.name} ${JSON.stringify(measurements)}`)
       await testInfo.attach('T3-collapsed-sheet-hits.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
+    })
+  })
+}
+
+for (const viewport of viewports) {
+  test.describe(`navigation regressions ${viewport.name}`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } })
+
+    test('T4 Safari toolbar を差し引いたナビ上端から24px以上あける', async ({ page }, testInfo) => {
+      await openFreshAppWithToolbar(page)
+      const measurements: Array<{ viewport: string; tab: string; gap: number; scrollBottom: number; visibleBottom: number; obscuredBottom: number }> = []
+      const targets = [
+        { tab: 'ホーム', sheetId: 'home-sheet', scrollerId: 'home-scroller', handle: '直近の記録を引き上げる' },
+        { tab: '記録', sheetId: 'records-sheet', scrollerId: 'records-scroller', handle: 'デバイス別の記録を広げる' },
+        { tab: '目薬', sheetId: 'medication-sheet', scrollerId: 'medication-scroller', handle: '点眼詳細を開く' },
+        { tab: '診察', sheetId: 'consultation-scroller', scrollerId: 'consultation-scroller' },
+      ] as const
+
+      for (const target of targets) {
+        await selectTab(page, target.tab)
+
+        if ('handle' in target) {
+          const handle = page.getByRole('button', { name: target.handle, exact: true })
+          await handle.evaluate((element) => (element as HTMLButtonElement).click())
+          await expect(page.getByTestId(target.sheetId).locator('button').first()).toHaveAttribute('aria-expanded', 'true')
+          await page.waitForTimeout(350)
+        }
+
+        const scroller = page.getByTestId(target.scrollerId)
+        const nav = page.locator('nav[aria-label="メインナビゲーション"]')
+        await expect(scroller).toBeVisible()
+        await scrollToBottomWithNavigationVisible(scroller, nav)
+
+        const lastContent = target.tab === '診察'
+          ? page.getByTestId('consultation-content').locator(':scope > *').last()
+          : scroller.locator(':scope > *').last()
+        const [lastBox, navBox, viewportMetrics] = await Promise.all([
+          lastContent.boundingBox(),
+          nav.boundingBox(),
+          page.evaluate((testId) => {
+            const scrollArea = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+            const visibleBottom = window.visualViewport
+              ? window.visualViewport.offsetTop + window.visualViewport.height
+              : window.innerHeight
+            return {
+              visibleBottom,
+              scrollBottom: scrollArea?.getBoundingClientRect().bottom ?? 0,
+              obscuredBottom: Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mira-obscured-bottom')) || 0,
+            }
+          }, target.scrollerId),
+        ])
+        expect(lastBox, `${target.tab}: 最後のカード`).not.toBeNull()
+        expect(navBox, `${target.tab}: ナビ`).not.toBeNull()
+        const gap = navBox!.y - (lastBox!.y + lastBox!.height)
+        measurements.push({
+          viewport: viewport.name,
+          tab: target.tab,
+          gap: Number(gap.toFixed(2)),
+          scrollBottom: Number(viewportMetrics.scrollBottom.toFixed(2)),
+          visibleBottom: Number(viewportMetrics.visibleBottom.toFixed(2)),
+          obscuredBottom: Number(viewportMetrics.obscuredBottom.toFixed(2)),
+        })
+        expect(viewportMetrics.visibleBottom).toBe(viewport.height - 133)
+        expect(viewportMetrics.obscuredBottom).toBeGreaterThanOrEqual(132)
+        expect(gap, `${target.tab}: 最後のカード下端とナビ上端の間隔 (${gap.toFixed(2)}px)`).toBeGreaterThanOrEqual(24)
+      }
+
+      console.log(`O-042 T4 ${viewport.name} ${JSON.stringify(measurements)}`)
+      await testInfo.attach('T4-safari-toolbar-clearance.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
+    })
+
+    test('T5 スクロール方向でナビを隠す・出す', async ({ page }) => {
+      await openFreshApp(page)
+      const nav = page.locator('nav[aria-label="メインナビゲーション"]')
+      const targets = [
+        { tab: 'ホーム', sheetId: 'home-sheet', scrollerId: 'home-scroller', handle: '直近の記録を引き上げる' },
+        { tab: '記録', sheetId: 'records-sheet', scrollerId: 'records-scroller', handle: 'デバイス別の記録を広げる' },
+        { tab: '目薬', sheetId: 'medication-sheet', scrollerId: 'medication-scroller', handle: '点眼詳細を開く' },
+        { tab: '診察', sheetId: 'consultation-scroller', scrollerId: 'consultation-scroller' },
+      ] as const
+
+      await expect(nav).toBeVisible()
+      await expect(nav).toHaveAttribute('data-hidden', 'false')
+
+      for (const target of targets) {
+        await selectTab(page, target.tab)
+        if ('handle' in target) {
+          const handle = page.getByRole('button', { name: target.handle, exact: true })
+          await handle.evaluate((element) => (element as HTMLButtonElement).click())
+          await expect(page.getByTestId(target.sheetId).locator('button').first()).toHaveAttribute('aria-expanded', 'true')
+          await page.waitForTimeout(350)
+        }
+
+        const scroller = page.getByTestId(target.scrollerId)
+        await scroller.evaluate((element) => { element.scrollTop = 0 })
+        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
+        await expect(nav).toHaveAttribute('data-hidden', 'false')
+
+        await scroller.evaluate((element) => { element.scrollTop = 7 })
+        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(7)
+        await expect(nav).toHaveAttribute('data-hidden', 'false')
+
+        await scroller.evaluate((element) => { element.scrollTop = 8 })
+        await expect(nav).toHaveAttribute('data-hidden', 'true')
+        await expect(nav).toHaveAttribute('aria-hidden', 'true')
+        await expect(nav).toHaveAttribute('inert', '')
+        await expect.poll(async () => {
+          const [box, visibleBottom] = await Promise.all([
+            nav.boundingBox(),
+            page.evaluate(() => (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight)),
+          ])
+          return (box?.y ?? 0) - visibleBottom
+        }).toBeGreaterThanOrEqual(0)
+
+        await scroller.evaluate((element) => { element.scrollTop = 200 })
+        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(200)
+        await expect(nav).toHaveAttribute('data-hidden', 'true')
+        await scroller.evaluate((element) => { element.scrollTop = 150 })
+        await expect(nav).toHaveAttribute('data-hidden', 'false')
+        await expect(nav).toHaveAttribute('aria-hidden', 'false')
+        await expect(nav).not.toHaveAttribute('inert', '')
+
+        const [shownBox, visibleBounds] = await Promise.all([
+          nav.boundingBox(),
+          page.evaluate(() => ({
+            top: window.visualViewport?.offsetTop ?? 0,
+            bottom: (window.visualViewport?.offsetTop ?? 0) + (window.visualViewport?.height ?? window.innerHeight),
+          })),
+        ])
+        expect(shownBox!.y).toBeGreaterThanOrEqual(visibleBounds.top)
+        expect(shownBox!.y + shownBox!.height).toBeLessThanOrEqual(visibleBounds.bottom)
+        await scroller.evaluate((element) => { element.scrollTop = 0 })
+        await expect(nav).toHaveAttribute('data-hidden', 'false')
+      }
+
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await selectTab(page, 'ホーム')
+      const homeScroller = page.getByTestId('home-scroller')
+      const homeHandle = page.getByRole('button', { name: '直近の記録を引き上げる', exact: true })
+      await homeHandle.evaluate((element) => (element as HTMLButtonElement).click())
+      await expect(page.getByTestId('home-sheet').locator('button').first()).toHaveAttribute('aria-expanded', 'true')
+      await homeScroller.evaluate((element) => { element.scrollTop = 0 })
+      const shownBeforeReducedMotion = await nav.boundingBox()
+      await homeScroller.evaluate((element) => { element.scrollTop = 200 })
+      await expect(nav).toHaveAttribute('data-hidden', 'true')
+      await expect(nav).toHaveCSS('visibility', 'hidden')
+      const hiddenReducedMotionBox = await nav.boundingBox()
+      expect(hiddenReducedMotionBox!.y).toBeCloseTo(shownBeforeReducedMotion!.y, 1)
+      await homeScroller.evaluate((element) => { element.scrollTop = 150 })
+      await expect(nav).toHaveAttribute('data-hidden', 'false')
+      await expect(nav).toHaveCSS('visibility', 'visible')
+
+      await homeScroller.evaluate((element) => { element.scrollTop = 0 })
+      await expect(nav).toHaveAttribute('data-hidden', 'false')
+      const dragHandle = page.getByRole('button', { name: '直近の記録を下げる', exact: true })
+      const dragHandleBox = await dragHandle.boundingBox()
+      await page.mouse.move(dragHandleBox!.x + dragHandleBox!.width / 2, dragHandleBox!.y + dragHandleBox!.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(dragHandleBox!.x + dragHandleBox!.width / 2, dragHandleBox!.y + dragHandleBox!.height / 2 + 20, { steps: 2 })
+      await expect(page.locator('.homeScroll')).toHaveAttribute('data-sheet-dragging', 'true')
+      await homeScroller.evaluate((element) => { element.scrollTop = 200 })
+      await expect(nav).toHaveAttribute('data-hidden', 'false')
+      await page.mouse.up()
+      await expect(page.locator('.homeScroll')).not.toHaveAttribute('data-sheet-dragging', 'true')
+      await page.waitForTimeout(350)
+
+      await homeScroller.evaluate((element) => { element.scrollTop = 0 })
+      await page.getByRole('button', { name: '直近の記録を下げる', exact: true }).evaluate((element) => (element as HTMLButtonElement).click())
+      await expect(page.getByTestId('home-sheet').locator('button').first()).toHaveAttribute('aria-expanded', 'false')
+      await selectTab(page, '診察')
+      const consultationScroller = page.getByTestId('consultation-scroller')
+      await consultationScroller.evaluate((element) => { element.scrollTop = 0 })
+      await page.getByRole('button', { name: '受診報告書をスキャン', exact: true }).click()
+      await expect(page.locator('[data-route-layer="subscreen"][data-route-id="scan-camera"]')).toBeVisible()
+      await consultationScroller.evaluate((element) => { element.scrollTop = 200 })
+      await expect(nav).toHaveAttribute('data-hidden', 'false')
     })
   })
 }

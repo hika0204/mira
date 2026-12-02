@@ -6,6 +6,12 @@
   width: 276px;
   height: 72px;
   transform: translateX(50%);
+  transition: transform var(--mira-dur-base) var(--mira-ease-inout);
+}
+
+.hidden {
+  transform: translate(50%, calc(107px + env(safe-area-inset-bottom, 0px)));
+  pointer-events: none;
 }
 
 @media (max-width: 599px) {
@@ -13,6 +19,17 @@
     position: fixed;
     top: calc(var(--mira-visible-viewport-bottom, 100dvh) - 34px - env(safe-area-inset-bottom, 0px) - 72px);
     bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation {
+    transition: none;
+  }
+
+  .hidden {
+    visibility: hidden;
+    transform: translateX(50%);
   }
 }
 

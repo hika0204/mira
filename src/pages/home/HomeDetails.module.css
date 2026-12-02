@@ -31,7 +31,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 32px 16px calc(130px + env(safe-area-inset-bottom, 0px));
+  padding: 32px 16px calc(130px + env(safe-area-inset-bottom, 0px) + var(--mira-obscured-bottom, 0px));
   overflow-x: hidden;
   overflow-y: hidden;
   overscroll-behavior: contain;
