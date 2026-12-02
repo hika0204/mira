@@ -190,7 +190,7 @@ export function MedicationPage() {
   const onTouchCancel = () => { touchStart.current = null }
 
   return (
-    <main className={`${styles.page} ${expanded ? styles.expanded : ''}`} data-node-id="18:4742" data-screen="medication">
+    <main className={`${styles.page} ${expanded ? styles.expanded : ''}`} data-node-id={expanded ? '18:6699' : '18:4742'} data-screen="medication">
       <div className="mira-top-glass" aria-hidden="true" />
       <div className={styles.pageHeader}>
         <h1>目薬</h1>
@@ -198,12 +198,13 @@ export function MedicationPage() {
       </div>
 
       <section className={`${styles.calendarSection} ${view === 'year' ? styles.yearView : ''}`} aria-label="点眼カレンダー">
-        <div className={styles.calendarHeading}>
-          <div className={styles.periodTitle}>
+        <div className={styles.calendarHeading} data-node-id="20:8127">
+          <div className={styles.periodTitle} data-node-id="20:8128">
             {view === 'month' ? <><strong>{visibleMonth.month}月</strong><span>{visibleMonth.year}</span></> : <><strong>{visibleMonth.year}年</strong></>}
           </div>
           <SegmentedControl
             className={styles.segmentedControl}
+            data-node-id="20:8134"
             aria-label="カレンダー表示"
             items={[{ value: 'month', label: '月' }, { value: 'year', label: '年' }]}
             value={view}
@@ -216,34 +217,36 @@ export function MedicationPage() {
 
         {view === 'month' ? (
           <div className={styles.monthCalendar} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={onTouchCancel}>
-            <div className={styles.weekdays} aria-hidden="true">
-              {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
-            </div>
-            <div className={styles.monthGridViewport} style={{ '--week-offset': dateGridWeekOffset(visibleMonth), '--week-count': cells.length / 7, '--expanded-offset': `${expandedWeek * 56}px` } as CSSProperties}>
-              <div className={`${styles.monthGrid} ${slideDirection ? styles[slideDirection === 'next' ? 'slideNext' : 'slidePrev'] : ''}`} key={`${visibleMonth.year}-${visibleMonth.month}`}>
-              {cells.map((cell) => {
-                const status = calendarDateStatus(profileId, cell.date)
-                const isFuture = cell.date > today
-                return (
-                  <button
-                    key={cell.date}
-                    type="button"
-                    className={`${styles.dayCell} ${!cell.inMonth ? styles.outsideMonth : ''} ${isFuture ? styles.futureDate : ''}`}
-                    aria-label={`${cell.date}、${status.taken}回完了、${status.planned}回予定`}
-                    aria-pressed={selectedDate === cell.date}
-                    onClick={() => {
-                      setSelectedDate(cell.date)
-                      if (!cell.inMonth) {
-                        setSlideDirection(cell.date < dateKey(visibleMonth.year, visibleMonth.month, 1) ? 'prev' : 'next')
-                        const [year, month] = cell.date.split('-').map(Number)
-                        setVisibleMonth({ year, month })
-                      }
-                    }}
-                  >
-                    <DoseRing status={status} size={40} selected={selectedDate === cell.date} animate={completedAnimation && selectedDate === cell.date} centerLabel={String(cell.day)} label={`${cell.day}日 ${status.taken}/${status.planned}回`} />
-                  </button>
-                )
-              })}
+            <div className={styles.monthCalendarDays} data-node-id="20:8140">
+              <div className={styles.weekdays} data-node-id="20:8141" aria-hidden="true">
+                {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
+              </div>
+              <div className={styles.monthGridViewport} style={{ '--week-offset': dateGridWeekOffset(visibleMonth), '--week-count': cells.length / 7, '--expanded-offset': `${expandedWeek * 56}px` } as CSSProperties}>
+                <div className={`${styles.monthGrid} ${slideDirection ? styles[slideDirection === 'next' ? 'slideNext' : 'slidePrev'] : ''}`} key={`${visibleMonth.year}-${visibleMonth.month}`}>
+                  {cells.map((cell) => {
+                    const status = calendarDateStatus(profileId, cell.date)
+                    const isFuture = cell.date > today
+                    return (
+                      <button
+                        key={cell.date}
+                        type="button"
+                        className={`${styles.dayCell} ${!cell.inMonth ? styles.outsideMonth : ''} ${isFuture ? styles.futureDate : ''}`}
+                        aria-label={`${cell.date}、${status.taken}回完了、${status.planned}回予定`}
+                        aria-pressed={selectedDate === cell.date}
+                        onClick={() => {
+                          setSelectedDate(cell.date)
+                          if (!cell.inMonth) {
+                            setSlideDirection(cell.date < dateKey(visibleMonth.year, visibleMonth.month, 1) ? 'prev' : 'next')
+                            const [year, month] = cell.date.split('-').map(Number)
+                            setVisibleMonth({ year, month })
+                          }
+                        }}
+                      >
+                        <DoseRing status={status} size={40} selected={selectedDate === cell.date} animate={completedAnimation && selectedDate === cell.date} centerLabel={String(cell.day)} label={`${cell.day}日 ${status.taken}/${status.planned}回`} />
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             </div>
             <div className={styles.monthControls} data-sheet-stop="medication-month">
@@ -311,16 +314,16 @@ export function MedicationPage() {
         </div>
       )}
 
-      <section ref={sheet.ref} style={sheet.style} className={`${styles.sheet} ${sheet.dragging ? styles.dragging : ''}`} data-node-id="18:6699" data-testid="medication-sheet" aria-label="点眼内容">
+      <section ref={sheet.ref} style={sheet.style} className={`${styles.sheet} ${sheet.dragging ? styles.dragging : ''}`} data-node-id={expanded ? '18:6782' : '18:5168'} data-testid="medication-sheet" aria-label="点眼内容">
         <button className={styles.sheetHandle} type="button" aria-label={expanded ? '点眼詳細を閉じる' : '点眼詳細を開く'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-          <span />
+          <span data-node-id={expanded ? '18:6825' : '18:5849'} />
         </button>
         <div className={styles.sheetScroll} ref={sheetScrollRef} data-testid="medication-scroller">
-          <div className={styles.sheetHeadingRow}>
+          <div className={styles.sheetHeadingRow} data-node-id={expanded ? '18:6784' : '18:5171'}>
             <h2>{activeDisplay}</h2>
             <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>
           </div>
-          <div className={styles.doseList}>
+          <div className={styles.doseList} data-node-id={expanded ? '18:6789' : '18:5176'}>
             {activeSchedules.flatMap((schedule) => [...doseSlotsOnDate(schedule, selectedDate)].sort((left, right) => {
               const takenOf = (slot: DoseSlot) => selectedStatus.slots.find((item) => item.scheduleId === schedule.id && item.slot === slot)?.taken ?? false
               // Figma: 未完了が上、完了は下で薄く表示
@@ -340,7 +343,7 @@ export function MedicationPage() {
                 >
                   <span className={styles.doseIcon}><Icon name="eye-drop" className={styles.doseDropIcon} /></span>
                   <span className={styles.doseCopy}>
-                    <strong>{DOSE_SLOT_LABEL[slot]}</strong>
+                    <strong>{slot === 'night' ? '夜の点眼' : DOSE_SLOT_LABEL[slot]}</strong>
                     <small>{DOSE_SLOT_TIME[slot]}</small>
                   </span>
                   <span className={`${styles.checkCircle} ${isTaken ? styles.checkDone : ''}`} aria-hidden="true">{isTaken && <CheckIcon />}</span>
@@ -350,49 +353,49 @@ export function MedicationPage() {
             {activeSchedules.length === 0 && <p className={styles.noDose}>この日は点眼設定がありません</p>}
           </div>
 
-          <div className={styles.productSection}>
+          <div className={styles.productSection} data-node-id={expanded ? '18:6794' : '18:5181'}>
             <div className={styles.sectionHeadingRow}>
               <h2>使用中の目薬</h2>
-              <span className={styles.detailText}>詳細を見る <Chevron direction="right" /></span>
+              <span className={styles.detailText}>詳しくみる <Chevron direction="right" /></span>
             </div>
-            <div className={styles.medicineCard}>
+            <div className={styles.medicineCard} data-node-id={expanded ? '18:6800' : '18:5187'}>
               {activeSchedules.map((schedule) => {
                 const medication = medicationsById.get(schedule.medicationId)
                 const isPlaceholderImage = medication?.image == null || medication.image === 'medications/medication-placeholder.svg'
                 const remaining = selectRemaining(schedule.id, state)
                 const percent = medication && remaining ? Math.max(0, Math.round((remaining.dropsLeft / medication.dropsPerBottle) * 100)) : 0
                 return (
-                  <article className={styles.medicineSummary} key={schedule.id}>
-                    <div className={styles.productImageWrap}>
+                  <article className={styles.medicineSummary} data-node-id={expanded ? '18:6801' : '18:5188'} key={schedule.id}>
+                    <div className={styles.productImageWrap} data-node-id={expanded ? '18:6802' : '18:5189'}>
                       <img
                         className={isPlaceholderImage ? styles.placeholderImage : styles.productImage}
                         src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`}
                         alt={isPlaceholderImage ? '目薬の商品画像（仮）' : `${medication.name}の商品画像`}
                       />
                     </div>
-                    <div className={styles.medicineInfo}>
+                    <div className={styles.medicineInfo} data-node-id={expanded ? '18:6803' : '18:5190'}>
                       <h3>{medication?.name ?? '目薬'}</h3>
                       {profileId === 'aki' && <small>参天製薬</small>}
                       <p>1日{schedule.timesPerDay}回・1回{schedule.dropsPerDose}滴</p>
-                      <div className={styles.remainingRow}>
+                      <div className={styles.remainingRow} data-node-id={expanded ? '18:6809' : '18:5196'}>
                         <strong>残り<RemainingDays scheduleId={schedule.id} days={remaining?.daysLeft ?? 0} />日分ほど</strong>
                         <RemainingPercent scheduleId={schedule.id} percent={percent} />
                       </div>
-                      <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+                      <div className={styles.remainingTrack} data-node-id={expanded ? '18:6815' : '18:5202'} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                         <span style={{ width: `${percent}%` }} />
                       </div>
                     </div>
                   </article>
                 )
               })}
-              <div className={styles.appointmentAction}>
-              <button type="button" className={styles.onlineLink} onClick={() => state.pushScreen('appointment-online')}>
-                オンライン診療を予約
-              </button>
-              <p className={styles.deliveryNote}>
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h8.5V12H2zM10.5 7h3l2.5 2.5V12h-5.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><circle cx="5.5" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="13" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/></svg>
-                処方されたお薬は、ご自宅で受け取れます
-              </p>
+              <div className={styles.appointmentAction} data-node-id={expanded ? '18:6817' : '18:5204'}>
+                <button type="button" className={styles.onlineLink} data-node-id={expanded ? '18:6818' : '18:5205'} onClick={() => state.pushScreen('appointment-online')}>
+                  オンライン診療を予約
+                </button>
+                <p className={styles.deliveryNote} data-node-id={expanded ? '18:6820' : '18:5207'}>
+                  <svg width="24" height="24" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 4.5h8.5V12H2zM10.5 7h3l2.5 2.5V12h-5.5" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round"/><circle cx="5.5" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/><circle cx="13" cy="13" r="1.5" stroke="currentColor" strokeWidth="1.3"/></svg>
+                  処方されたお薬は、ご自宅で受け取れます
+                </p>
               </div>
             </div>
           </div>

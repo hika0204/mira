@@ -63,18 +63,20 @@
 
 .calendarHeading {
   display: flex;
-  height: 42px;
+  height: 37px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 28px;
+  transform: translateY(4px);
 }
 
 .periodTitle {
   display: flex;
   align-items: baseline;
   gap: 7px;
-  color: rgb(255 255 255 / 58%);
+  color: rgb(255 255 255 / 50%);
   font-family: var(--mira-font-family-display);
+  transform: translateY(-1.5px);
 }
 
 .periodTitle strong {
@@ -87,7 +89,7 @@
 
 .periodTitle span {
   font-size: 16px;
-  font-weight: var(--mira-weight-body);
+  font-weight: var(--mira-weight-strong);
 }
 
 .segmentedControl {
@@ -135,23 +137,31 @@
 .weekdays,
 .monthGrid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, 40px);
+  justify-content: space-between;
   justify-items: center;
 }
 
 .weekdays {
-  height: 33px;
-  padding-top: 8px;
+  height: 13px;
   align-items: start;
-  color: rgb(255 255 255 / 58%);
-  font-family: var(--mira-font-family-latin);
+  color: rgb(255 255 255 / 50%);
+  font-family: var(--mira-font-family-japanese);
   font-size: 13px;
   font-weight: var(--mira-weight-body);
   line-height: 1;
 }
 
+.monthCalendarDays {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .monthGrid {
-  row-gap: 8px;
+  align-items: center;
+  grid-auto-rows: 40px;
+  row-gap: 16px;
 }
 
 .slideNext {
@@ -191,11 +201,11 @@
 }
 
 .outsideMonth .dayNumber {
-  color: rgb(255 255 255 / 42%);
+  color: rgb(255 255 255 / 25%);
 }
 
 .futureDate .dayNumber {
-  color: rgb(255 255 255 / 74%);
+  color: #fff;
 }
 
 .dayNumber {
@@ -203,7 +213,8 @@
   z-index: 1;
   color: #fff;
   font-family: var(--mira-font-family-display);
-  font-size: 13px;
+  font-size: 13.333px;
+  letter-spacing: -0.4px;
   font-weight: var(--mira-weight-body);
   line-height: 1;
   pointer-events: none;
@@ -215,7 +226,7 @@
   height: 48px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 21px;
+  margin-top: 24px;
 }
 
 .monthControls > span,
@@ -358,7 +369,7 @@
   position: relative;
   display: grid;
   width: 100%;
-  height: 30px;
+  height: 24px;
   place-items: start center;
   padding: 8px 0 0;
   border: 0;
@@ -376,10 +387,10 @@
 }
 
 .sheetScroll {
-  height: calc(100% - 30px);
+  height: calc(100% - 24px);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 16px calc(130px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(128px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
@@ -401,30 +412,32 @@
 }
 
 .sheetHeadingRow {
-  min-height: 34px;
-  margin-bottom: 5px;
+  min-height: 20px;
+  margin-bottom: 12px;
 }
 
 .sheetHeadingRow h2,
 .sectionHeadingRow h2 {
   margin: 0;
   color: var(--mira-color-ink);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: var(--mira-weight-strong);
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
+  line-height: 1;
 }
 
 .settingsLink,
 .detailText {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
-  padding: 4px 0 4px 8px;
+  gap: 4px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: #7565fb;
   font-size: 13px;
   font-weight: var(--mira-weight-body);
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -493,19 +506,19 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .doseCopy strong {
   font-size: 16px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.2;
+  line-height: 1;
 }
 
 .doseCopy small {
   color: rgb(1 0 53 / 48%);
   font-family: var(--mira-font-family-latin);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -523,13 +536,13 @@
 
 .checkDone {
   border-color: #35c759;
-  background: rgb(53 199 89 / 7%);
+  background: rgb(53 199 89 / 10%);
   transform: scale(1.02);
 }
 
 .doseTaken .doseCopy,
 .doseTaken .doseIcon {
-  color: rgb(1 0 53 / 24%);
+  color: rgb(1 0 53 / 25%);
 }
 
 .doseTaken .doseIcon {
@@ -563,12 +576,12 @@
 }
 
 .productSection {
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
 .sectionHeadingRow {
-  min-height: 36px;
-  margin-bottom: 8px;
+  min-height: 20px;
+  margin-bottom: 16px;
 }
 
 .medicineCard {
@@ -634,62 +647,72 @@
   color: var(--mira-color-ink);
   font-size: 16px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.25;
+  letter-spacing: 0.48px;
+  line-height: 1;
 }
 
 .medicineInfo > small {
-  margin-top: 3px;
+  margin-top: 8px;
   color: rgb(1 0 53 / 55%);
   font-size: 13px;
+  line-height: 1;
 }
 
 .medicineInfo p {
-  margin: 5px 0 8px;
+  margin: 8px 0 16px;
   color: var(--mira-color-ink);
-  font-size: 14px;
-  line-height: 1.3;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.medicineInfo h3 + p {
+  margin-top: 29px;
 }
 
 .remainingRow {
   display: flex;
+  height: 23px;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
 .remainingRow strong {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: var(--mira-weight-strong);
+  line-height: 0.9;
   white-space: nowrap;
 }
 
 .remainingRow b {
   font-family: var(--mira-font-family-display);
-  font-size: 25px;
+  font-size: 32px;
   font-weight: var(--mira-weight-strong);
   letter-spacing: -0.04em;
+  line-height: 0.72;
 }
 
 .remainingRow span {
   color: #7565fb;
   font-family: var(--mira-font-family-display);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .remainingTrack {
   width: 100%;
   height: 8px;
   overflow: hidden;
-  margin-top: 2px;
+  margin-top: 8px;
   border-radius: 99px;
-  background: #e5e5ec;
+  background: rgb(1 0 53 / 10%);
 }
 
 .remainingTrack span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #7565fb, #b9b2ff);
+  background: linear-gradient(90deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%), #fff;
   transition: width var(--mira-dur-slow) var(--mira-ease-out);
 }
 
@@ -714,8 +737,9 @@
   box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
   line-height: 1;
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: var(--mira-weight-body);
+  letter-spacing: 0.48px;
   cursor: pointer;
 }
 
