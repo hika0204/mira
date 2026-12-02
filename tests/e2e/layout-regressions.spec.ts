@@ -175,6 +175,20 @@ async function waitForNavigationInViewport(nav: ReturnType<Page['locator']>) {
   })).toBe(true)
 }
 
+async function waitForViewportClearance(page: Page, scrollerTestId: string) {
+  await expect.poll(() => page.evaluate((testId) => {
+    const scroller = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+    const shell = document.querySelector<HTMLElement>('.appShell')
+    const viewport = window.visualViewport
+    const visibleBottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight
+    const shellBottom = shell?.getBoundingClientRect().bottom ?? visibleBottom
+    const scrollAreaBottom = Math.min(scroller?.getBoundingClientRect().bottom ?? shellBottom, shellBottom)
+    const expected = Math.max(0, scrollAreaBottom - visibleBottom)
+    const actual = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mira-obscured-bottom')) || 0
+    return Math.abs(actual - expected)
+  }, scrollerTestId)).toBeLessThanOrEqual(1)
+}
+
 async function restoreScrollAndNavigation(scroller: ReturnType<Page['getByTestId']>, nav: ReturnType<Page['locator']>, page: Page) {
   await scroller.evaluate((element) => { element.scrollTop = 0 })
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
@@ -355,6 +369,7 @@ for (const viewport of viewports) {
         const nav = page.locator('nav[aria-label="メインナビゲーション"]')
         await expect(scroller).toBeVisible()
         await scrollToBottomWithNavigationVisible(scroller, nav)
+        await waitForViewportClearance(page, target.scrollerId)
 
         const lastContent = target.tab === '診察'
           ? page.getByTestId('consultation-content').locator(':scope > *').last()
