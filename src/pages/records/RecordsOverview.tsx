@@ -359,6 +359,17 @@ export function RecordsDeviceDetails({
   onExpandedChange?: (expanded: boolean) => void
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const collapsedStop = (element: HTMLElement) => {
+    const contentStop = getSheetOffsetForProtectedBottom(element, "[data-node-id='5:2166']", 206, 691)
+    const appShell = element.closest<HTMLElement>('.appShell')
+    const statusBarHeight = Number.parseFloat(
+      appShell ? getComputedStyle(appShell).getPropertyValue('--mira-status-bar-height') : '',
+    ) || 0
+    // Keep the O-031 bottom hit target covered even when WebKit's text metrics
+    // place the chart labels lower than Chromium's on short screens.
+    const visibleStop = getSheetOffsetForFigmaTop(element, window.innerHeight - 53 + statusBarHeight)
+    return Math.min(contentStop, visibleStop)
+  }
   const sheet = useSheetDrag<HTMLDivElement>({
     expanded,
     onExpandedChange: onExpandedChange ?? ((next) => { if (next !== expanded) onToggleExpanded?.() }),
@@ -367,7 +378,7 @@ export function RecordsDeviceDetails({
       return {
         collapsed: window.innerHeight >= 800
           ? getSheetOffsetForFigmaTop(element, 691) // Figma 5:2211; app frame omits the 62px status bar
-          : getSheetOffsetForProtectedBottom(element, "[data-node-id='5:2166']", 206, 691), // Short viewports keep the O-031 protected-bottom stop.
+          : collapsedStop(element), // Short viewports keep the protected-content stop and at least 53px of sheet visible.
         expanded: getSheetOffsetForFigmaTop(element, period === 'week' ? 102 : 100), // Figma 18:3889 / 5:2522
       }
     },
