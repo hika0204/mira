@@ -244,47 +244,75 @@
 }
 
 .timelineTrack {
-  position: relative;
-  display: block;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
   width: 100%;
   height: 24px;
   overflow: hidden;
 }
 
 .timelineSegment {
-  position: absolute;
-  top: 0;
+  position: relative;
   display: block;
+  min-width: 0;
+  flex-shrink: 1;
   height: 24px;
+  overflow: hidden;
   border-radius: 4px;
 }
 
-.timelineGood {
+.timelineMeasured {
   background: linear-gradient(270deg, #7565fb 0%, rgb(117 101 251 / 50%) 100%), #fff;
   box-shadow: inset 0 0 5px rgb(255 255 255 / 50%);
 }
 
-.timelineTooClose {
-  background: var(--mira-color-orange, #ffa100);
+.timelineTooCloseBand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 1px;
+  background: #ffa100;
 }
 
 .timelineUnmeasured {
   background: rgb(1 0 53 / 25%);
 }
 
-.timelineFuture {
-  background: repeating-linear-gradient(90deg, rgb(1 0 53 / 20%) 0 2px, transparent 2px 6px);
+.timelineFuture { background: transparent; }
+
+.timelineFutureTrack {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  height: 24px;
 }
 
-.timelineEvent {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
+.timelineFutureMarker {
+  display: block;
   width: 2px;
-  background: var(--mira-color-orange, #ffa100);
-  transform: translateX(-50%);
+  height: 24px;
+  flex: none;
+  border-radius: 4px;
+  background: rgb(1 0 53 / 20%);
 }
+
+.durationText {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.durationText [data-duration-number] { font-size: 20px; line-height: 1; }
+.durationText [data-duration-unit] { font-size: 16px; line-height: 1; }
+.durationText [data-duration-unit='間'] { letter-spacing: 0.8px; }
+.durationText[data-duration-variant='summary'] [data-duration-number],
+.durationText[data-duration-variant='summary'] [data-duration-unit] {
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+.durationText[data-duration-variant='summary'] { display: inline; }
 
 :global(.homeScroll) [data-node-id='5:1570'] {
   opacity: calc(1 - var(--sheet-progress, 0));
@@ -619,23 +647,16 @@
 
 .deviceGoodTime {
   display: inline-flex;
-  height: 16px;
+  height: auto;
   align-items: baseline;
   flex: none;
   color: var(--mira-color-violet, #7565fb);
   font-family: var(--mira-font-family-latin, var(--mira-font-family-japanese, sans-serif));
   font-size: 20px;
   font-weight: var(--mira-weight-body);
-  line-height: 16px;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.6px;
   white-space: nowrap;
-}
-
-.deviceGoodTime small {
-  font-family: var(--mira-font-family-japanese, sans-serif);
-  font-size: 16px;
-  font-weight: var(--mira-weight-body);
-  letter-spacing: 0;
 }
 
 .deviceUsageBar {
@@ -645,7 +666,8 @@
   height: 8px;
   overflow: hidden;
   border-radius: 100px;
-  background: var(--mira-color-surface, #f6f7fb);
+  background-color: transparent;
+  background-image: none;
 }
 
 .deviceUsageBar i {
@@ -661,10 +683,6 @@
 
 .deviceCloseSegment {
   background: var(--mira-color-orange, #ffa100);
-}
-
-.deviceUnmeasuredSegment {
-  background: rgb(1 0 53 / 25%);
 }
 
 .deviceSummary {
