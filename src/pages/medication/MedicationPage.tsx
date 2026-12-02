@@ -300,11 +300,11 @@ export function MedicationPage() {
         </div>
       )}
 
-      <section ref={sheet.ref} style={sheet.style} className={`${styles.sheet} ${sheet.dragging ? styles.dragging : ''}`} data-node-id="18:6699" aria-label="点眼内容">
+      <section ref={sheet.ref} style={sheet.style} className={`${styles.sheet} ${sheet.dragging ? styles.dragging : ''}`} data-node-id="18:6699" data-testid="medication-sheet" aria-label="点眼内容">
         <button className={styles.sheetHandle} type="button" aria-label={expanded ? '点眼詳細を閉じる' : '点眼詳細を開く'} aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
           <span />
         </button>
-        <div className={styles.sheetScroll} ref={sheetScrollRef}>
+        <div className={styles.sheetScroll} ref={sheetScrollRef} data-testid="medication-scroller">
           <div className={styles.sheetHeadingRow}>
             <h2>{activeDisplay}</h2>
             <button type="button" className={styles.settingsLink} onClick={() => state.pushScreen('medication-settings')}>設定を変える <Chevron direction="right" /></button>

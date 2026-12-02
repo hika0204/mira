@@ -196,6 +196,7 @@ export default function HomeDetails() {
     ref={sheet.ref}
       className={`${styles.details} ${sheet.dragging ? styles.dragging : ''} ${sheet.stage === 'raised' ? styles.raised : ''}`}
       data-node-id="5:1309"
+      data-testid="home-sheet"
       data-stage={sheet.stage}
       aria-label="ホームの詳細"
       style={{ ...sheet.style, height: sheet.sheetHeight }}
@@ -207,7 +208,7 @@ export default function HomeDetails() {
         aria-expanded={sheet.stage === 'raised'}
         onClick={sheet.toggle}
       />
-      <div className={styles.scroller} ref={sheet.scrollerRef}>
+      <div className={styles.scroller} ref={sheet.scrollerRef} data-testid="home-scroller">
       <section className={styles.section} aria-labelledby="home-today-record-title">
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} id="home-today-record-title">今日の記録</h2>

@@ -119,3 +119,9 @@
 - S2の旧v1 localStorage migrationでマスター画像をseedへ戻し、点眼schedule/log各1件と完了状態を保持。S9はWebKit/Chromeの全期間で数字48px／%32px。
 - S8 WebKitの診察券は333×214px（390幅）、角丸16px、blur50px、fill rgba(117,101,251,.5)、白25%stroke、shadow rgba(0,0,0,.25) 0 4px 30px。QR 24px、setting assetを配置。S10 panelは画面内y230px（Figma y292pxからR5の62px insetを反映）、白80%／blur30px／上角32px。S11 viewport padding40px、中央カードの影を表示。
 - 公開Playwright WebKit iPhone相当（390×844 DPR3）で4タブ各844/760高・横overflowなし・scroll到達を確認。PC Chrome1440×900でも4期間の選択中心差0px。公開Pages run `46684005818` は成功。実機iPhone Safariは未確認。
+
+## 2026-12-02 O-031 回帰テストの計測条件
+
+- WebKit CI `46865356098` で、シートを明示的に引き上げて内側スクローラーを最大位置まで動かした後のT1 gapは、全画面・3サイズで23.79〜24.02px。T2は各viewportの「日／週／月／年」で上7.5px・下8.5px・差1px。T3は全9条件で`elementFromPoint`の結果が対象シート内。
+- T109（O-029）ではホームの最終カードとナビの間隔を214pxと記録している。O-031はシート展開後の内側スクロール末端をDOMで計測し24pxとなった。旧測定時のシート／scroll状態が十分記録されておらず、条件差を完全には照合できないため、両方の数値を残す。O-031の測定条件は新しい回帰テストで固定する。
+- 負例はローカルChromiumで一時的にhome scrollerの`padding-bottom`を0pxにし、gap −83.44pxでT1の16px下限を検出することを確認。変更はテスト後に破棄し、コミットしていない。
