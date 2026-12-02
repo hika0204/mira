@@ -50,4 +50,5 @@
 ## スクリーンショットとCI
 
 - Figma参照は冒頭のNodeリンク。実装のWebKitスクリーンショットはCI `check`の `e2e-screenshots` artifact に保存される。
-- この作業環境でGitHub PRへの画像アップロードUI/APIを利用できず、サインイン済みブラウザーもない。ローカルChromiumの比較画像は `/tmp/o037-402x874-chromium.png`、`/tmp/o037-402x874-lower-chromium.png`、`/tmp/o037-390x844-chromium.png` に取得したが、共有可能なPR添付にはできない。CI artifactへのリンクをPR本文に記載する。WebKitの計測と比較画像はCI通過後に更新する。
+- この作業環境でGitHub PRへの画像アップロードUI/APIを利用できず、サインイン済みブラウザーもない。ローカルChromiumの比較画像は `/tmp/o037-402x874-chromium.png`、`/tmp/o037-402x874-lower-chromium.png`、`/tmp/o037-390x844-chromium.png` に取得したが、共有可能なPR添付にはできない。CI artifactへのリンクをPR本文に記載する。
+- 2026-12-03追記: workflow_dispatch run `46930908122` の `check` は成功、17件通過。既存のO-031 T1が出力した「最後の診察セクションとナビ上端のgap」は390×844・390×664・402×874のすべて22px。WebKitの各レイヤーごとの `getComputedStyle` / `getBoundingClientRect` 値は既存CIテストからは出力されないため、この監査表の部品単位の実測はChromium値とし、WebKitの画面遷移・横はみ出し・ナビ内配置・スクリーンショットはCIで確認した。 [CI run](https://github.com/hika0204/mira/actions/runs/46930908122)、[e2e-screenshots artifact](https://github.com/hika0204/mira/actions/runs/46930908122/artifacts/15634272603)（14日間）。
