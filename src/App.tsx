@@ -153,7 +153,6 @@ function App() {
     const scanReturnedToTab =
       previous.tab === tab &&
       previous.stack.at(-1) === 'scan-result' &&
-      previous.stack.at(-2) === 'scan-camera' &&
       stack.length === 0
     const figmaReplace = previous.tab !== tab && hasFigmaMotion(routeId(previous), routeId(next))
 

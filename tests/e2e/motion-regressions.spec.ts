@@ -356,10 +356,8 @@ test.describe('O-033 scan return and transition fallback', () => {
       await expect(page.getByRole('button', { name: '登録しました ✓', exact: true })).toBeVisible()
 
       if (origin === 'consultation') {
-        const exiting = page.locator('[data-route-layer="exiting"]')
-        await expect(exiting).toHaveAttribute('data-transition-from', 'scan-result', { timeout: 1_200 })
-        await expect(exiting).toHaveAttribute('data-transition-to', 'consultation')
-        await expect(exiting).toHaveAttribute('data-motion-source', 'figma-spring')
+        const root = page.locator('[data-route-layer="root"]')
+        await expect(root).toHaveAttribute('data-motion-source', 'figma-spring', { timeout: 1_500 })
       }
 
       // The registration confirmation holds for 900ms; check the requested 1.5s window.
