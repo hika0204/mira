@@ -6,6 +6,12 @@
   color: #fff;
   font-family: var(--mira-font-family-japanese, sans-serif);
   isolation: isolate;
+  /* The vision Figma frame includes the 62px status-bar area. The shared route
+     layer is shifted by that amount, so keep this screen's own canvas at y=0. */
+  --mira-top-inset: 0px;
+  background-color: #7565fb;
+  background-position: center;
+  background-size: cover;
 }
 
 .topBar {
@@ -27,7 +33,7 @@
   color: #fff;
   font-size: 20px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.2;
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -44,12 +50,8 @@
   --lg-field-outline: rgb(255 255 255 / 25%);
   --lg-field-shade: transparent;
   --lg-field-inner: transparent;
-}
-
-/* Figma's 24px arrow is larger than Glisse's 20px default icon slot. */
-:global(.lg-button).backButton > svg {
-  width: 24px;
-  height: 24px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .backButton:focus-visible,
@@ -61,52 +63,72 @@
 
 .charts {
   position: absolute;
-  top: 146px;
+  top: 150px;
   right: 16px;
   left: 16px;
   display: flex;
   flex-direction: column;
+  gap: 16px;
 }
 
 .chartSection {
   width: 100%;
-  height: 210px;
+  height: 193px;
   flex: none;
 }
 
 .chartSection h2 {
-  height: 21px;
-  margin: 0;
+  height: 16px;
+  margin: 0 0 8px;
   color: #fff;
   font-size: 16px;
   font-weight: var(--mira-weight-body);
-  line-height: 21px;
+  line-height: 16px;
+}
+
+.chartPlot {
+  width: 100%;
+}
+
+.chartPlot :global(svg text[class*='axisAge']) {
+  fill: #fff;
+}
+
+/* Figma places both selected-value bubbles at the same fixed chart offset. */
+.chartSection :global(svg[role='group'] foreignObject) {
+  y: 20.125px;
+}
+
+.chartSection :global(svg[role='group'] foreignObject div) {
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
 }
 
 .historySheet {
   position: absolute;
   z-index: 3;
   right: 0;
-  bottom: 0;
+  bottom: -2px;
   left: 0;
-  height: 290px;
+  height: 392px;
   overflow: hidden;
   border-radius: 32px 32px 0 0;
   background: rgb(255 255 255 / 80%);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(15px);
   color: var(--mira-color-ink, #010035);
-  transition: height var(--mira-dur-slow, 400ms) var(--mira-ease-sheet, cubic-bezier(.32, .72, 0, 1));
+  transform: translateY(100px);
+  transition: transform var(--mira-dur-slow, 400ms) var(--mira-ease-sheet, cubic-bezier(.32, .72, 0, 1));
 }
 
 .historySheet.expanded {
-  height: 392px;
+  transform: translateY(0);
 }
 
 .sheetHandle {
   display: grid;
   width: 100%;
-  height: 25px;
+  height: 24px;
   padding: 0;
   place-items: center;
   border: 0;
@@ -120,14 +142,15 @@
   height: 4px;
   border-radius: 2px;
   background: rgb(0 1 53 / 25%);
+  transform: translateY(-2px);
 }
 
 .historyTitle {
-  margin: 7px 24px 17px;
+  margin: 8px 24px 12px;
   color: var(--mira-color-ink, #010035);
   font-size: 20px;
   font-weight: var(--mira-weight-strong);
-  line-height: 1.3;
+  line-height: 24px;
 }
 
 .historyScroll {
@@ -135,7 +158,7 @@
   height: calc(100% - 70px);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 16px 34px 44px;
+  padding: 0 16px 34px;
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
@@ -147,45 +170,50 @@
 .recordList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+}
+
+.recordEntry {
+  width: calc(100% - 4px);
+  height: 73px;
+  flex: none;
+  margin-left: 4px;
+  padding: 4px 0;
 }
 
 .timeline {
   position: absolute;
-  top: 24px;
-  bottom: 30px;
-  left: 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
+  top: 0;
+  left: 25px;
   width: 2px;
   background: rgb(117 101 251 / 34%);
 }
 
 .timeline span {
+  position: absolute;
+  left: 50%;
   width: 12px;
   height: 12px;
-  flex: none;
   border-radius: 50%;
   background: #d6d0ff;
   box-shadow: 0 0 0 3px #f5f4ff;
+  transform: translateX(-50%);
 }
 
 .timeline .latestDot {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   background: var(--mira-color-violet, #7565fb);
   box-shadow: 0 0 0 4px rgb(117 101 251 / 22%);
 }
 
 .recordCard {
   display: flex;
-  width: 100%;
-  min-height: 65px;
+  width: calc(100% - 24px);
+  height: 65px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin-left: 24px;
   padding: 16px 12px 16px 20px;
   border: 0;
   border-radius: 24px;

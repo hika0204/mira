@@ -7,6 +7,9 @@ import GlassButton from '../../components/common/GlassButton'
 import { setVisionDetailRecordId } from './visionDetailSelection'
 import styles from './VisionHistoryScreen.module.css'
 
+const visionHistoryBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
+const visionBackIcon = `${import.meta.env.BASE_URL}assets/icons/profile-chevron-left.svg`
+
 function ageAtDate(birthDate: ISODate | undefined, date: ISODate) {
   if (!birthDate) return null
   const [birthYear, birthMonth, birthDay] = birthDate.split('-').map(Number)
@@ -65,43 +68,61 @@ export function VisionHistoryScreen() {
   }
 
   return (
-    <main className={styles.historyScreen} data-screen="vision-history" data-node-id="20:9981">
+    <main
+      className={styles.historyScreen}
+      data-screen="vision-history"
+      data-node-id={expanded ? '20:10406' : '20:9981'}
+      style={{ backgroundImage: `url("${visionHistoryBackground}")` }}
+    >
       <div className="mira-top-glass" aria-hidden="true" />
-      <header className={styles.topBar}>
-        <GlassButton className={styles.backButton} type="button" onClick={state.popScreen} aria-label="戻る">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-            <path d="m14.5 4.5-7.5 7.5 7.5 7.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+      <header className={styles.topBar} data-node-id={expanded ? '20:10408' : '20:10207'}>
+        <GlassButton
+          className={styles.backButton}
+          data-node-id={expanded ? '20:10409' : '20:10208'}
+          type="button"
+          onClick={state.popScreen}
+          aria-label="戻る"
+        >
+          <img aria-hidden="true" src={visionBackIcon} alt="" width="32" height="32" />
         </GlassButton>
-        <h1>{profile?.displayName ?? 'ゆき'}の視力</h1>
+        <h1 data-node-id={expanded ? '20:10411' : '20:10210'}>{profile?.displayName ?? 'ゆき'}の視力</h1>
       </header>
 
-      <div className={styles.charts}>
-        <section className={styles.chartSection} aria-labelledby="vision-right-title">
-          <h2 id="vision-right-title">右目</h2>
-          <LineChart
-            eye="right"
-            points={rightPoints}
-            selectedRecordId={rightSelectedId}
-            onSelectPoint={(point) => setSelectedRight(point.recordId)}
-            onOpenDetail={openDetail}
-          />
+      <div className={styles.charts} data-node-id={expanded ? '20:10415' : '20:10214'}>
+        <section className={styles.chartSection} data-node-id={expanded ? '20:10416' : '20:10215'} aria-labelledby="vision-right-title">
+          <h2 data-node-id={expanded ? '20:10417' : '20:10216'} id="vision-right-title">右目</h2>
+          <div className={styles.chartPlot} data-node-id={expanded ? '20:10418' : '20:10217'}>
+            <LineChart
+              eye="right"
+              points={rightPoints}
+              selectedRecordId={rightSelectedId}
+              onSelectPoint={(point) => setSelectedRight(point.recordId)}
+              onOpenDetail={openDetail}
+            />
+          </div>
         </section>
-        <section className={styles.chartSection} aria-labelledby="vision-left-title">
-          <h2 id="vision-left-title">左目</h2>
-          <LineChart
-            eye="left"
-            points={leftPoints}
-            selectedRecordId={leftSelectedId}
-            onSelectPoint={(point) => setSelectedLeft(point.recordId)}
-            onOpenDetail={openDetail}
-          />
+        <section className={styles.chartSection} data-node-id={expanded ? '20:10460' : '20:10259'} aria-labelledby="vision-left-title">
+          <h2 data-node-id={expanded ? '20:10461' : '20:10260'} id="vision-left-title">左目</h2>
+          <div className={styles.chartPlot} data-node-id={expanded ? '20:10462' : '20:10261'}>
+            <LineChart
+              eye="left"
+              points={leftPoints}
+              selectedRecordId={leftSelectedId}
+              onSelectPoint={(point) => setSelectedLeft(point.recordId)}
+              onOpenDetail={openDetail}
+            />
+          </div>
         </section>
       </div>
 
-      <section className={`${styles.historySheet} ${expanded ? styles.expanded : ''}`} aria-label="これまでの検査">
+      <section
+        className={`${styles.historySheet} ${expanded ? styles.expanded : ''}`}
+        data-node-id={expanded ? '20:10504' : '20:10303'}
+        aria-label="これまでの検査"
+      >
         <button
           className={styles.sheetHandle}
+          data-node-id={expanded ? '20:10634' : '20:10632'}
           type="button"
           aria-label={expanded ? '検査履歴を閉じる' : '検査履歴を開く'}
           aria-expanded={expanded}
@@ -109,33 +130,61 @@ export function VisionHistoryScreen() {
         >
           <span />
         </button>
-        <h2 className={styles.historyTitle}>これまでの検査</h2>
-        <div className={styles.historyScroll} data-node-id={expanded ? '20:10406' : undefined}>
-          <div className={styles.timeline} aria-hidden="true">
-            {records.map((record, index) => <span className={index === 0 ? styles.latestDot : ''} key={record.id} />)}
+        <h2 className={styles.historyTitle} data-node-id={expanded ? '20:10508' : '20:10307'}>これまでの検査</h2>
+        <div className={styles.historyScroll}>
+          <div
+            className={styles.timeline}
+            style={{ height: `${records.length * 73}px` }}
+            aria-hidden="true"
+          >
+            {records.map((record, index) => (
+              <span
+                className={index === 0 ? styles.latestDot : ''}
+                key={record.id}
+                data-node-id={(expanded
+                  ? ['20:10514', '20:10536', '20:10558', '20:10580']
+                  : ['20:10313', '20:10335', '20:10357', '20:10379'])[index]}
+                style={{ top: `${index * 73 + 30.5}px` }}
+              />
+            ))}
           </div>
-          <div className={styles.recordList}>
-            {records.map((record) => (
-              <button className={styles.recordCard} type="button" key={record.id} onClick={() => openDetail(record.id)}>
-                <span className={styles.recordInfo}>
-                  <strong>{formatDate(record.examDate)}</strong>
-                  <small>{record.source === 'school' ? '学校検診' : (record.clinicName ?? '眼科')}・{ageLabel(profile, record.examDate)}</small>
-                </span>
-                {record.source === 'school' ? (
-                  <span className={styles.acuityPair}>
-                    <span><small>右</small><strong>{record.schoolGrade?.right ?? '―'}</strong></span>
-                    <span><small>左</small><strong>{record.schoolGrade?.left ?? '―'}</strong></span>
+          <div className={styles.recordList} data-node-id={expanded ? '20:10510' : '20:10309'}>
+            {records.map((record, index) => (
+              <div
+                className={styles.recordEntry}
+                data-node-id={(expanded
+                  ? ['20:10511', '20:10533', '20:10555', '20:10577']
+                  : ['20:10310', '20:10332', '20:10354', '20:10376'])[index]}
+                key={record.id}
+              >
+                <button
+                  className={styles.recordCard}
+                  data-node-id={(expanded
+                    ? ['20:10517', '20:10539', '20:10561', '20:10583']
+                    : ['20:10316', '20:10338', '20:10360', '20:10382'])[index]}
+                  type="button"
+                  onClick={() => openDetail(record.id)}
+                >
+                  <span className={styles.recordInfo}>
+                    <strong>{formatDate(record.examDate)}</strong>
+                    <small>{record.source === 'school' ? '学校検診' : (record.clinicName ?? '眼科')}・{ageLabel(profile, record.examDate)}</small>
                   </span>
-                ) : (
-                  <span className={styles.acuityPair}>
-                    <span><small>右</small><strong>{formatAcuity(record.uncorrected?.right)}</strong></span>
-                    <span><small>左</small><strong>{formatAcuity(record.uncorrected?.left)}</strong></span>
-                  </span>
-                )}
-                <svg className={styles.cardChevron} aria-hidden="true" viewBox="0 0 16 16" fill="none">
-                  <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
+                  {record.source === 'school' ? (
+                    <span className={styles.acuityPair}>
+                      <span><small>右</small><strong>{record.schoolGrade?.right ?? '―'}</strong></span>
+                      <span><small>左</small><strong>{record.schoolGrade?.left ?? '―'}</strong></span>
+                    </span>
+                  ) : (
+                    <span className={styles.acuityPair}>
+                      <span><small>右</small><strong>{formatAcuity(record.uncorrected?.right)}</strong></span>
+                      <span><small>左</small><strong>{formatAcuity(record.uncorrected?.left)}</strong></span>
+                    </span>
+                  )}
+                  <svg className={styles.cardChevron} aria-hidden="true" viewBox="0 0 16 16" fill="none">
+                    <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
             ))}
           </div>
         </div>
