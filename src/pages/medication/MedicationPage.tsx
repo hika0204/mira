@@ -337,6 +337,7 @@ export function MedicationPage() {
                   type="button"
                   key={`${schedule.id}_${slot}`}
                   className={`${styles.doseRow} ${isTaken ? styles.doseTaken : ''} ${!canEdit ? styles.doseDisabled : ''}`}
+                  aria-label={slot === 'night' ? '夜の点眼（寝る前の点眼）' : undefined}
                   aria-pressed={isTaken}
                   disabled={!canEdit}
                   onClick={() => toggleDose(schedule.id, slot)}
