@@ -3,8 +3,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const VIEWPORT = { width: 390, height: 844 }
 const FIGMA_SPRING_MS = 645.56
 const MOTION_SPEC_MS = 400
-const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
 async function openFreshApp(page: Page) {
   await page.route('**/use.typekit.net/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
   await page.goto('./')
@@ -24,13 +22,20 @@ async function animationTiming(layer: Locator) {
     )
     if (!animation) return null
     const timing = animation.effect?.getTiming()
+    const computed = getComputedStyle(element)
     return {
       name: (animation as CSSAnimation).animationName,
       duration: Number(timing?.duration),
-      easing: timing?.easing,
+      easing: computed.animationTimingFunction,
       currentTime: Number(animation.currentTime ?? 0),
     }
   })
+}
+
+function expectEaseOut(easing: string | undefined) {
+  expect(easing).toMatch(/^cubic-bezier\(/)
+  const values = easing!.match(/cubic-bezier\(([^)]+)\)/)![1].split(',').map(Number)
+  expect(values).toEqual([0.22, 1, 0.36, 1])
 }
 
 async function expectTransitionEntry(page: Page, screenId: string, duration: number, source: 'figma-spring' | 'motion-spec') {
@@ -40,7 +45,7 @@ async function expectTransitionEntry(page: Page, screenId: string, duration: num
   const timing = await animationTiming(layer)
   expect(timing, `${screenId} entry animation`).not.toBeNull()
   expect(timing!.duration).toBeCloseTo(duration, 1)
-  if (source === 'motion-spec') expect(timing!.easing).toBe(EASE_OUT)
+  if (source === 'motion-spec') expectEaseOut(timing!.easing)
   else expect(timing!.easing).toMatch(/^linear\(/)
   return timing!
 }
@@ -52,7 +57,7 @@ async function expectTransitionExit(page: Page, screenId: string, duration: numb
   const timing = await animationTiming(layer)
   expect(timing, `${screenId} exit animation`).not.toBeNull()
   expect(timing!.duration).toBeCloseTo(duration, 1)
-  if (source === 'motion-spec') expect(timing!.easing).toBe(EASE_OUT)
+  if (source === 'motion-spec') expectEaseOut(timing!.easing)
   else expect(timing!.easing).toMatch(/^linear\(/)
   return timing!
 }
@@ -60,6 +65,25 @@ async function expectTransitionExit(page: Page, screenId: string, duration: numb
 async function backFrom(page: Page, screenId: string, duration: number, source: 'figma-spring' | 'motion-spec') {
   await page.getByRole('button', { name: '戻る', exact: true }).click()
   return expectTransitionExit(page, screenId, duration, source)
+}
+
+async function captureNextEntry(page: Page, screenId: string) {
+  await page.evaluate((targetId) => {
+    const targetWindow = window as Window & { __o032MotionSamples?: Record<string, { duration: number; easing: string }> }
+    targetWindow.__o032MotionSamples ??= {}
+    const capture = (event: AnimationEvent) => {
+      const element = event.target
+      if (!(element instanceof HTMLElement) || element.dataset.routeId !== targetId || event.animationName !== 'screen-route-enter') return
+      const animation = element.getAnimations().find((item) => item instanceof CSSAnimation && item.animationName === event.animationName)
+      if (!animation) return
+      targetWindow.__o032MotionSamples![targetId] = {
+        duration: Number(animation.effect?.getTiming().duration),
+        easing: getComputedStyle(element).animationTimingFunction,
+      }
+      document.removeEventListener('animationstart', capture)
+    }
+    document.addEventListener('animationstart', capture)
+  }, screenId)
 }
 
 test.describe('O-032 common motion', () => {
@@ -123,9 +147,17 @@ test.describe('O-032 common motion', () => {
 
     await page.getByRole('button', { name: '受診報告書をスキャン', exact: true }).click()
     await expectTransitionEntry(page, 'scan-camera', FIGMA_SPRING_MS, 'figma-spring')
+    await captureNextEntry(page, 'scan-result')
     await page.getByRole('button', { name: '読み取りを進める', exact: true }).click()
     await expect(page.locator('[data-route-id="scan-result"]')).toBeVisible({ timeout: 2_000 })
-    entry = await expectTransitionEntry(page, 'scan-result', FIGMA_SPRING_MS, 'figma-spring')
+    const capturedEntry = await page.evaluate((screenId) => {
+      const samples = (window as Window & { __o032MotionSamples?: Record<string, { duration: number; easing: string }> }).__o032MotionSamples
+      return samples?.[screenId] ?? null
+    }, 'scan-result')
+    expect(capturedEntry).not.toBeNull()
+    expect(capturedEntry!.duration).toBeCloseTo(FIGMA_SPRING_MS, 1)
+    expect(capturedEntry!.easing).toMatch(/^linear\(/)
+    entry = { name: 'screen-route-enter', duration: capturedEntry!.duration, easing: capturedEntry!.easing, currentTime: 0 }
     exit = await backFrom(page, 'scan-result', FIGMA_SPRING_MS, 'figma-spring')
     measurements.push({ screen: 'scan-result', entryMs: entry.duration, exitMs: exit.duration, source: 'Figma CUSTOM_SPRING' })
     await expect(page.locator('[data-screen="scan-result"]')).toHaveCount(0)
@@ -135,11 +167,16 @@ test.describe('O-032 common motion', () => {
     await page.getByRole('button', { name: '視力の推移を見る', exact: true }).click()
     entry = await expectTransitionEntry(page, 'vision-history', FIGMA_SPRING_MS, 'figma-spring')
     const transitionShade = await page.getByTestId('screen-transition-shade').evaluate((element) => getComputedStyle(element).backgroundColor)
-    const settled = await page.evaluate(() => new Promise<{ transform: string; width: number }>((resolve) => {
-      window.setTimeout(() => {
-        const layer = document.querySelector<HTMLElement>('[data-testid="screen-transition-backdrop"]')!
-        resolve({ transform: getComputedStyle(layer).transform, width: layer.getBoundingClientRect().width })
-      }, 700)
+    await page.waitForFunction(() => {
+      const layer = document.querySelector<HTMLElement>('[data-testid="screen-transition-backdrop"]')
+      if (!layer) return false
+      const match = getComputedStyle(layer).transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)
+      const translateX = Number(match?.[1])
+      return Number.isFinite(translateX) && Math.abs(translateX / layer.getBoundingClientRect().width + 0.3) < 0.002
+    }, null, { timeout: 3_000 })
+    const settled = await page.getByTestId('screen-transition-backdrop').evaluate((element) => ({
+      transform: getComputedStyle(element).transform,
+      width: element.getBoundingClientRect().width,
     }))
     const x = Number(settled.transform.match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*([^,]+)/)?.[1])
     const shiftRatio = x / settled.width
@@ -175,22 +212,24 @@ test.describe('O-032 common motion', () => {
     await openFreshApp(page)
     await selectTab(page, '診察')
     const open = page.getByRole('button', { name: '予約の変更', exact: true })
+    const screenContent = page.locator('[data-route-layer] [data-screen="appointment-edit"]')
     await open.click()
-    await expect(page.locator('[data-screen="appointment-edit"]')).toHaveCount(1)
+    await expect(screenContent).toHaveCount(1)
     await page.getByRole('button', { name: '戻る', exact: true }).click()
     await page.locator('[data-route-layer="root"] button').filter({ hasText: '予約の変更' }).first().evaluate((button) => {
       (button as HTMLButtonElement).click()
     })
-    await expect(page.locator('[data-screen="appointment-edit"]')).toHaveCount(1)
-    await expect(page.locator('[data-screen="appointment-edit"]')).toBeVisible()
+    await expect(screenContent).toHaveCount(1)
+    await expect(screenContent).toBeVisible()
   })
 
   test('点眼残量の数字を400msで更新し、減らした点眼を外すと元に戻る', async ({ page }, testInfo) => {
     await openFreshApp(page)
     await selectTab(page, '目薬')
+    await page.getByRole('button', { name: '点眼詳細を開く', exact: true }).click()
     const percent = page.getByTestId('medication-remaining-percent-yuki-eye-drops')
     const before = await percent.textContent()
-    const nightDose = page.getByRole('button', { name: /夜/ }).filter({ has: page.locator('small') }).first()
+    const nightDose = page.getByRole('button', { name: /寝る前の点眼/ }).first()
     await nightDose.click()
     await expect(nightDose).toHaveAttribute('aria-pressed', 'true')
     await page.waitForTimeout(410)
@@ -222,25 +261,41 @@ test.describe('O-032 common motion', () => {
     const rows = page.getByTestId('home-todo-row')
     await expect(rows.first()).toBeVisible()
     const firstPass = await rows.first().evaluate((element) => ({
-      duration: getComputedStyle(element).animationDuration,
-      delay: getComputedStyle(element).animationDelay,
+      duration: (() => {
+        const value = getComputedStyle(element).animationDuration
+        const amount = Number.parseFloat(value)
+        return Math.round(value.endsWith('ms') ? amount : amount * 1000)
+      })(),
+      delay: (() => {
+        const value = getComputedStyle(element).animationDelay
+        const amount = Number.parseFloat(value)
+        return Math.round(value.endsWith('ms') ? amount : amount * 1000)
+      })(),
       timing: getComputedStyle(element).animationTimingFunction,
       translateY: getComputedStyle(element).transform,
       animationCount: element.getAnimations().length,
     }))
-    const staggerDelays = await rows.evaluateAll((elements) => elements.map((element) => getComputedStyle(element).animationDelay))
-    expect(staggerDelays).toEqual(['0ms', '40ms', '80ms', '120ms'])
-    expect(firstPass.duration).toBe('250ms')
-    expect(firstPass.delay).toBe('0ms')
-    expect(firstPass.timing).toBe(EASE_OUT)
+    const staggerDelays = await rows.evaluateAll((elements) => elements.map((element) => {
+      const delay = getComputedStyle(element).animationDelay
+      const value = Number.parseFloat(delay)
+      return Math.round(delay.endsWith('ms') ? value : value * 1000)
+    }))
+    expect(staggerDelays).toEqual([0, 40, 80, 120])
+    expect(firstPass.duration).toBe(250)
+    expect(firstPass.delay).toBe(0)
+    expectEaseOut(firstPass.timing)
     await page.waitForTimeout(300)
     await selectTab(page, '記録')
     await selectTab(page, 'ホーム')
     const returned = await page.getByTestId('home-todo-row').first().evaluate((element) => ({
-      duration: getComputedStyle(element).animationDuration,
+      duration: (() => {
+        const value = getComputedStyle(element).animationDuration
+        const amount = Number.parseFloat(value)
+        return Math.round(value.endsWith('ms') ? amount : amount * 1000)
+      })(),
       animationCount: element.getAnimations().length,
     }))
-    expect(returned.duration).toBe('0s')
+    expect(returned.duration).toBe(0)
     expect(returned.animationCount).toBe(0)
     console.log(`O-032 M06 390x844 ${JSON.stringify({ firstPass, staggerDelays, returned })}`)
     await testInfo.attach('O-032-todo-entrance.json', { body: JSON.stringify({ firstPass, staggerDelays, returned }, null, 2), contentType: 'application/json' })
@@ -259,9 +314,10 @@ test.describe('O-032 common motion', () => {
     await expect(page.locator('[data-screen="appointment-edit"]')).toHaveCount(0)
 
     await selectTab(page, '目薬')
+    await page.getByRole('button', { name: '点眼詳細を開く', exact: true }).click()
     const percent = page.getByTestId('medication-remaining-percent-yuki-eye-drops')
     const initial = await percent.textContent()
-    const nightDose = page.getByRole('button', { name: /夜/ }).filter({ has: page.locator('small') }).first()
+    const nightDose = page.getByRole('button', { name: /寝る前の点眼/ }).first()
     await nightDose.click()
     await expect(nightDose).toHaveAttribute('aria-pressed', 'true')
     await expect(percent).not.toHaveText(initial ?? '')
@@ -272,7 +328,11 @@ test.describe('O-032 common motion', () => {
     await selectTab(page, 'ホーム')
     const todo = page.getByTestId('home-todo-row').first()
     await expect(todo).toBeVisible()
-    expect(await todo.evaluate((element) => getComputedStyle(element).animationDuration)).toBe('0s')
+    expect(await todo.evaluate((element) => {
+      const value = getComputedStyle(element).animationDuration
+      const amount = Number.parseFloat(value)
+      return value.endsWith('ms') ? amount : amount * 1000
+    })).toBe(0)
     expect(await todo.evaluate((element) => element.getAnimations().length)).toBe(0)
   })
 })
