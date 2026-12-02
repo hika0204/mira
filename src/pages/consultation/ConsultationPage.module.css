@@ -4,7 +4,7 @@
   inset: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
   background: linear-gradient(112deg, #1d175e 0%, #292275 100%);
   color: var(--mira-color-ink);
   scrollbar-width: none;
@@ -255,7 +255,7 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 0 16px;
+  padding: 0 16px calc(130px + env(safe-area-inset-bottom, 0px));
 }
 
 .section {
@@ -522,65 +522,132 @@
 }
 
 .noteCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
   padding: 16px;
   overflow: hidden;
   border: 1px solid rgb(0 0 0 / 5%);
   border-radius: 16px 16px 16px 0;
   background: #f6f7fb;
+  color: var(--mira-color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.noteLabel {
+.noteCard:focus-visible {
+  outline: 2px solid var(--mira-color-violet);
+  outline-offset: 2px;
+}
+
+.noteDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.noteDate {
   display: block;
-  color: var(--mira-color-violet);
+  color: rgb(1 0 53 / 50%);
   font-size: 13px;
-  font-weight: var(--mira-weight-strong);
-  line-height: 13px;
+  font-weight: var(--mira-weight-body);
+  line-height: 1;
 }
 
-.noteCard > p {
-  margin: 4px 0 0;
+.noteQuestion {
+  width: 100%;
+  margin: 0;
   font-size: 16px;
   font-weight: var(--mira-weight-body);
-  line-height: 20px;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.noteListDivider {
+  width: 100%;
+  height: 1px;
+  background: rgb(1 0 53 / 8%);
+}
+
+.noteCardDivider {
+  width: 100%;
+  height: 1px;
+  background: rgb(1 0 53 / 8%);
+}
+
+.noteAnswerAction {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mira-color-violet);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.noteAnswerAction svg {
+  flex: none;
+  color: var(--mira-color-violet);
+}
+
+.noteHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.noteHistoryHeader {
+  display: flex;
+  justify-content: space-between;
+  color: rgb(1 0 53 / 50%);
+  font-size: 13px;
+  line-height: 1;
 }
 
 .answerBlock {
-  margin-top: 12px;
-  padding: 11px 12px;
-  border-radius: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 16px;
   background: #f6f5ff;
 }
 
 .answerBlock span {
   color: var(--mira-color-ink-50);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .answerBlock p {
-  margin: 5px 0 0;
-  font-size: 12px;
-  line-height: 1.55;
+  margin: 8px 0 0;
+  color: var(--mira-color-ink);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
-.noteActions {
+.deleteNoteButton {
   display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 10px;
-}
-
-.noteActions button {
-  padding: 5px 2px;
-  border: 0;
-  background: transparent;
-  color: var(--mira-color-violet);
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgb(158 75 106 / 24%);
+  border-radius: 12px;
+  background: #fff;
+  color: #9e4b6a;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
-}
-
-.noteActions button:last-child {
-  color: #9e4b6a;
+  font-size: 14px;
 }
 
 .qrSheet {

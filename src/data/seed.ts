@@ -288,7 +288,7 @@ export function createSeedData(): MiraState {
       {
         id: 'yuki-demo-drops',
         name: '目薬',
-        image: 'medications/medication-placeholder.svg',
+        image: 'medications/eye-drop-product.jpg',
         bottleVolumeMl: 5,
         dropsPerBottle: 100,
       },

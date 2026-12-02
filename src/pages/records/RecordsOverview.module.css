@@ -317,7 +317,7 @@
   flex-direction: column;
   gap: 32px;
   box-sizing: border-box;
-  padding: 32px 16px calc(128px + env(safe-area-inset-bottom, 0px));
+  padding: 32px 16px calc(130px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -714,16 +714,38 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--mira-color-violet-10);
+  color: var(--mira-color-violet);
 }
 
 .activityIconAlert {
   background: rgb(255 161 0 / 10%);
+  color: var(--mira-color-orange);
 }
 
-.activityIcon img {
+.activityIcon svg {
   display: block;
   width: 24px;
   height: 24px;
+}
+
+.deviceIconCircle {
+  color: var(--mira-color-violet);
+}
+
+.deviceIconCircle[data-device='smartphone'] {
+  color: var(--mira-color-orange);
+}
+
+.deviceIconCircle svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-height: 700px) {
+  .sheetScroller {
+    padding-top: 24px;
+  }
 }
 
 .activityCopy {

@@ -13,6 +13,10 @@ const PERIODS: Array<{ value: DistancePeriod; label: string }> = [
 ]
 
 const PLOT_HEIGHT = 149
+const MIN_PLOT_HEIGHT = 100
+const COLLAPSED_SHEET_GAP = 206
+const SHEET_CONTENT_TOP_INSET = 24
+const MIN_VISIBLE_TITLE_AFTER_NAV = 5
 const SEGMENT_GAP = 2
 const HOUR_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100]
 
@@ -78,8 +82,8 @@ function getXLabels(buckets: ReturnType<typeof selectDistanceBuckets>, period: D
   return buckets.map((bucket) => ({ label: bucket.label, key: bucket.key }))
 }
 
-function getSegmentHeight(value: number, scaleMaximum: number, statusCount: number) {
-  const availableHeight = Math.max(0, PLOT_HEIGHT - Math.max(0, statusCount - 1) * SEGMENT_GAP)
+function getSegmentHeight(value: number, scaleMaximum: number, statusCount: number, plotHeight: number) {
+  const availableHeight = Math.max(0, plotHeight - Math.max(0, statusCount - 1) * SEGMENT_GAP)
   return Math.min(availableHeight, Math.max(0, value / scaleMaximum * availableHeight))
 }
 
@@ -107,6 +111,7 @@ export type RecordsChartProps = {
 
 export default function RecordsChart({ period, onPeriodChange, showSummary = false }: RecordsChartProps) {
   const periodRef = useRef<HTMLDivElement>(null)
+  const [plotHeight, setPlotHeight] = useState(PLOT_HEIGHT)
   const state = useMiraStore()
   const { activeProfileId } = state
   const buckets = selectDistanceBuckets(activeProfileId, period, state)
@@ -128,20 +133,46 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
   useLayoutEffect(() => {
     const selector = periodRef.current
     if (!selector) return
+    const chartSection = selector.closest('section')
+    const plot = chartSection?.querySelector<HTMLElement>('[data-records-plot]')
+    const xAxis = chartSection?.querySelector<HTMLElement>('[data-records-x-axis]')
+    const navigation = document.querySelector<HTMLElement>('nav[aria-label="メインナビゲーション"]')
     const updateTabWidth = () => {
       // Use layout CSS pixels: the PC app shell is visually scaled, so its
       // transformed bounding box is narrower than the width Glisse measures.
       const width = selector.offsetWidth
       selector.style.setProperty('--lg-tab-width', `${(width - 8) / PERIODS.length}px`)
     }
-    updateTabWidth()
-    const observer = new ResizeObserver(updateTabWidth)
+    const updatePlotHeight = () => {
+      if (!plot || !xAxis || !navigation) return
+      const plotRect = plot.getBoundingClientRect()
+      const axisBottom = xAxis.getBoundingClientRect().bottom
+      const visibleBottom = navigation.getBoundingClientRect().bottom
+      const targetAxisBottom = visibleBottom - COLLAPSED_SHEET_GAP - SHEET_CONTENT_TOP_INSET + MIN_VISIBLE_TITLE_AFTER_NAV
+      const nextHeight = Math.max(MIN_PLOT_HEIGHT, Math.min(PLOT_HEIGHT, plotRect.height + targetAxisBottom - axisBottom))
+      setPlotHeight((current) => Math.abs(current - nextHeight) < 0.5 ? current : nextHeight)
+    }
+    const updateLayout = () => {
+      updateTabWidth()
+      updatePlotHeight()
+    }
+    updateLayout()
+    const observer = new ResizeObserver(updateLayout)
     observer.observe(selector)
-    return () => observer.disconnect()
-  }, [])
+    if (chartSection) observer.observe(chartSection)
+    if (plot) observer.observe(plot)
+    if (navigation) observer.observe(navigation)
+    window.addEventListener('resize', updateLayout)
+    window.visualViewport?.addEventListener('resize', updateLayout)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', updateLayout)
+      window.visualViewport?.removeEventListener('resize', updateLayout)
+    }
+  }, [period, activeProfileId])
 
   return (
-    <section className={styles.chartSection} aria-label="距離の記録グラフ">
+    <section className={styles.chartSection} aria-label="距離の記録グラフ" style={{ '--plot-height': `${plotHeight}px` } as CSSProperties}>
       {showSummary && <div className={styles.metricSummary}>
         <p className={styles.metricLabel}>目にやさしい距離の時間</p>
         <p className={styles.metricValue}>
@@ -171,7 +202,7 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
           <div className={styles.axisLabels} aria-hidden="true">
             {axisLabels.map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </div>
-          <div className={styles.plot} role="group" aria-label="距離の記録。棒を押すと値が表示されます">
+          <div className={styles.plot} data-records-plot role="group" aria-label="距離の記録。棒を押すと値が表示されます">
             <div className={styles.gridLines} aria-hidden="true">
               {axisLabels.map((label, index) => <i key={`${label}-${index}`} />)}
             </div>
@@ -187,12 +218,12 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
                   { key: 'tooClose', value: status.tooClose, className: styles.tooCloseSegment },
                   { key: 'unmeasured', value: status.unmeasured, className: styles.unmeasuredSegment },
                 ].filter((segment) => segment.value > 0)
-                const heights = segments.map((segment) => getSegmentHeight(segment.value, scaleMaximum, segments.length))
+                const heights = segments.map((segment) => getSegmentHeight(segment.value, scaleMaximum, segments.length, plotHeight))
                 const stackHeight = heights.reduce((sum, height) => sum + height, 0) + Math.max(0, segments.length - 1) * SEGMENT_GAP
                 const hasMeasured = segments.length > 0
                 // 未経過は値を持たない薄い枠だけ。測定済みの上の残り高さを超えない。
                 const ghostHeight = status.notYet > 0
-                  ? Math.max(0, Math.min(getSegmentHeight(status.notYet, scaleMaximum, 1), PLOT_HEIGHT - stackHeight - (hasMeasured ? SEGMENT_GAP : 0)))
+                  ? Math.max(0, Math.min(getSegmentHeight(status.notYet, scaleMaximum, 1, plotHeight), plotHeight - stackHeight - (hasMeasured ? SEGMENT_GAP : 0)))
                   : 0
                 const selected = selectedKey === bucket.key
                 const title = getBucketTitle(bucket.label, period)
@@ -238,12 +269,13 @@ export default function RecordsChart({ period, onPeriodChange, showSummary = fal
         <div className={styles.xAxisRow}>
           <span className={styles.axisSpacer} aria-hidden="true" />
           {period === 'day' ? (
-            <div className={`${styles.dayLabels} ${styles.xAxisLabels}`} data-node-id="5:2166" aria-hidden="true">
+            <div className={`${styles.dayLabels} ${styles.xAxisLabels}`} data-records-x-axis data-node-id="5:2166" aria-hidden="true">
               {xLabels.map((item) => <span key={item.key}>{item.label}</span>)}
             </div>
           ) : (
             <div
               className={`${styles.xAxisLabels} ${period === 'month' ? styles.monthLabels : ''} ${period === 'year' ? styles.yearLabels : ''}`}
+              data-records-x-axis
               data-node-id="5:2166"
               style={{ gridTemplateColumns: `repeat(${xLabels.length}, minmax(0, 1fr))` }}
               aria-hidden="true"

@@ -6,6 +6,7 @@ import type {
   Appointment,
   ConsultationNote,
   DoseSlot,
+  Medication,
   MiraState,
   ProfileId,
   ScreenId,
@@ -19,6 +20,7 @@ type PersistedMiraState = Pick<
   | 'activeProfileId'
   | 'medicationSchedules'
   | 'medicationLogs'
+  | 'medications'
   | 'visionRecords'
   | 'appointments'
   | 'consultationNotes'
@@ -179,12 +181,13 @@ export const useMiraStore = create<MiraStore>()(
     }),
     {
       name: 'mira-demo-v1',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       partialize: (state): PersistedMiraState => ({
         activeProfileId: state.activeProfileId,
         medicationSchedules: state.medicationSchedules,
         medicationLogs: state.medicationLogs,
+        medications: state.medications,
         visionRecords: state.visionRecords,
         appointments: state.appointments,
         consultationNotes: state.consultationNotes,
@@ -197,6 +200,7 @@ export const useMiraStore = create<MiraStore>()(
           activeProfileId: saved?.activeProfileId ?? seed.activeProfileId,
           medicationSchedules: saved?.medicationSchedules ?? seed.medicationSchedules,
           medicationLogs: saved?.medicationLogs ?? seed.medicationLogs,
+          medications: mergeMedicationCatalog(seed.medications, saved?.medications),
           visionRecords: mergeVisionRecords(seed.visionRecords, saved?.visionRecords),
           appointments: saved?.appointments ?? seed.appointments,
           consultationNotes: upgradeLegacyConsultationNotes(
@@ -216,7 +220,7 @@ export const useMiraStore = create<MiraStore>()(
           devices: currentState.devices,
           distanceEvents: currentState.distanceEvents,
           distanceRecords: currentState.distanceRecords,
-          medications: currentState.medications,
+          medications: mergeMedicationCatalog(currentState.medications, saved?.medications),
           visionRecords: mergeVisionRecords(currentState.visionRecords, saved?.visionRecords),
           consultationNotes: saved?.consultationNotes ?? currentState.consultationNotes,
           nav: { tab: 'home', stack: [] },
@@ -236,6 +240,16 @@ function mergeConsultationNotes(seedNotes: ConsultationNote[], savedNotes: Consu
   const notes = new Map(seedNotes.map((note) => [note.id, note]))
   for (const note of savedNotes) notes.set(note.id, note)
   return [...notes.values()]
+}
+
+function mergeMedicationCatalog(seedMedications: Medication[], savedMedications: Medication[] = []) {
+  const medications = new Map(seedMedications.map((medication) => [medication.id, medication]))
+  for (const medication of savedMedications) {
+    medications.set(medication.id, { ...medications.get(medication.id), ...medication })
+  }
+  const yukiDrops = medications.get('yuki-demo-drops')
+  if (yukiDrops) medications.set(yukiDrops.id, { ...yukiDrops, image: 'medications/eye-drop-product.jpg' })
+  return [...medications.values()]
 }
 
 function upgradeLegacyConsultationNotes(notes: ConsultationNote[]) {

@@ -7,6 +7,8 @@ import {
   type DistancePeriod,
 } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
+import { Icon } from '../../components/icons/Icon'
+import type { IconName } from '../../components/icons/Icon'
 import type { DeviceId, DistanceEvent, ISODate } from '../../types'
 import {
   addDays,
@@ -24,6 +26,9 @@ type Range = { startDate: ISODate; endDate: ISODate }
 
 const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
 const TIMELINE_ORDER: DeviceId[] = ['smartphone', 'mira', 'tablet']
+function deviceIconName(deviceId: DeviceId): IconName {
+  return deviceId === 'mira' ? 'lamp-desk' : deviceId
+}
 function getRanges(period: DistancePeriod, today: ISODate): { current: Range; previous: Range; previousLabel: string } {
   if (period === 'day') {
     const previousDate = addDays(today, -7)
@@ -222,7 +227,7 @@ function DeviceUsageList() {
         const closeIsDominant = device.tooCloseMin > device.goodMin
         return <div className={styles.deviceItem} key={device.deviceId}>
           <div className={styles.deviceRow}>
-            <span className={styles.deviceIconCircle} data-device={device.deviceId}><img src={`${import.meta.env.BASE_URL}assets/${device.icon}`} alt="" /></span>
+          <span className={styles.deviceIconCircle} data-device={device.deviceId}><Icon name={deviceIconName(device.deviceId)} /></span>
             <span className={styles.deviceDetails}>
               <span className={styles.deviceHeader}>
                 <span className={styles.deviceNameGroup}>{closeIsDominant && <AlertIcon />}<span className={styles.deviceName}>{device.name}</span><ChevronIcon className={styles.deviceChevron} /></span>
@@ -299,7 +304,6 @@ function TodayActivityLog() {
     .sort((left, right) => right.at.localeCompare(left.at))
     .slice(0, 6)
   const deviceNames = new Map(state.devices.map((device) => [device.id, device.name]))
-  const deviceIcons = new Map(state.devices.map((device) => [device.id, device.icon]))
 
   return <section className={styles.section} aria-labelledby="records-log-title" data-node-id="5:2968">
     <header className={styles.sectionHeader}>
@@ -312,11 +316,10 @@ function TodayActivityLog() {
         const elapsed = alert ? Math.max(0, Math.round((Date.parse(event.at) - Date.parse(alert.at)) / 1000)) : null
         const title = event.type === 'alert' ? '近い距離を検知しました' : '近い距離が解消しました'
         const description = elapsed === null ? '距離の変化を記録しました' : `合図から${formatElapsed(elapsed)}`
-        const icon = deviceIcons.get(event.deviceId)
         return <div className={styles.activityRow} key={event.id}>
           <time className={styles.activityTime} dateTime={event.at}>{formatClock(event.at)}</time>
-          <span className={`${styles.activityIcon} ${event.type === 'alert' ? styles.activityIconAlert : ''}`}>
-            {icon && <img src={`${import.meta.env.BASE_URL}assets/${icon}`} alt="" />}
+          <span className={`${styles.activityIcon} ${event.type === 'alert' ? styles.activityIconAlert : ''}`} data-event-type={event.type}>
+            <Icon name={deviceIconName(event.deviceId)} />
           </span>
           <span className={styles.activityCopy}>
             <span className={styles.activityTitle}>{title}</span>

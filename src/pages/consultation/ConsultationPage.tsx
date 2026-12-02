@@ -8,6 +8,7 @@ import styles from './ConsultationPage.module.css'
 import GlassButton from '../../components/common/GlassButton'
 import GlassSurface from '../../components/common/GlassSurface'
 import { Icon } from '../../components/icons/Icon'
+import PenLine from '../../assets/icons/pen-line.svg?react'
 import CardCarousel from './CardCarousel'
 
 type ModalState = { kind: 'qr' } | { kind: 'note'; note?: ConsultationNote } | null
@@ -15,6 +16,11 @@ type ModalState = { kind: 'qr' } | { kind: 'note'; note?: ConsultationNote } | n
 function displayVision(value: number | null | undefined) {
   if (value == null) return '―'
   return value < 1 ? value.toFixed(2) : value.toFixed(1)
+}
+
+function formatNoteDate(value: string, answer = false) {
+  const date = value.slice(0, 10).replaceAll('-', '/')
+  return answer ? `${date}に回答を記録` : `${date}に追加`
 }
 
 function DemoQrCode({ profileId }: { profileId: ProfileId }) {
@@ -163,6 +169,8 @@ export function ConsultationPage() {
   const activeNotes = notes
     .filter((note) => note.profileId === activeProfile.id)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const questionNotes = activeNotes.filter((note) => !note.answer)
+  const historyNotes = activeNotes.filter((note) => Boolean(note.answer))
   const canCheckIn = Boolean(activeAppointment && activeAppointment.status === 'scheduled' && !checkedIn[activeProfile.id])
 
   function openNoteEditor(note?: ConsultationNote) {
@@ -248,22 +256,74 @@ export function ConsultationPage() {
             <div className={styles.emptyNotes}>聞きたいことをメモしておきましょう。</div>
           ) : (
             <div className={styles.noteList}>
-              {activeNotes.map((note) => (
-                <article className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`} key={note.id}>
-                  <span className={styles.noteLabel}>{note.answer ? '過去に聞いたこと' : '聞きたいこと'}</span>
-                  <p>{note.question}</p>
-                  {note.answer && (
-                    <div className={styles.answerBlock}>
-                      <span>受診後のメモ</span>
-                      <p>{note.answer}</p>
-                    </div>
-                  )}
-                  <div className={styles.noteActions}>
-                    <button type="button" onClick={() => openNoteEditor(note)}>編集</button>
-                    <button type="button" onClick={() => deleteNote(note.id)}>削除</button>
+              {questionNotes.map((note) => (
+                <article
+                  className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`}
+                  key={note.id}
+                  data-node-id="93:1167"
+                  role="button"
+                  tabIndex={0}
+                  aria-label="聞きたいことを編集"
+                  onClick={() => openNoteEditor(note)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      openNoteEditor(note)
+                    }
+                  }}
+                >
+                  <div className={styles.noteDetails}>
+                    <span className={styles.noteDate}>{formatNoteDate(note.createdAt)}</span>
+                    <p className={styles.noteQuestion}>{note.question}</p>
                   </div>
+                  <span className={styles.noteCardDivider} aria-hidden="true" />
+                  <button
+                    className={styles.noteAnswerAction}
+                    type="button"
+                    onClick={(event) => { event.stopPropagation(); openNoteEditor(note) }}
+                  >
+                    <PenLine aria-hidden="true" />
+                    <span>先生の答えをメモ</span>
+                    <PenLine aria-hidden="true" />
+                  </button>
                 </article>
               ))}
+              {questionNotes.length > 0 && historyNotes.length > 0 && <span className={styles.noteListDivider} aria-hidden="true" />}
+              {historyNotes.length > 0 && (
+                <div className={styles.noteHistory}>
+                  <div className={styles.noteHistoryHeader} data-node-id="93:1180">
+                    <span>過去に聞いたこと</span>
+                    <span>{historyNotes.length}件</span>
+                  </div>
+                  {historyNotes.map((note) => (
+                    <article
+                      className={`${styles.noteCard} ${seenNoteIds.current?.has(note.id) ? '' : styles.noteEnter}`}
+                      key={note.id}
+                      data-node-id="93:1183"
+                      role="button"
+                      tabIndex={0}
+                      aria-label="過去のメモを編集"
+                      onClick={() => openNoteEditor(note)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          openNoteEditor(note)
+                        }
+                      }}
+                    >
+                      <div className={styles.noteDetails}>
+                        <span className={styles.noteDate}>{formatNoteDate(note.updatedAt, true)}</span>
+                        <p className={styles.noteQuestion}>{note.question}</p>
+                      </div>
+                      <span className={styles.noteCardDivider} aria-hidden="true" />
+                      <div className={styles.answerBlock}>
+                        <span>受診後のメモ</span>
+                        <p>{note.answer}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -325,6 +385,11 @@ export function ConsultationPage() {
             <button className={styles.primaryButton} type="submit">
               {modal?.kind === 'note' && modal.note ? '変更を保存' : 'メモを保存'}
             </button>
+            {modal?.kind === 'note' && modal.note && (
+              <button className={styles.deleteNoteButton} type="button" onClick={() => { deleteNote(modal.note!.id); setModal(null) }}>
+                削除
+              </button>
+            )}
           </form>
         </div>
       </Sheet>

@@ -31,7 +31,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 32px 16px 128px;
+  padding: 32px 16px calc(130px + env(safe-area-inset-bottom, 0px));
   overflow-x: hidden;
   overflow-y: hidden;
   overscroll-behavior: contain;
@@ -542,9 +542,14 @@
 
 .deviceIconCircle[data-device='smartphone'] {
   background: rgb(255 161 0 / 12%);
+  color: var(--mira-color-orange, #ffa100);
 }
 
-.deviceIconCircle img {
+.deviceIconCircle:not([data-device='smartphone']) {
+  color: var(--mira-color-violet, #7565fb);
+}
+
+.deviceIconCircle svg {
   display: block;
   width: 24px;
   height: 24px;

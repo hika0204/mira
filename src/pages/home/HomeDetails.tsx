@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
+import { Icon } from '../../components/icons/Icon'
+import type { IconName } from '../../components/icons/Icon'
 import type { DeviceId, TodoKind } from '../../types'
 import { addDays, dateFromDateTime } from '../../utils/date'
 import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME } from '../../utils/medication'
@@ -11,6 +13,10 @@ const DAY_START_HOUR = 6
 const DAY_END_HOUR = 24
 const TIMELINE_MINUTES = (DAY_END_HOUR - DAY_START_HOUR) * 60
 const DEVICE_ORDER: DeviceId[] = ['mira', 'tablet', 'smartphone']
+
+function deviceIconName(deviceId: DeviceId): IconName {
+  return deviceId === 'mira' ? 'lamp-desk' : deviceId
+}
 
 type TimelineStatus = 'good' | 'tooClose' | 'unmeasured' | 'future'
 interface TimelineSegment {
@@ -279,10 +285,9 @@ export default function HomeDetails() {
         <div className={styles.deviceCard} data-node-id="5:1429">
           {devices.map((device, index) => {
             const closeIsDominant = device.tooCloseMin > device.goodMin
-            const iconSrc = `${import.meta.env.BASE_URL}assets/${device.icon}`
             return <div className={styles.deviceItem} key={device.deviceId}>
               <button className={styles.deviceRow} type="button" onClick={openRecords} aria-label={`${device.name}の記録を開く`}>
-                <span className={styles.deviceIconCircle} data-device={device.deviceId}><img src={iconSrc} alt="" /></span>
+                <span className={styles.deviceIconCircle} data-device={device.deviceId}><Icon name={deviceIconName(device.deviceId)} /></span>
                 <span className={styles.deviceDetails}>
                   <span className={styles.deviceHeader}>
                     <span className={styles.deviceNameGroup}>{closeIsDominant && <AlertIcon />}<span className={styles.deviceName}>{device.name}</span><ChevronIcon className={styles.deviceChevron} /></span>

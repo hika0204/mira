@@ -132,7 +132,7 @@
 
 .axisLabels {
   display: flex;
-  height: 149px;
+  height: var(--plot-height, 149px);
   flex-direction: column;
   justify-content: space-between;
   color: var(--mira-color-white, #fff);
@@ -148,7 +148,7 @@
 
 .plot {
   position: relative;
-  height: 149px;
+  height: var(--plot-height, 149px);
   min-width: 0;
 }
 

@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-02 17:48 JST | Codex | O-029開始時にページ一覧を再取得（`main` `0:1` のみ）。records `5:1806` の記録期間Selector `5:2080` は370×40px、各ボタン90.5×32px、Data Bars `5:2109` は149px高。診察展開 `93:1080` のQuestions Section `93:1160`、Questions List `93:1166`、Question Card `93:1167`、History Card `93:1183` と、Product Image `18:5189`（128×128px・角丸16px）をコンテキスト／スクリーンショット付きで確認。ペンアイコン`93:1173`のFigma SVGを取得。 |
 | 2026-12-02 13:14 JST | Codex | O-023/O-024対応でページ一覧と`main`（`0:1`）の全トップレベルフレームを再取得。点眼展開`18:6699`、診察`20:11289`・展開`93:1080`、視力`20:9981`/`20:10406`、スキャン`20:14226`/`20:14251`、ホーム展開`5:1278`をスクリーンショット付きで再確認。スキャンのデモタグ、結果の点眼案内、視力の別凡例、reset linkは各フレームに無い。診察券UIは存在する。予約編集・QR sheet・点眼設定の専用フレームは無し。設定icon `20:11302` のprototype reactionsは0件、QR開始のicon `20:11299` はscan `20:14226` へ遷移。現main `20:11289` の試作氏名は「松下 雪」、PF `35443:93525` は「鈴木 雪」。 |
 | 2026-12-02 12:13 JST | Codex | ユーザー指示によりT107/U4のheader側 `.mira-top-glass` からbackdrop blurを削除。白1%面は維持し、Figma Status Bar `5:2012` 対応のsafe-area専用blurだけ残す。 |
 | 2026-12-02 04:47 JST | Codex | T107/U4のユーザー再指摘を反映。Status Bar `5:2012` はmainページ上のx=0,y=0,402×62px。赤く示された最上部領域を下のheader glassとは別のsafe-area overlayとして実装し、既存glassはsafe-areaの下から開始させる。Safari UIを紫で塗っていたopaque `theme-color`指定を除去。Figma MCP contextでは `StatusBarIPhone` componentとして返る。 |
@@ -210,7 +211,7 @@ Figma MCP sessionで現行 `main` ページ（0:1）を再取得し、画面フ�
 | Figma `MIRA` logo | `public/assets/logos/mira.svg` | home header中央ロゴ | 5:1548 |
 | Figma `lucide/scan-line` | `public/assets/icons/scan-line.svg` | home header右側のスキャンアイコン | 5:1554 |
 | Figma `icon-btn` chevron | `public/assets/icons/profile-chevron-left.svg` | homeプロフィール切替の左右ボタン（右は左右反転して表示） | 5:1571 / 5:1574 |
-| `assets/calender_eyedrop-img.jpg`（ユーザー提供） | `public/assets/medications/eye-drop-product.jpg` | あきの「使用中の目薬」カード画像（Figma `Product Image` 128×128、角丸16px） | 18:4742 / 18:5189 |
+| `assets/calender_eyedrop-img.jpg`（ユーザー提供） | `public/assets/medications/eye-drop-product.jpg` | ゆき・あきの「使用中の目薬」カード画像（Figma `Product Image` 128×128、角丸16px） | 18:4742 / 18:5189 |
 | 仮枠（SVG） | `public/assets/profiles/profile-placeholder.svg`、`public/assets/medications/medication-placeholder.svg` | 素材未提供時のプロフィール／目薬画像 | — |
 | Figma character expressions | `public/assets/characters/eye-*.svg`（9点） | ホーム表情・瞳・きらめき | 1:3600 |
 

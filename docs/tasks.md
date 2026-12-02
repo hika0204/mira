@@ -75,6 +75,7 @@
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DONE | 2026-12-02：共通`useSheetDrag`を統合。WebKit（iPhone相当390×844・touch emulation）とPC Chromeで3画面×5項目を確認。各画面の結果・制約は下記。Pages run `46713067410` success、公開版4タブとホーム／記録シートの開閉も確認。実機Safari・物理タッチ／トラックパッドは未確認 |
 | T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み。source `7f4207e`、Status Bar再修正 `e40af5c`、header blur削除 `30bbbcd`、本記録commit |
 | T108 | 【ユーザー指摘】シート停止位置と下端の帯（O-026〜O-028） | Figma部品の下端から動的に位置を計算し、3画面×3サイズのWebKit測定、記録の下端hit-test、typecheck/buildを確認 | P0 | DONE | Figma間隔: home30px／records206px／medication32px。WebKit 390×844・390×664・402×874で検証。数値とhit-testは下記。実機iPhone Safariは未確認 |
+| T109 | 【ユーザー指摘】O-029 V1〜V7：記録の文字／高さ・診察の質問カード・4画面の下余白・アイコン色・目薬商品画像 | WebKit 390×844/390×664。V1・V5は数値を記録し、V2・V3・V6・V7は画面キャプチャ。古いpersist状態の薬画像も移行 | P0 | DONE | `O-029`をmainへpush。V1は4セグメントすべて余白差1px、V2グラフ149→100px、V5の下端間隔はhome214／records24／medication24／consultation40px（2サイズ）。V3編集・削除シート、V6 currentColor、V7 128px画像とv3→v4 migrationを確認。WebKit screenshots: `.agent-handoff/o029-evidence/`。 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意） | 採用担当者向けに短く | P1 | DONE | verify版を統合。リセット手順はO-023で削除 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
@@ -659,3 +660,18 @@ Figmaページ一覧・main frame構成は同日13:14 JSTに再取得。予約�
 - 390×844の記録で日・週・月・年に切り替えても、横軸下端454px・シート上端660px・間隔206pxを維持。目薬の年表示も402×874で下端495.63px→上端527.63px、32px。402×874の展開位置はhome y=37、records y=38、medication y=178、各panel下端874px。
 - Playwright WebKitで全サイズ・3画面を確認。記録の3サイズすべてで下端の`elementFromPoint`がシート内を返し、全画面でナビ全体がviewport内。WebKit pageerror 0件。Safariのネイティブアドレス／ツールバーはPlaywrightに描画されないため、O-028指定の下端hit-testでパネルの被覆を検証。実機iPhone Safariは未確認。
 - `npm run typecheck`、`npm run build`、`git diff --check`成功。Viteの既存chunk-size warning（JS 568.12KB）。
+
+## 2026-12-02 O-029 / T109 — iPhone Safari確認の7点
+
+| 項目 | 対応・Figma参照 | WebKit確認 |
+|---|---|---|
+| V1 | Segmented Control `5:2080`。`日/週/月/年`それぞれのグリフ範囲を測定 | 390×844・390×664とも、上下余白7.5px/8.5px、差1.0px。 |
+| V2 | Records `5:1806`、Plot `5:2109`（Figma高149px） | plot高は390×844で149px、390×664で100px。低い画面でも「デバイス別の記録」見出しの矩形y=637.1〜657.1が表示領域内。棒・目盛り・横軸・凡例・助言を画像で確認。 |
+| V3 | Consultation `93:1080`、質問カード`93:1167`、履歴カード`93:1183`、PenLine`93:1173` | 「聞きたいこと」をFigmaの追加日・質問・区切り・「先生の答えをメモ」構成に変更。カード上の編集／削除を除去し、カードタップから編集sheet、sheet内の削除を確認。390×844/390×664でカード／sheet screenshotを保存。 |
+| V4/V5 | scroll content末尾へ`72px nav + 34px nav下余白 + 24px + safe-area`（CSS `130px + env(safe-area-inset-bottom)`）を追加 | 390×844／390×664で最終カード下端とナビ上端の距離を測定：home 214/214px、records 24/24px、medication 24/24px、consultation 40/40px。全て16px以上。 |
+| V6 | T99のSVGR IconをcurrentColorで描画 | Records logでalertは`rgb(255,161,0)`、returnedは`rgb(117,101,251)`。各SVG pathのstroke=`currentColor`、ホーム／記録のデバイスアイコンも紫・スマホはオレンジ。両viewportのscreenshot。 |
+| V7 | Product Image `18:5189`（128×128、corner radius16） | Yukiの商品画像は両viewportで`eye-drop-product.jpg`、naturalWidth=128。persist version 3データを読み込んでversion4へ移行し、旧placeholderを同画像へ更新することを確認。 |
+
+- WebKit iPhone相当（touch emulation）390×844・390×664。V5は4画面それぞれscroll endで計測し、`pageerror`は0件。
+- スクリーンショット（WebKit）: `.agent-handoff/o029-evidence/` にV1/V2/V3/V6/V7の各表示を保存。V3は質問カードと編集sheetを両 viewport で保存。
+- `npm run typecheck`、`npm run build`、`git diff --check`成功。既存Vite chunk-size warningあり。実機iPhone Safariは未実施。
