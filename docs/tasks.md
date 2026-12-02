@@ -79,7 +79,7 @@
 | O-031 | CI再発防止テスト：4画面の下端余白、記録セグメント文字の上下、3画面の折りたたみシート | WebKit 390×844・390×664・402×874で数値assertionを実行し、実測値をPRに記録 | P1 | DONE | Issue #8／PR #9。GitHub Actions CI run `46865356098` で12件成功。T1は4画面すべて約24px、T2は4ラベルすべて上7.5px／下8.5px／差1px、T3は全9条件でsheet内。負例のpadding-bottom:0はChromiumでgap −83.44pxとなりT1境界を検出 |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
 | T91 | README（公開URL・操作のヒント・デモデータの注意） | 採用担当者向けに短く | P1 | DONE | verify版を統合。リセット手順はO-023で削除 |
-| T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | DONE | O-032 / PR #11。CI run `46894480896` でWebKit 390×844を含む17件成功。7画面の進退時間、背面−30%/暗幕12%、目薬24→23→24%、ホーム5時間27分→5時間25分、ToDo初回の250ms・40ms staggerを計測し、reduced motionと連続開閉も確認。WebKit遷移スクリーンショットは `docs/figma-shots/o032-subscreen-transition-390x844.png`。追加CI run `46902737957` で見つかった計測assertionの小数境界と5秒待ちを修正し、CI再確認中 |
+| T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | DONE | O-032 / PR #11。CI run `46904356477` でWebKit 390×844を含む17件成功。7画面の進退時間、背面−30%/暗幕12%、目薬24→23→24%、ホーム5時間27分→5時間24分、ToDo初回の250ms・40ms staggerを計測し、reduced motionと連続開閉も確認。WebKit遷移スクリーンショットは `docs/figma-shots/o032-subscreen-transition-390x844.png`。 |
 
 ## 2026-12-02 O-018 / T105 checkpoint
 
