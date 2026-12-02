@@ -348,7 +348,6 @@ export function MedicationPage() {
                         src={`${import.meta.env.BASE_URL}assets/${medication?.image ?? 'medications/medication-placeholder.svg'}`}
                         alt={isPlaceholderImage ? '目薬の商品画像（仮）' : `${medication.name}の商品画像`}
                       />
-                      {isPlaceholderImage && <span>画像は仮素材</span>}
                     </div>
                     <div className={styles.medicineInfo}>
                       <h3>{medication?.name ?? '目薬'}</h3>
@@ -361,7 +360,6 @@ export function MedicationPage() {
                       <div className={styles.remainingTrack} role="meter" aria-label="目薬の推定残量" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
                         <span style={{ width: `${percent}%` }} />
                       </div>
-                      <small className={styles.estimateLabel}>点眼記録からの目安（デモ）</small>
                     </div>
                   </article>
                 )

@@ -692,12 +692,6 @@
   transition: width var(--mira-dur-slow) var(--mira-ease-out);
 }
 
-.estimateLabel {
-  margin-top: 5px;
-  color: rgb(1 0 53 / 54%);
-  font-size: 11px;
-}
-
 .appointmentAction {
   display: flex;
   flex-direction: column;

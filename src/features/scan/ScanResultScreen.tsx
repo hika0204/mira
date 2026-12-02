@@ -64,8 +64,6 @@ export function ScanResultScreen() {
   const dateInvalid = !/^\d{4}-\d{2}-\d{2}$/.test(examDate) || examDate > today
   const disabled = invalid || dateInvalid || registered
 
-  const goMedication = () => useMiraStore.getState().pushScreen('medication-settings')
-
   useEffect(() => {
     if (!registered) return
     const timer = window.setTimeout(back, 900)
@@ -135,7 +133,6 @@ export function ScanResultScreen() {
             <img src={scanAsset('icon-scan-line.svg')} alt="" width={48} height={48} />
             <p className={styles.done}>読み取り完了</p>
             <p className={styles.lead}>内容が正しいか確認してください</p>
-            <p className={styles.demoTag}>デモスキャン（サンプル報告書の内容）</p>
           </div>
 
           <div className={styles.group}>
@@ -180,11 +177,6 @@ export function ScanResultScreen() {
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className={styles.medNote}>
-            <p>点眼の予定は目薬タブで確認・設定してください（報告書には処方が書かれていないため、ここでは追加しません）。</p>
-            <button type="button" onClick={goMedication} disabled={registered}>点眼の設定を開く</button>
           </div>
 
           <button className={`${styles.submit} ${registered ? styles.submitDone : ''}`} type="button" disabled={disabled && !registered} onClick={register}>

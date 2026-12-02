@@ -1,7 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Sheet } from '../../components/common/Sheet'
-import DemoResetSheet from '../../components/common/DemoResetSheet'
-import { DEMO_PAST_NOTE_ANSWER, DEMO_PAST_NOTE_ID } from '../../data/seed'
 import type { Appointment, ConsultationNote, Profile, ProfileId } from '../../types'
 import { splitDateTime } from '../../features/appointment/format'
 import { selectLatestVision } from '../../store/selectors'
@@ -12,7 +10,7 @@ import GlassSurface from '../../components/common/GlassSurface'
 import { Icon } from '../../components/icons/Icon'
 import CardCarousel from './CardCarousel'
 
-type ModalState = { kind: 'qr' | 'reset' } | { kind: 'note'; note?: ConsultationNote } | null
+type ModalState = { kind: 'qr' } | { kind: 'note'; note?: ConsultationNote } | null
 
 function displayVision(value: number | null | undefined) {
   if (value == null) return '―'
@@ -57,19 +55,19 @@ function ProfileInsuranceCard({ profile, onOpenQr, interactive = true }: { profi
   return (
     <article
       className={styles.insuranceCard}
-      aria-label={profile.displayName + 'のデモ診察券'}
+      aria-label={profile.fullName + 'の診察券'}
       data-glisse-backdrop=""
     >
       <GlassSurface preset="card" className={styles.insuranceSurface}>
         <div className={styles.cardGlow} />
         <div className={styles.cardTopline}>
           <img src={import.meta.env.BASE_URL + 'assets/logos/mira.svg'} alt="mira" width="57" height="16" />
-          <span>デモ診察券</span>
+          <span>診察券</span>
         </div>
         <div className={styles.cardIdentity}>
-          <span className={styles.reading}>{isYuki ? 'すずき ゆき' : 'さとう あき'}</span>
+          <span className={styles.reading}>{isYuki ? 'スズキ ユキ' : 'サトウ アキ'}</span>
           <strong>{profile.fullName}</strong>
-          <span className={styles.cardNumber}>DEMO No. {isYuki ? '0000-0001' : '0000-0002'}</span>
+          <span className={styles.cardNumber}>{isYuki ? 'No.604-8223' : 'No.817-2654'}</span>
         </div>
         <button className={styles.qrOpenButton} type="button" tabIndex={interactive ? undefined : -1} onClick={onOpenQr}>
           <Icon name="scan-line" className={styles.qrIcon} />
@@ -215,7 +213,7 @@ export function ConsultationPage() {
             <GlassButton type="button" aria-label="受診報告書をスキャン" onClick={() => pushScreen('scan-camera')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 12h6" /></svg>
             </GlassButton>
-            <GlassButton type="button" aria-label="デモ設定を開く" onClick={() => setModal({ kind: 'reset' })}>
+            <GlassButton type="button" aria-label="設定を開く">
               <Icon name="setting" />
             </GlassButton>
           </div>
@@ -256,11 +254,8 @@ export function ConsultationPage() {
                   <p>{note.question}</p>
                   {note.answer && (
                     <div className={styles.answerBlock}>
-                      <span>{note.id === DEMO_PAST_NOTE_ID && note.answer === DEMO_PAST_NOTE_ANSWER ? '受診後のメモ（デモ例）' : '受診後のメモ'}</span>
+                      <span>受診後のメモ</span>
                       <p>{note.answer}</p>
-                      {note.createdAt < demoDateTime && (
-                        <small className={styles.demoCaveat}>デモ用の例文です。実際の医療上の助言ではありません。</small>
-                      )}
                     </div>
                   )}
                   <div className={styles.noteActions}>
@@ -273,19 +268,9 @@ export function ConsultationPage() {
           )}
         </section>
 
-        <div className={styles.resetArea}>
-          <button
-            className={styles.resetLink}
-            type="button"
-            onClick={() => setModal({ kind: 'reset' })}
-          >
-            デモデータを初期状態に戻す
-          </button>
-        </div>
         </div>
       </div>
 
-      <DemoResetSheet open={modal?.kind === 'reset'} onClose={() => setModal(null)} />
       <Sheet open={modal?.kind === 'qr'} onClose={() => setModal(null)} label="デモ受付QRコード">
         <div className={styles.qrSheet}>
           <button className={styles.closeButton} type="button" aria-label="閉じる" onClick={() => setModal(null)}>×</button>

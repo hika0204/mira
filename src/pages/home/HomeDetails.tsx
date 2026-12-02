@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Pressable from '../../components/common/Pressable'
-import DemoResetSheet from '../../components/common/DemoResetSheet'
 import { getVisibleAppHeight, useSheetDrag } from '../../components/common/useSheetDrag'
 import { selectDeviceTotals, selectDistanceBuckets, selectGoodRatio, selectTodayTodos } from '../../store/selectors'
 import { useMiraStore } from '../../store/useMiraStore'
@@ -184,7 +182,6 @@ export default function HomeDetails() {
   const changeClass = weekChange !== null && weekChange < 0 ? styles.changeNegative : styles.changePositive
   const openRecords = () => switchTab('records')
   const sheet = useHomeSheet()
-  const [confirmReset, setConfirmReset] = useState(false)
 
   return (
     <section
@@ -302,11 +299,7 @@ export default function HomeDetails() {
           })}
         </div>
       </section>
-        <Pressable className={styles.resetDemo} onClick={() => setConfirmReset(true)}>デモデータをリセット</Pressable>
       </div>
-      <DemoResetSheet open={confirmReset} onClose={() => setConfirmReset(false)} onReset={() => {
-        if (sheet.stage === 'raised') sheet.toggle()
-      }} />
     </section>
   )
 }

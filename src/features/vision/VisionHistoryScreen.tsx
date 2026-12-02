@@ -97,7 +97,6 @@ export function VisionHistoryScreen() {
             onOpenDetail={openDetail}
           />
         </section>
-        <p className={styles.meanNote}>点線：平均（参考・デモデータ）</p>
       </div>
 
       <section className={`${styles.historySheet} ${expanded ? styles.expanded : ''}`} aria-label="これまでの検査">

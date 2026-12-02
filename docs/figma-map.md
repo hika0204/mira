@@ -9,6 +9,7 @@ https://www.figma.com/design/STTSMwmHfhNuZGFCThajV8/pana_vive-prototype
 
 | 日時 | 実施者 | 内容 |
 |---|---|---|
+| 2026-12-02 13:14 JST | Codex | O-023/O-024対応でページ一覧と`main`（`0:1`）の全トップレベルフレームを再取得。点眼展開`18:6699`、診察`20:11289`・展開`93:1080`、視力`20:9981`/`20:10406`、スキャン`20:14226`/`20:14251`、ホーム展開`5:1278`をスクリーンショット付きで再確認。スキャンのデモタグ、結果の点眼案内、視力の別凡例、reset linkは各フレームに無い。診察券UIは存在する。予約編集・QR sheet・点眼設定の専用フレームは無し。設定icon `20:11302` のprototype reactionsは0件、QR開始のicon `20:11299` はscan `20:14226` へ遷移。現main `20:11289` の試作氏名は「松下 雪」、PF `35443:93525` は「鈴木 雪」。 |
 | 2026-12-02 12:13 JST | Codex | ユーザー指示によりT107/U4のheader側 `.mira-top-glass` からbackdrop blurを削除。白1%面は維持し、Figma Status Bar `5:2012` 対応のsafe-area専用blurだけ残す。 |
 | 2026-12-02 04:47 JST | Codex | T107/U4のユーザー再指摘を反映。Status Bar `5:2012` はmainページ上のx=0,y=0,402×62px。赤く示された最上部領域を下のheader glassとは別のsafe-area overlayとして実装し、既存glassはsafe-areaの下から開始させる。Safari UIを紫で塗っていたopaque `theme-color`指定を除去。Figma MCP contextでは `StatusBarIPhone` componentとして返る。 |
 | 2026-12-02 04:18 JST | Codex | O-020/T107のU1〜U6を再測定。home `5:1544`・診察 `20:11289` は402×874。診察header `20:11296` はy=62・402×80、タイトル`20:11297` はローカルy=24・64×32→画面y=86〜118、Patient Card Carousel `20:11305` は画面y=142、見出し〜カード間24px。記録展開`5:2395` の良好時間はMira268分・タブレット31分・スマホ52分、表示合計は298/32/83分。selector `5:2080` は370×40、padding4、各button90.5×32。入力済み質問`93:1080`はゆき（Figma表示名：松下 雪）のフレーム。Status Bar `5:2012` は402×62、`93:1189` のコンテキストは白1%・blur15px。T107仕様書のblur30px指定を実装し、差を記録。 |

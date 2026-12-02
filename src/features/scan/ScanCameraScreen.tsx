@@ -9,7 +9,7 @@ type Phase = 'scanning' | 'done'
 const SCAN_MS = 3200 // motion-spec S02: 1.6s × 2回
 const TO_RESULT_MS = 900 // S03: チェック描画(dur-slow 400ms) + 0.5秒
 
-/** 画面ID: `scan-camera`。サンプル報告書を読み取る「デモスキャン」。 */
+/** 画面ID: `scan-camera`。受診報告書を読み取る。 */
 export function ScanCameraScreen() {
   const [phase, setPhase] = useState<Phase>('scanning')
   const timer = useRef<number>(0)
@@ -35,7 +35,7 @@ export function ScanCameraScreen() {
   const scanning = phase === 'scanning'
 
   return (
-    <section className={styles.screen} aria-label="受診報告書をスキャン（デモ）" data-node-id="20:14226" onClick={scanning ? skip : undefined}>
+    <section className={styles.screen} aria-label="受診報告書をスキャン" data-node-id="20:14226" onClick={scanning ? skip : undefined}>
       <div className={styles.backdrop} data-glisse-backdrop="">
         <img className={styles.bg} src={scanAsset('camera-bg.webp')} alt="" />
         <img className={styles.bg} src={scanAsset('report-sample.webp')} alt="" />
@@ -82,12 +82,9 @@ export function ScanCameraScreen() {
         </GlassButton>
       </header>
 
-      <p className={styles.demo}>デモスキャン（サンプル報告書）</p>
-
       <div className={styles.caption}>
         <p className={styles.status}>{scanning ? '読み取り中...' : '読み取り完了'}</p>
-        <p className={styles.sub}>{scanning ? '視力検査結果の用紙をスキャン' : 'サンプルを読み取りました（デモ）'}</p>
-        {scanning && <p className={styles.hint}>サンプルを読み取っています（デモ）・タップでスキップ</p>}
+        {scanning && <p className={styles.sub}>視力検査結果の用紙をスキャン</p>}
       </div>
     </section>
   )

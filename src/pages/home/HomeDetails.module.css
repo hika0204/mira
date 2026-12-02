@@ -716,18 +716,6 @@
     gap: 12px;
   }
 }
-.resetDemo {
-  display: block;
-  margin: 24px auto 0;
-  padding: 8px 12px;
-  border: 0;
-  background: transparent;
-  color: var(--mira-color-ink);
-  cursor: pointer;
-  font-size: 12px;
-  text-decoration: underline;
-}
-
 .todoCheckbox[aria-pressed='true'] {
   border-color: #35c759;
   background: rgb(53 199 89 / 10%);

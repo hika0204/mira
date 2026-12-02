@@ -746,27 +746,6 @@
   }
 }
 
-.resetArea {
-  display: flex;
-  justify-content: center;
-  padding: 24px 16px 8px;
-}
-
-.resetLink {
-  border: 0;
-  background: none;
-  color: #8a88a6;
-  font: inherit;
-  font-size: 12px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.resetLink:focus-visible {
-  outline: 2px solid #5f4de0;
-  outline-offset: 2px;
-}
-
 
 /* motion-spec C02: 受付完了表示 */
 .checkedInMessage { animation: fade-in var(--mira-dur-base) var(--mira-ease-out) both; }
@@ -777,12 +756,4 @@
 @keyframes note-in {
   from { opacity: 0; transform: translateY(-8px) scaleY(0.9); transform-origin: top; }
   to { opacity: 1; transform: none; transform-origin: top; }
-}
-
-.demoCaveat {
-  display: block;
-  margin-top: 6px;
-  color: var(--mira-color-ink-50);
-  font-size: 10px;
-  line-height: 1.4;
 }

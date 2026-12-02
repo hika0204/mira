@@ -50,7 +50,7 @@
 | ID | 内容 | 完了条件 | 優先 | 状態 | 確認 |
 |---|---|---|---|---|---|
 | T22 | 視力の推移（右・左の折れ線、平均線、検査一覧、詳細） | 補完なし・未来なし・A〜D判定と数値を混同しない | P1 | DONE | Figma 20:9981 / 20:10406参照、平均は参考デモ値。mainで診察→履歴→詳細→戻るを確認 |
-| T23 | スキャン：カメラ風画面・読み取りアニメ・デモ表記 | 「サンプル読み取り」と分かる | P1 | DONE | Figma 20:14226を参照。ホーム・診察から起動し、自動読み取りとスキップを確認 |
+| T23 | スキャン：カメラ風画面・読み取りアニメ | Figma準拠の文言 | P1 | DONE | Figma 20:14226を参照。ホーム・診察から起動し、自動読み取りとスキップを確認。表示上のサンプル／デモ表記はO-023で除去 |
 | T24 | スキャン：結果確認・修正・やること追加・登録 | 登録でT20/T22/検査履歴/ホームに反映、重複なし | P1 | DONE | 編集内容の保持、2回登録の重複防止、ホーム・診察・視力履歴への反映、あきとゆきの分離を確認 |
 | T25 | 予約・予約内容の確認／変更 | 変更が診察タブとホームに反映 | P2 | DONE | 1/27 10:30 → 1/28 14:00 に変更し、診察とホームの両方で確認 |
 | T26 | 点眼設定 | timesPerDay変更でリング分割が変わる | P2 | DONE | ゆきを3回から1回へ変更。デモ当日のリングだけが1分割となり、前日の3回を保持。あきの薬表示も確認 |
@@ -68,14 +68,14 @@
 | T99 | Figma SVGアイコンをReactコンポーネント化：`docs/specs/icons.md` に従い `assets/icon/` 素材を `src/assets/icons/` へコピーし、`vite-plugin-svgr` と共通Iconラッパーを整備。各画面の仮アイコンを担当レーンで置換 | SVGの形状を保ち、単色は`currentColor`に対応。選択色・サイズはFigma準拠。追加SVGも同じ手順で取り込める | P1 | DOING | 共通基盤と7素材のコピーを実装・型チェック／build済み。各画面の置換を担当レーンへ依頼予定 |
 | T100 | 日本語フォントを Adobe Fonts の FOT-UD角ゴ_ラージ Pr6N に変更し、欧文・数字の Inter は維持：`docs/specs/typography.md` に従い CSS kit `sza7xlm` を導入 | 本文500・太字／見出し600のみ読み込み、font-synthesis無効。全タブで幅・改行・行高を確認し、kit未配信時も崩れない | P1 | BLOCKED | family `fot-udkakugo-large-pr6n`、Inter優先と500/600の設定を実装済み。公開版の `https://use.typekit.net/sza7xlm.css` は `412 precondition failed`。Adobe Web Projectで `hika0204.github.io`（公開）と`localhost`（ローカル）を許可後、配信・computed font・幅／改行を再確認する |
 | T101 | ホームのFigma忠実度を修正：`docs/specs/home-fidelity-fix.md` のA1〜A7・B1〜B5 | Figmaと同じ402×874・ゆきで初期状態／シート引き上げを項目ごとに比較し、差異を解消 | P0 | DONE | Figma MCP実測の項目別結果を記録し、5190472を公開URLで確認。初期／展開のスクリーンショットを撮影してブラウザ上で照合したが、画像ファイルはローカル保存できず（CUAに書き出しAPIなし） |
-| T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、仮画像だけに仮素材ラベルを表示 | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合 |
+| T102 | 点眼製品画像のアクセシビリティ表示 | 実画像は薬名付きalt、placeholderはaltのみ（可視ラベルなし） | P1 | DONE | あきの実画像をChromeで確認。`agent/medication` debbc78を統合。可視の「画像は仮素材」はO-023で削除 |
 | T103 | 【ユーザー指摘】公開画面の修正第2弾：`docs/specs/fix-round2.md` のR1〜R6（記録表示、ナビ、リング、バッジ、上部余白、ウェイト） | 各項目をFigma MCPで実測して実装・記録。402×874で全画面と4タブを確認し、typecheck/build成功、公開URLでも確認 | P0 | DOING | R1〜R4を統合。公開版`20b21e4`で4タブの選択状態、記録の初期「日」・折りたたみ、診察券切替・QRデモを確認。R5はFigma Status Bar実測62pxを使い、4タブの上部から空白を詰めた状態を公開版で確認。R6はCSS上の本文500／太字・見出し600を統一し、数値font-weight指定の残存なし。Adobe CSSが412のためcomputed font・最終文字幅監査は未了。R1のsheet子レイヤー座標のFigma MCP実測とSafari実機も未確認 |
 | T104 | 【ユーザー指摘】公開画面の修正第3弾：`docs/specs/fix-round3.md` のS0〜S11（共通ガラス、iPhone Safari、細部） | S0〜S11を指定順に実装。Playwright WebKit（390×844、DPR3）とPC Chromeで対象項目の画面・操作を比較し、項目ごとに結果記録。typecheck/build/console 0件。push後公開URLも確認 | P0 | DONE | 2026-12-02：S0〜S11を項目別に記録。WebKit iPhone相当／Chromium PCともconsole error 0件。公開Pages Actions `46684005818` 成功後、公開URLで4タブ・全対象を再確認。main source commits `70b9cdb`、`e80b278`、`bd4541c`、`c8ecf4b`、`4dfca39`、S3補正`0ed1300` |
 | T105 | Figmaの全画面部品スタイルの再測定と修正（`docs/specs/fix-round4.md`） | Figma MCP値とWebKit・Chrome computedを表で比較し差異修正、公開版を確認 | P0 | DONE | 全画面の値・残差を`docs/figma-styles.md`へ記録。`b7e88a4`をpush、Pages run `46704841519`成功。公開WebKit iPhone相当390×844とChrome PCで4タブ・選択アイコン・ナビの塗り/縁/blur・丸ボタン塗り/縁・scan遷移と送信ボタンを確認、アプリエラー0件 |
 | T106 | 3画面の共通シート操作（`docs/specs/sheet-scroll.md`） | 3画面×5項目をWebKitタッチとChromeで確認 | P1 | DONE | 2026-12-02：共通`useSheetDrag`を統合。WebKit（iPhone相当390×844・touch emulation）とPC Chromeで3画面×5項目を確認。各画面の結果・制約は下記。Pages run `46713067410` success、公開版4タブとホーム／記録シートの開閉も確認。実機Safari・物理タッチ／トラックパッドは未確認 |
 | T107 | 【ユーザー指摘】公開画面の修正第5弾：`docs/specs/fix-round5.md` のU1〜U6 | 指定順で修正。Figma MCP実測、古いlocalStorage移行、WebKit iPhone相当390×844／PC Chrome、typecheck・build・validator 0件を確認。公開版もWebKit／Chromeで確認 | P0 | DONE | U1〜U6実装・公開確認済み。source `7f4207e`、Status Bar再修正 `e40af5c`、header blur削除 `30bbbcd`、本記録commit |
 | T90 | 総合検証（AGENTS.md §16 をここに展開して全項目チェック） | 全項目に結果記入 | P0 | DONE | 下記の検証表とverify統合ログ。ピクセル単位の一致と実機Safariは未確認 |
-| T91 | README（公開URL・操作のヒント・デモデータの注意・リセット方法） | 採用担当者向けに短く | P1 | DONE | verify版を統合。ホームと診察のリセット手順を記載 |
+| T91 | README（公開URL・操作のヒント・デモデータの注意） | 採用担当者向けに短く | P1 | DONE | verify版を統合。リセット手順はO-023で削除 |
 | T92 | 共通モーションの残り | 全サブ画面の出入り・背面演出、数値の変化、ToDoの段階表示を比較 | P2 | TODO | T80の残項目 |
 
 ## 2026-12-02 O-018 / T105 checkpoint
@@ -624,3 +624,21 @@
 7. 残っている問題：WebKitのsynthetic touchではnative inner scrollが発火しないため、記録・目薬のscrollTopはテストハーネスから反映して確認。実機iPhone Safari・物理タッチ／トラックパッドは未確認。buildのJS chunk 566.70KB warningあり。
 8. 次にやるタスク：Adobe Fontsのallowlist登録後にT100の公開適用を確認し、その後T92の残モーションへ進む。
 9. ユーザーへの依頼（素材・Figma・Pages設定など）：なし。
+
+## O-023/O-024：画面文言とreset要素のFigma照合（2026-12-02）
+
+| 対象 | 確認したFigma Node ID | 対応 |
+|---|---|---|
+| ホームのresetリンク／sheet | `5:1278` | 画面に無いため、リンク・確認sheet・CSS・store actionを削除。persist version・migrateは維持。 |
+| 診察券と診察後メモ | `20:11289`, `93:1080`, card component `20:11963` | 「診察券」、カタカナ表記、`No.604-8223`を採用。過去回答の見出しを「受診後のメモ」にし、追加のdemo注意書きを削除。雪のプロフィール名はAGENTS §9とPM例に合わせ「鈴木 雪」。MCPの現main frameは「松下 雪」と異なるため記録（PF `35443:93525` は「鈴木 雪」）。あきの番号は同形式の架空値 `No.817-2654`。 |
+| スキャン中／結果 | `20:14226`, `20:14251` | Figmaにないdemo/sample帯・ヒント・結果タグを削除。結果画面の点眼設定案内もFigmaに無いため削除。 |
+| 視力推移の平均表示 | `20:9981`, `20:10406` | 各グラフの点線に既に「平均」の表示があるため、「点線：平均（参考・デモデータ）」の別注記を削除。 |
+| 目薬の画像と残量 | `18:6699` | Figmaは製品画像と「残り○日分ほど」を表示。仮素材badgeと「目安（デモ）」の追加labelを削除。 |
+| 予約編集画面 | 現行frameなし。PF参照 `35443:93525` は予約カードと変更ボタンのみ | 専用画面のコピーを照合できないため、O-024の条件に従い説明文を保持してBLOCKED。 |
+| QR受付sheet | 現行frameなし。`20:11289` / PF `35443:93525` に起動ボタンのみ | QRが読めないこと・通信しないこと、受付結果のdemo表記を保持してBLOCKED。 |
+| 点眼設定画面 | 現行frameなし。月カレンダー展開 `18:6699` に設定画面なし | 医療機関の指示を置き換えない旨の注意書きを保持してBLOCKED。 |
+| 診察ヘッダーの設定icon | `20:11302` | Figmaのprototype reactionは0件。resetへの誤接続を外し、Figmaにあるiconを残す。 |
+
+Figmaページ一覧・main frame構成は同日13:14 JSTに再取得。予約編集・QR sheet・点眼設定は現行Figmaに専用frameがない。O-024に従い、その領域の文言は推測で変更せずPM確認待ちとする。
+
+検証：`npm run typecheck`、`npm run build`、`git diff --check`成功（JS chunk 567.29KBの既存警告）。ローカルブラウザーで4タブを選択・遷移し、home/consultationのresetリンクなし、診察券の見出し・ふりがな・番号、受診後メモ、目薬の残量表示、平均ラベル、スキャン中／結果を目視・DOMで確認。予約編集と点眼設定では説明文が残ることを確認。QR sheetの文言は画面未確認だがFigma専用frameなしのため維持。 |

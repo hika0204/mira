@@ -80,21 +80,6 @@
 .stepOn { background: #fff; }
 .stepOff { background: rgb(255 255 255 / 25%); }
 
-.demo {
-  position: absolute;
-  left: 50%;
-  top: 138px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 4px 10px;
-  border-radius: 100px;
-  background: rgb(0 0 0 / 55%);
-  font-size: 11px;
-  line-height: 1;
-  white-space: nowrap;
-  color: rgb(255 255 255 / 80%);
-}
-
 .caption {
   position: absolute;
   left: 0;
@@ -109,4 +94,3 @@
 }
 .status { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 24px; font-weight: var(--mira-weight-strong); }
 .sub { margin: 0; font-family: var(--mira-font-family-latin), var(--mira-font-family-japanese); font-size: 16px; font-weight: var(--mira-weight-body); letter-spacing: 0.03em; color: rgb(255 255 255 / 50%); }
-.hint { margin: 0; font-size: 11px; color: rgb(255 255 255 / 40%); }
