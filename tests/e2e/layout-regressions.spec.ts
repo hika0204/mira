@@ -165,11 +165,22 @@ async function settleScroll(page: Page) {
   }))
 }
 
+async function waitForNavigationInViewport(nav: ReturnType<Page['locator']>) {
+  await expect.poll(() => nav.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    const viewport = window.visualViewport
+    const top = viewport?.offsetTop ?? 0
+    const bottom = top + (viewport?.height ?? window.innerHeight)
+    return box.top >= top - 1 && box.bottom <= bottom + 1
+  })).toBe(true)
+}
+
 async function restoreScrollAndNavigation(scroller: ReturnType<Page['getByTestId']>, nav: ReturnType<Page['locator']>, page: Page) {
   await scroller.evaluate((element) => { element.scrollTop = 0 })
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
   await settleScroll(page)
   await expect(nav).toHaveAttribute('data-hidden', 'false')
+  await waitForNavigationInViewport(nav)
 }
 
 for (const viewport of viewports) {
@@ -410,6 +421,7 @@ for (const viewport of viewports) {
         await scroller.evaluate((element) => { element.scrollTop = 0 })
         await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
         await expect(nav).toHaveAttribute('data-hidden', 'false')
+        await waitForNavigationInViewport(nav)
 
         await scroller.evaluate((element) => { element.scrollTop = 7 })
         await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(7)
@@ -441,6 +453,7 @@ for (const viewport of viewports) {
         await expect(nav).toHaveAttribute('data-hidden', 'false')
         await expect(nav).toHaveAttribute('aria-hidden', 'false')
         await expect(nav).not.toHaveAttribute('inert', '')
+        await waitForNavigationInViewport(nav)
 
         const [shownBox, visibleBounds] = await Promise.all([
           nav.boundingBox(),
