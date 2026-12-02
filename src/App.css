@@ -45,6 +45,83 @@ body {
   transform: scale(var(--app-scale, 1));
 }
 
+.screen-route-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.screen-route-underlay {
+  transform: translateX(var(--mira-subscreen-shift));
+  pointer-events: none;
+}
+
+.screen-route-enter {
+  animation: screen-route-enter var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+}
+
+.screen-route-exit {
+  animation: screen-route-exit var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+  pointer-events: none;
+}
+
+.screen-route-underlay-enter {
+  animation: screen-route-underlay-enter var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+}
+
+.screen-route-reveal {
+  animation: screen-route-reveal var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+}
+
+.route-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / var(--mira-subscreen-dim));
+  pointer-events: none;
+}
+
+.route-shade-enter {
+  animation: route-shade-in var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+}
+
+.route-shade-exit {
+  animation: route-shade-out var(--mira-route-duration, var(--mira-dur-slow)) var(--mira-route-easing, var(--mira-ease-out)) both;
+}
+
+@keyframes screen-route-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes screen-route-exit {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes screen-route-underlay-enter {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--mira-subscreen-shift)); }
+}
+
+@keyframes screen-route-reveal {
+  from { transform: translateX(var(--mira-subscreen-shift)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes route-shade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes route-shade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .mira-top-glass {
   position: absolute;
   z-index: 2;
@@ -56,7 +133,7 @@ body {
 
 .mira-status-bar-glass {
   position: fixed;
-  z-index: 20;
+  z-index: 100;
   inset: 0 0 auto;
   height: env(safe-area-inset-top, 0px);
   background: rgb(255 255 255 / 1%);
@@ -91,20 +168,20 @@ body {
   margin-top: 0;
 }
 
-.appShell[data-screen='home'] > header[data-node-id='5:1546'] {
+.appShell[data-screen='home'] [data-route-layer='root'] > header[data-node-id='5:1546'] {
   z-index: 3;
   top: calc(var(--mira-status-bar-height) + var(--mira-top-inset));
 }
 
-.appShell[data-screen='records'] > :first-child,
-.appShell[data-screen='medication'] > :first-child,
-.appShell[data-screen='medication-settings'] > :first-child,
-.appShell[data-screen='appointment-edit'] > :first-child,
-.appShell[data-screen='appointment-online'] > :first-child,
-.appShell[data-screen='vision-history'] > :first-child,
-.appShell[data-screen='vision-detail'] > :first-child,
-.appShell[data-screen='scan-camera'] > :first-child,
-.appShell[data-screen='scan-result'] > div > :first-child {
+.appShell[data-screen='records'] [data-route-layer='root'] > :first-child,
+.appShell[data-screen='medication'] [data-route-layer='root'] > :first-child,
+.appShell[data-screen='medication-settings'] [data-route-id='medication-settings'] > :first-child,
+.appShell[data-screen='appointment-edit'] [data-route-id='appointment-edit'] > :first-child,
+.appShell[data-screen='appointment-online'] [data-route-id='appointment-online'] > :first-child,
+.appShell[data-screen='vision-history'] [data-route-id='vision-history'] > :first-child,
+.appShell[data-screen='vision-detail'] [data-route-id='vision-detail'] > :first-child,
+.appShell[data-screen='scan-camera'] [data-route-id='scan-camera'] > :first-child,
+.appShell[data-screen='scan-result'] [data-route-id='scan-result'] > :first-child {
   top: var(--mira-top-inset);
   bottom: 0;
   height: calc(100% - var(--mira-top-inset));
@@ -116,10 +193,10 @@ body {
   height: auto;
 }
 
-.appShell[data-screen='home'] > .homeScroll,
-.appShell[data-screen='records'] > :not(nav),
-.appShell[data-screen='medication'] > :not(nav),
-.appShell[data-screen='consultation'] > :not(nav) {
+.appShell[data-screen='home'] [data-route-layer='root'] > .homeScroll,
+.appShell[data-screen='records'] [data-route-layer='root'] > :not(nav),
+.appShell[data-screen='medication'] [data-route-layer='root'] > :not(nav),
+.appShell[data-screen='consultation'] [data-route-layer='root'] > :not(nav) {
   animation: tab-content-enter 180ms var(--mira-ease-out) both;
 }
 

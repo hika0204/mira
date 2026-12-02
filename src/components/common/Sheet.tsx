@@ -116,17 +116,10 @@ export interface SubScreenProps {
  * Children receive `requestClose` which plays the exit and then calls `onClosed`.
  */
 export function SubScreen({ onClosed, children }: SubScreenProps) {
-  const [leaving, setLeaving] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-
-  const requestClose = useCallback(() => {
-    if (leaving) return
-    setLeaving(true)
-    window.setTimeout(onClosed, readDurationMs(ref.current) + 20)
-  }, [leaving, onClosed])
+  const requestClose = useCallback(() => onClosed(), [onClosed])
 
   return (
-    <div ref={ref} className={`${styles.screen} ${leaving ? styles.screenOut : styles.screenIn}`}>
+    <div className={styles.screen}>
       {children(requestClose)}
     </div>
   )

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { motionDurationMs } from '../../styles/motion'
+import { easeOutProgress, motionDurationMs } from '../styles/motion'
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
 /**
- * motion-spec M05 / R04: animate from the previous value to the new one (dur-slow, ease-out).
- * First render shows the target immediately. Reduced motion shows the target immediately.
- * A new target mid-animation restarts from the value currently on screen.
+ * M05: animate from the previous value to the new value (dur-slow, ease-out).
+ * The first value and reduced-motion updates are immediate. A changed target
+ * during an animation continues from the value currently on screen.
  */
 export function useCountUp(target: number, durationMs: number = motionDurationMs.slow) {
   const [value, setValue] = useState(target)
@@ -25,7 +25,7 @@ export function useCountUp(target: number, durationMs: number = motionDurationMs
     let frame = 0
     const tick = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / durationMs)
-      const eased = 1 - Math.pow(1 - progress, 3)
+      const eased = easeOutProgress(progress)
       const next = progress >= 1 ? target : from + (target - from) * eased
       fromRef.current = next
       setValue(next)

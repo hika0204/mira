@@ -77,29 +77,8 @@
   overscroll-behavior: contain;
 }
 
-/* M03 sub-screen */
 .screen {
   position: absolute;
-  z-index: 40;
   inset: 0;
   overflow: hidden;
-  will-change: transform;
-}
-
-.screenIn {
-  animation: screen-in var(--mira-dur-slow) var(--mira-ease-out) both;
-}
-
-.screenOut {
-  animation: screen-out var(--mira-dur-slow) var(--mira-ease-out) both;
-}
-
-@keyframes screen-in {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes screen-out {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
 }
