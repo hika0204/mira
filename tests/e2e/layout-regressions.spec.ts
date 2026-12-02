@@ -159,6 +159,19 @@ async function scrollToBottomWithNavigationVisible(scroller: ReturnType<Page['ge
   await scrollArea.evaluate((element) => { delete (element as HTMLElement).dataset.sheetDragging })
 }
 
+async function settleScroll(page: Page) {
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  }))
+}
+
+async function restoreScrollAndNavigation(scroller: ReturnType<Page['getByTestId']>, nav: ReturnType<Page['locator']>, page: Page) {
+  await scroller.evaluate((element) => { element.scrollTop = 0 })
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
+  await settleScroll(page)
+  await expect(nav).toHaveAttribute('data-hidden', 'false')
+}
+
 for (const viewport of viewports) {
   test.describe(`layout regressions ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } })
@@ -208,6 +221,7 @@ for (const viewport of viewports) {
         measurements.push({ viewport: viewport.name, tab: target.tab, gap: Number(gap.toFixed(2)), lastElement })
         expect(gap, `${target.tab}: 最後のカード下端とナビ上端の間隔 (${gap.toFixed(2)}px)`).toBeGreaterThanOrEqual(24)
         expect(gap, `${target.tab}: 余白の上限 (${gap.toFixed(2)}px)`).toBeLessThanOrEqual(240)
+        await restoreScrollAndNavigation(scroller, nav, page)
       }
 
       console.log(`O-031 T1 ${viewport.name} ${JSON.stringify(measurements)}`)
@@ -363,6 +377,7 @@ for (const viewport of viewports) {
         expect(viewportMetrics.visibleBottom).toBe(viewport.height - 133)
         expect(viewportMetrics.obscuredBottom).toBeGreaterThanOrEqual(132)
         expect(gap, `${target.tab}: 最後のカード下端とナビ上端の間隔 (${gap.toFixed(2)}px)`).toBeGreaterThanOrEqual(24)
+        await restoreScrollAndNavigation(scroller, nav, page)
       }
 
       console.log(`O-042 T4 ${viewport.name} ${JSON.stringify(measurements)}`)
@@ -412,10 +427,17 @@ for (const viewport of viewports) {
           return (box?.y ?? 0) - visibleBottom
         }).toBeGreaterThanOrEqual(0)
 
-        await scroller.evaluate((element) => { element.scrollTop = 200 })
-        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(200)
+        const maxScrollTop = await scroller.evaluate((element) => element.scrollHeight - element.clientHeight)
+        const downScrollTop = Math.min(200, maxScrollTop)
+        const upScrollTop = Math.max(8, downScrollTop - 50)
+        expect(downScrollTop - upScrollTop).toBeGreaterThanOrEqual(8)
+        await scroller.evaluate((element, top) => { element.scrollTop = top }, downScrollTop)
+        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(downScrollTop)
+        await settleScroll(page)
         await expect(nav).toHaveAttribute('data-hidden', 'true')
-        await scroller.evaluate((element) => { element.scrollTop = 150 })
+        await scroller.evaluate((element, top) => { element.scrollTop = top }, upScrollTop)
+        await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(upScrollTop)
+        await settleScroll(page)
         await expect(nav).toHaveAttribute('data-hidden', 'false')
         await expect(nav).toHaveAttribute('aria-hidden', 'false')
         await expect(nav).not.toHaveAttribute('inert', '')
@@ -429,24 +451,33 @@ for (const viewport of viewports) {
         ])
         expect(shownBox!.y).toBeGreaterThanOrEqual(visibleBounds.top)
         expect(shownBox!.y + shownBox!.height).toBeLessThanOrEqual(visibleBounds.bottom)
-        await scroller.evaluate((element) => { element.scrollTop = 0 })
-        await expect(nav).toHaveAttribute('data-hidden', 'false')
+        await restoreScrollAndNavigation(scroller, nav, page)
       }
 
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await selectTab(page, 'ホーム')
       const homeScroller = page.getByTestId('home-scroller')
-      const homeHandle = page.getByRole('button', { name: '直近の記録を引き上げる', exact: true })
-      await homeHandle.evaluate((element) => (element as HTMLButtonElement).click())
+      const homeSheet = page.getByTestId('home-sheet')
+      const homeState = homeSheet.locator('button').first()
+      if (await homeState.getAttribute('aria-expanded') === 'false') {
+        const homeHandle = page.getByRole('button', { name: '直近の記録を引き上げる', exact: true })
+        await homeHandle.evaluate((element) => (element as HTMLButtonElement).click())
+      }
       await expect(page.getByTestId('home-sheet').locator('button').first()).toHaveAttribute('aria-expanded', 'true')
       await homeScroller.evaluate((element) => { element.scrollTop = 0 })
+      await settleScroll(page)
       const shownBeforeReducedMotion = await nav.boundingBox()
-      await homeScroller.evaluate((element) => { element.scrollTop = 200 })
+      const homeMaxScroll = await homeScroller.evaluate((element) => element.scrollHeight - element.clientHeight)
+      const homeDownTop = Math.min(200, homeMaxScroll)
+      const homeUpTop = Math.max(8, homeDownTop - 50)
+      await homeScroller.evaluate((element, top) => { element.scrollTop = top }, homeDownTop)
       await expect(nav).toHaveAttribute('data-hidden', 'true')
       await expect(nav).toHaveCSS('visibility', 'hidden')
       const hiddenReducedMotionBox = await nav.boundingBox()
       expect(hiddenReducedMotionBox!.y).toBeCloseTo(shownBeforeReducedMotion!.y, 1)
-      await homeScroller.evaluate((element) => { element.scrollTop = 150 })
+      await settleScroll(page)
+      await homeScroller.evaluate((element, top) => { element.scrollTop = top }, homeUpTop)
+      await settleScroll(page)
       await expect(nav).toHaveAttribute('data-hidden', 'false')
       await expect(nav).toHaveCSS('visibility', 'visible')
 
