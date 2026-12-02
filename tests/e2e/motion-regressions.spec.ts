@@ -351,6 +351,12 @@ test.describe('O-033 scan return and transition fallback', () => {
   for (const origin of ['home', 'consultation'] as const) {
     test(`${origin}から登録すると元のタブへ戻り、サブ画面を残さない`, async ({ page }) => {
       await reachScanResult(page, origin)
+      if (origin === 'consultation') {
+        page.on('console', (message) => {
+          if (message.text().startsWith('[O-033]')) console.log(message.text())
+        })
+        page.on('pageerror', (error) => console.log(`[O-033] pageerror ${error.message}`))
+      }
       const registeredAt = Date.now()
       await page.getByRole('button', { name: '登録する', exact: true }).click()
       await expect(page.getByRole('button', { name: '登録しました ✓', exact: true })).toBeVisible()
