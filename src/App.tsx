@@ -16,6 +16,8 @@ import { useMiraStore } from './store/useMiraStore'
 import { motionDurationMs } from './styles/motion'
 import type { ScreenId, TabId } from './types'
 
+// ホーム左上のアイコンは、表示中のプロフィールではなくアカウント（家族）のもの。切り替えても変えない。
+const ACCOUNT_AVATAR = 'profiles/yuki-family-avatar.png'
 const homeBackground = `${import.meta.env.BASE_URL}assets/backgrounds/bg-main2.jpg`
 
 interface RouteSnapshot {
@@ -295,7 +297,7 @@ function App() {
       {tab === 'home' && activeProfile && (
         <>
           <div className="mira-top-glass" aria-hidden="true" />
-          <Header avatar={activeProfile.avatar} profileName={activeProfile.displayName} onScan={() => pushScreen('scan-camera')} />
+          <Header avatar={ACCOUNT_AVATAR} profileName={activeProfile.displayName} onScan={() => pushScreen('scan-camera')} />
           <div className="homeScroll" data-node-id="5:1544">
             <HomeHero />
             <ProfileSwitcher />

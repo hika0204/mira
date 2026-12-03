@@ -7,7 +7,7 @@ interface HeaderProps {
   onScan: () => void
 }
 
-function Header({ avatar, profileName, onScan }: HeaderProps) {
+function Header({ avatar, onScan }: HeaderProps) {
   const avatarSrc = `${import.meta.env.BASE_URL}assets/${avatar}`
   const logoSrc = `${import.meta.env.BASE_URL}assets/logos/mira.svg`
   const scanIconSrc = `${import.meta.env.BASE_URL}assets/icons/scan-line.svg`
@@ -17,7 +17,7 @@ function Header({ avatar, profileName, onScan }: HeaderProps) {
       <img
         className={styles.avatar}
         src={avatarSrc}
-        alt={`${profileName}のプロフィール画像`}
+        alt="アカウントのプロフィール画像"
         width={48}
         height={48}
         draggable={false}

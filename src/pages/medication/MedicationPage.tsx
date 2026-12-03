@@ -4,7 +4,7 @@ import { selectDoseStatus, selectRemaining, selectYearHeatmap } from '../../stor
 import { useMiraStore } from '../../store/useMiraStore'
 import DoseRing from '../../components/calendar/DoseRing'
 import { getSheetOffsetForFigmaTop, getSheetOffsetForProtectedBottom, useSheetDrag } from '../../components/common/useSheetDrag'
-import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate } from '../../utils/medication'
+import { DOSE_SLOT_LABEL, DOSE_SLOT_TIME, doseSlotsOnDate, scheduleActiveFrom } from '../../utils/medication'
 import styles from './MedicationPage.module.css'
 import { SegmentedControl } from 'glisse'
 import GlassButton from '../../components/common/GlassButton'
@@ -103,7 +103,7 @@ export function MedicationPage() {
     if (!expanded && sheetScrollRef.current) sheetScrollRef.current.scrollTop = 0
   }, [expanded])
   const touchStart = useRef<{ x: number; y: number } | null>(null)
-  const activeSchedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId && schedule.startDate <= selectedDate)
+  const activeSchedules = state.medicationSchedules.filter((schedule) => schedule.profileId === profileId && scheduleActiveFrom(schedule) <= selectedDate)
   const selectedStatus = selectDoseStatus(profileId, selectedDate, state)
   const yearDates = selectYearHeatmap(profileId, visibleMonth.year, state)
   const yearDateMap = useMemo(() => new Map(yearDates.map((item) => [item.date, item])), [yearDates])

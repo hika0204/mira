@@ -201,16 +201,21 @@ function createMedicationLogs(schedules: MedicationSchedule[]): MedicationLog[] 
   }
 
   schedules.forEach((schedule, scheduleIndex) => {
+    // 開封日（startDate）以降は従来どおりの乱数で作り、残量の推定値を変えない。
+    // それより前（treatmentStartDate から）の履歴は、別の乱数で作る。
     const random = seededRandom(0x20261001 + scheduleIndex * 79)
-    const firstDay = Date.parse(`${schedule.startDate}T00:00:00.000Z`)
+    const historyRandom = seededRandom(0x20260101 + scheduleIndex * 79)
+    const bottleDay = Date.parse(`${schedule.startDate}T00:00:00.000Z`)
+    const firstDay = Date.parse(`${schedule.treatmentStartDate ?? schedule.startDate}T00:00:00.000Z`)
 
     for (let day = firstDay; day <= LAST_DAY; day += DAY_MS) {
       const date = makeDate(day)
+      const nextRandom = day < bottleDay ? historyRandom : random
 
       schedule.slots.forEach((slot) => {
         const completed = date === DEMO_DATE
           ? slot === 'morning' || slot === 'noon'
-          : random() < 0.9
+          : nextRandom() < 0.9
         if (!completed) return
 
         logs.push({
@@ -237,6 +242,7 @@ const medicationSchedules: MedicationSchedule[] = [
     slots: ['morning', 'noon', 'night'],
     dropsPerDose: 1,
     startDate: '2026-10-01',
+    treatmentStartDate: '2026-01-01',
   },
   {
     id: 'aki-diquas-lx',
@@ -246,6 +252,7 @@ const medicationSchedules: MedicationSchedule[] = [
     slots: ['morning', 'noon', 'night'],
     dropsPerDose: 1,
     startDate: '2026-10-01',
+    treatmentStartDate: '2026-01-01',
   },
 ]
 
