@@ -23,19 +23,13 @@ test('ホームの今日の記録は連続する計測時間を1ブロックに�
     duration: Number(element.getAttribute('data-duration-minutes')),
   })))
 
-  // 2026-10-29 のデモデータでは、9つの計測時間帯がそれぞれ連続した1区間。
+  // 2026-10-29 のデモデータ（O-046）：Figma 5:1596 と同じく、計測の区間は2つ。
+  // 7:00–9:45（6:00 から 60 分後に始まり 165 分）と 12:00–17:42（360 分後に始まり 342 分）。
+  // O-044 時点では 1時間ごとの端数のために9つに分かれており、それを正としていた。
   expect(metrics).toEqual([
-    { start: 120, duration: 33 },
-    { start: 180, duration: 54 },
-    { start: 240, duration: 54 },
-    { start: 300, duration: 54 },
-    { start: 360, duration: 54 },
-    { start: 420, duration: 54 },
-    { start: 480, duration: 57 },
-    { start: 540, duration: 57 },
-    { start: 600, duration: 57 },
+    { start: 60, duration: 165 },
+    { start: 360, duration: 342 },
   ])
-  expect(metrics).toHaveLength(9)
 
   console.log(`O-044 home timeline measured intervals ${JSON.stringify(metrics)}`)
   await testInfo.attach('O-044-home-timeline-intervals.json', {
