@@ -263,10 +263,10 @@ function App() {
 
   const statusBarScreen = screen ?? tab
   useEffect(() => {
-    // Safari のステータスバーの色。診察タブだけ #010035、それ以外は既定の #7565fb（index.html）。
+    // Safari のステータスバーの色。診察タブだけ #261e6e、それ以外は既定の #7565fb（index.html）。
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (!meta) return
-    meta.content = statusBarScreen === 'consultation' ? '#010035' : '#7565fb'
+    meta.content = statusBarScreen === 'consultation' ? '#261e6e' : '#7565fb'
   }, [statusBarScreen])
 
   const completeTransition = (id: number) => {
