@@ -261,6 +261,14 @@ function App() {
     })
   }, [tab, stack])
 
+  const statusBarScreen = screen ?? tab
+  useEffect(() => {
+    // Safari のステータスバーの色。診察タブだけ #010035、それ以外は既定の #7565fb（index.html）。
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) return
+    meta.content = statusBarScreen === 'consultation' ? '#010035' : '#7565fb'
+  }, [statusBarScreen])
+
   const completeTransition = (id: number) => {
     setTransition((current) => current?.id === id ? null : current)
   }
@@ -308,7 +316,7 @@ function App() {
 
   return (
     <div className="appViewport" style={{ '--app-scale': appScale } as CSSProperties}>
-      <div className="mira-status-bar-glass" data-node-id="5:2012" aria-hidden="true" />
+      <div className="mira-status-bar-glass" data-node-id="5:2012" data-screen={statusBarScreen} aria-hidden="true" />
       <main
         className="appShell"
         aria-label="mira interactive prototype"
