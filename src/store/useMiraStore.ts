@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createSeedData, DEMO_PAST_NOTE_ANSWER, DEMO_PAST_NOTE_ID } from '../data/seed'
-import { doseSlotsOnDate } from '../utils/medication'
+import { doseSlotsOnDate, scheduleActiveFrom } from '../utils/medication'
 import type {
   Appointment,
   ConsultationNote,
@@ -73,7 +73,7 @@ export const useMiraStore = create<MiraStore>()(
         if (date > state.demoDateTime.slice(0, 10)) return
 
         const schedule = state.medicationSchedules.find((item) => item.id === scheduleId)
-        if (!schedule || date < schedule.startDate || !doseSlotsOnDate(schedule, date).includes(slot)) return
+        if (!schedule || date < scheduleActiveFrom(schedule) || !doseSlotsOnDate(schedule, date).includes(slot)) return
 
         const logId = `${scheduleId}_${date}_${slot}`
         const hasLog = state.medicationLogs.some((log) => log.id === logId)
@@ -183,7 +183,7 @@ export const useMiraStore = create<MiraStore>()(
     }),
     {
       name: 'mira-demo-v1',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => localStorage),
       partialize: (state): PersistedMiraState => ({
         activeProfileId: state.activeProfileId,
@@ -195,13 +195,33 @@ export const useMiraStore = create<MiraStore>()(
         consultationNotes: state.consultationNotes,
         todos: state.todos,
       }),
-      migrate: (persistedState) => {
+      migrate: (persistedState, version) => {
         const saved = persistedState as Partial<PersistedMiraState> | undefined
         const seed = createSeedData()
+        // v5：点眼の記録を 1月1日から持つ（treatmentStartDate）。保存済みの操作は残し、開封日より前の記録だけ足す。
+        const upgradeHistory = version < 5
+        const medicationSchedules = saved?.medicationSchedules && upgradeHistory
+          ? saved.medicationSchedules.map((schedule) => {
+              const seeded = seed.medicationSchedules.find((item) => item.id === schedule.id)
+              return seeded?.treatmentStartDate && !schedule.treatmentStartDate
+                ? { ...schedule, treatmentStartDate: seeded.treatmentStartDate }
+                : schedule
+            })
+          : saved?.medicationSchedules ?? seed.medicationSchedules
+        const medicationLogs = saved?.medicationLogs && upgradeHistory
+          ? (() => {
+              const savedIds = new Set(saved.medicationLogs.map((log) => log.id))
+              const history = seed.medicationLogs.filter((log) => {
+                const schedule = medicationSchedules.find((item) => item.id === log.scheduleId)
+                return !!schedule && log.date < schedule.startDate && !savedIds.has(log.id)
+              })
+              return [...history, ...saved.medicationLogs]
+            })()
+          : saved?.medicationLogs ?? seed.medicationLogs
         return {
           activeProfileId: saved?.activeProfileId ?? seed.activeProfileId,
-          medicationSchedules: saved?.medicationSchedules ?? seed.medicationSchedules,
-          medicationLogs: saved?.medicationLogs ?? seed.medicationLogs,
+          medicationSchedules,
+          medicationLogs,
           medications: mergeMedicationCatalog(seed.medications, saved?.medications),
           visionRecords: mergeVisionRecords(seed.visionRecords, saved?.visionRecords),
           appointments: saved?.appointments ?? seed.appointments,

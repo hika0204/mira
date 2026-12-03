@@ -1,6 +1,6 @@
 import type { DoseSlot, MiraState, ProfileId } from '../types'
 import { addDays, dateFromDateTime, dayOfWeek, minutesElapsedInDay, startOfWeek } from './date'
-import { doseSlotsOnDate } from './medication'
+import { doseSlotsOnDate, scheduleActiveFrom } from './medication'
 import {
   selectDeviceTotals,
   selectGoodRatio,
@@ -82,7 +82,7 @@ export function validateDemoData(state: MiraState): string[] {
     if (log.id !== `${log.scheduleId}_${log.date}_${log.slot}`) issues.push(`Medication log ID does not match its key: ${log.id}`)
     const retainedOnChangeDay = log.date === schedule.slotsChangedOn && schedule.previousSlots?.includes(log.slot)
     if (!doseSlotsOnDate(schedule, log.date).includes(log.slot) && !retainedOnChangeDay) issues.push(`Medication log has unplanned slot: ${log.id}`)
-    if (log.date < schedule.startDate) issues.push(`Medication log predates schedule: ${log.id}`)
+    if (log.date < scheduleActiveFrom(schedule)) issues.push(`Medication log predates schedule: ${log.id}`)
     if (dateFromTimestamp(log.takenAt) !== log.date) issues.push(`Medication log timestamp date mismatch: ${log.id}`)
     if (log.date > today || Date.parse(log.takenAt) > Date.parse(state.demoDateTime)) {
       issues.push(`Future medication log: ${log.id}`)

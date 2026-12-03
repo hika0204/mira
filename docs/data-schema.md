@@ -77,6 +77,7 @@ export interface MedicationSchedule {
   slots: DoseSlot[]             // length === timesPerDay
   dropsPerDose: number          // 1回の滴数
   startDate: ISODate            // ボトル開封日（残量計算の起点）
+  treatmentStartDate?: ISODate  // 点眼を始めた日（カレンダーの予定・点眼チェックの起点）。無いときは startDate。2026-12-03 追加
 }
 
 export interface MedicationLog {

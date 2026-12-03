@@ -19,7 +19,7 @@ import {
   startOfWeek,
   startOfYear,
 } from '../utils/date'
-import { doseSlotsOnDate } from '../utils/medication'
+import { doseSlotsOnDate, scheduleActiveFrom } from '../utils/medication'
 import { useMiraStore } from './useMiraStore'
 
 export type DistancePeriod = 'day' | 'week' | 'month' | 'year'
@@ -255,7 +255,7 @@ export function selectDoseStatus(profileId: ProfileId, date: ISODate, state?: St
   const today = dateFromDateTime(snapshot.demoDateTime)
   const kind = date > today ? 'future' : date === today ? 'today' : 'past'
   const slots = snapshot.medicationSchedules
-    .filter((schedule) => schedule.profileId === profileId && schedule.startDate <= date)
+    .filter((schedule) => schedule.profileId === profileId && scheduleActiveFrom(schedule) <= date)
     .flatMap((schedule) => doseSlotsOnDate(schedule, date).map((slot) => ({
       slot,
       taken: snapshot.medicationLogs.some((log) => log.scheduleId === schedule.id && log.profileId === profileId && log.date === date && log.slot === slot),
@@ -293,7 +293,7 @@ export function selectTodayTodos(profileId: ProfileId, state?: StateArg): TodayT
   const snapshot = getState(state)
   const today = dateFromDateTime(snapshot.demoDateTime)
   const medicationTodos: TodayTodo[] = snapshot.medicationSchedules
-    .filter((schedule) => schedule.profileId === profileId && schedule.startDate <= today)
+    .filter((schedule) => schedule.profileId === profileId && scheduleActiveFrom(schedule) <= today)
     .flatMap((schedule) => {
       const medication = snapshot.medications.find((item) => item.id === schedule.medicationId)
       return schedule.slots.map((slot) => {

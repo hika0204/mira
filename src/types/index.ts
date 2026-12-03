@@ -60,6 +60,8 @@ export interface MedicationSchedule {
   slotsChangedOn?: ISODate
   dropsPerDose: number
   startDate: ISODate
+  /** 点眼を始めた日。カレンダーの予定はこの日から表示する。無いときは startDate（ボトル開封日）。 */
+  treatmentStartDate?: ISODate
 }
 
 export interface MedicationLog {
