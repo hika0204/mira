@@ -301,6 +301,64 @@ for (const viewport of viewports) {
       expect(failures, `文字インクの上下差が1pxを超えています: ${JSON.stringify(failures)}`).toEqual([])
     })
 
+    test('T6 今日の記録のバーで、続いている計測は1本のブロックになる（Figma 5:1596）', async ({ page }, testInfo) => {
+      await openFreshApp(page)
+      const results: unknown[] = []
+
+      for (const profile of ['ゆき', 'あき']) {
+        if (profile === 'あき') await page.getByRole('button', { name: /次のプロフィール/ }).click()
+        await expect(page.getByText(profile, { exact: true }).first()).toBeVisible()
+        const track = page.getByTestId('home-timeline-track')
+        await expect(track).toBeVisible()
+
+        const measured = await track.evaluate((root) => {
+          const segments = [...root.querySelectorAll<HTMLElement>('[data-testid="home-timeline-segment"]')].map((element) => {
+            const rect = element.getBoundingClientRect()
+            return {
+              status: element.dataset.segmentStatus ?? '',
+              start: Number(element.dataset.startMinute),
+              duration: Number(element.dataset.durationMinutes),
+              left: rect.left,
+              right: rect.right,
+              width: rect.width,
+              bands: [...element.querySelectorAll<HTMLElement>('[data-testid="home-timeline-too-close-band"]')].map((band) => {
+                const bandRect = band.getBoundingClientRect()
+                return { left: bandRect.left, right: bandRect.right }
+              }),
+            }
+          })
+          return segments
+        })
+
+        // データ上の「続いている計測区間」（1時間ごとの good + tooClose を時刻順につないだもの）
+        const blocks = measured.filter((segment) => segment.status === 'measured')
+        results.push({ viewport: viewport.name, profile, segments: measured.map(({ status, start, duration, width }) => ({ status, start, duration, width: Number(width.toFixed(2)) })) })
+
+        expect(blocks.length, `${profile}: 計測ブロックの数（Figma と同じ2本）`).toBe(2)
+        for (let index = 1; index < measured.length; index += 1) {
+          expect(measured[index].status, `${profile}: 同じ種類のブロックが隣り合わない（${index}番目）`).not.toBe(measured[index - 1].status)
+          expect(measured[index].start, `${profile}: ブロックが時刻順に続く（${index}番目）`).toBe(measured[index - 1].start + measured[index - 1].duration)
+        }
+        const unmeasured = measured.filter((segment) => segment.status === 'unmeasured')
+        for (const segment of unmeasured) {
+          expect(segment.width, `${profile}: 未計測ブロックの幅（${segment.start}分から）が 2px 以上`).toBeGreaterThanOrEqual(2)
+        }
+        const firstBlock = measured.indexOf(blocks[0])
+        const secondBlock = measured.indexOf(blocks[1])
+        expect(measured.slice(firstBlock + 1, secondBlock).map((segment) => segment.status), `${profile}: 計測ブロックの間は未計測1つ`).toEqual(['unmeasured'])
+        for (const block of blocks) {
+          expect(block.bands.length, `${profile}: 計測ブロック（${block.start}分から）にオレンジの帯がある`).toBeGreaterThan(0)
+          for (const band of block.bands) {
+            expect(band.left, `${profile}: 帯の left がブロック内`).toBeGreaterThanOrEqual(block.left - 0.5)
+            expect(band.right, `${profile}: 帯の right がブロック内`).toBeLessThanOrEqual(block.right + 0.5)
+          }
+        }
+      }
+
+      console.log(`O-046 T6 ${viewport.name} ${JSON.stringify(results)}`)
+      await testInfo.attach('T6-home-timeline.json', { body: JSON.stringify(results, null, 2), contentType: 'application/json' })
+    })
+
     test('T3 折りたたみ時に画面下端左側がシートに覆われる', async ({ page }, testInfo) => {
       await openFreshApp(page)
       const measurements: Array<{ viewport: string; tab: string; hit: string; x: number; navLeft: number }> = []

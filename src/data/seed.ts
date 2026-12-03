@@ -108,48 +108,50 @@ function createDistanceRecord(
   }
 }
 
+// 基準日（10/29）の記録。Figma 5:1596 の並び（未計測 → 計測 → 未計測 → 計測 → まだ）に合わせ、
+// 計測していた時間は続けて並べる。1時間の中では計測した分を先に置くため、計測の区間は時の境目から始める。
+// 6:00–7:00 未計測／7:00–9:45 計測／9:45–12:00 未計測／12:00–17:42 計測（17:42 が基準時刻）。
+// 16時は mira 16:00–16:15 → スマートフォン 16:15–17:00（記録タブの今日のログ 16:10・16:25 と合わせる）。
+// 割合はホームの 74%（ゆき）・75%（あき）と「先週より」の値を変えないよう、合計に対する good の比を保つ。
+type DemoDaySession = { deviceId: DistanceRecord['deviceId']; hour: number; good: number; tooClose: number }
+
+const DEMO_DAY_SESSIONS: Record<ProfileId, DemoDaySession[]> = {
+  yuki: [
+    { deviceId: 'tablet', hour: 7, good: 51, tooClose: 9 },
+    { deviceId: 'mira', hour: 8, good: 49, tooClose: 11 },
+    { deviceId: 'mira', hour: 9, good: 36, tooClose: 9 },
+    { deviceId: 'mira', hour: 12, good: 48, tooClose: 12 },
+    { deviceId: 'mira', hour: 13, good: 47, tooClose: 13 },
+    { deviceId: 'mira', hour: 14, good: 46, tooClose: 14 },
+    { deviceId: 'mira', hour: 15, good: 45, tooClose: 15 },
+    { deviceId: 'mira', hour: 16, good: 12, tooClose: 3 },
+    { deviceId: 'smartphone', hour: 16, good: 22, tooClose: 23 },
+    { deviceId: 'smartphone', hour: 17, good: 20, tooClose: 22 },
+  ],
+  aki: [
+    { deviceId: 'tablet', hour: 7, good: 51, tooClose: 9 },
+    { deviceId: 'mira', hour: 8, good: 49, tooClose: 11 },
+    { deviceId: 'mira', hour: 9, good: 37, tooClose: 8 },
+    { deviceId: 'mira', hour: 12, good: 48, tooClose: 12 },
+    { deviceId: 'mira', hour: 13, good: 47, tooClose: 13 },
+    { deviceId: 'mira', hour: 14, good: 46, tooClose: 14 },
+    { deviceId: 'mira', hour: 15, good: 45, tooClose: 15 },
+    { deviceId: 'mira', hour: 16, good: 12, tooClose: 3 },
+    { deviceId: 'smartphone', hour: 16, good: 22, tooClose: 23 },
+    { deviceId: 'smartphone', hour: 17, good: 22, tooClose: 20 },
+  ],
+}
+
 function createDemoDayRecords(profileId: ProfileId): DistanceRecord[] {
-  const records: DistanceRecord[] = []
-  const isYuki = profileId === 'yuki'
-  const miraTotals = isYuki ? [54, 54, 54, 54, 54, 57] : [54, 54, 54, 54, 54, 54]
-  const miraGood = [45, 45, 45, 45, 44, 44]
-
-  miraTotals.forEach((total, index) => {
-    records.push({
-      profileId,
-      deviceId: 'mira',
-      date: DEMO_DATE,
-      hour: 9 + index,
-      goodMin: miraGood[index],
-      tooCloseMin: total - miraGood[index],
-      unmeasuredMin: 0,
-    })
-  })
-
-  records.push({
+  return DEMO_DAY_SESSIONS[profileId].map(({ deviceId, hour, good, tooClose }) => ({
     profileId,
-    deviceId: 'tablet',
+    deviceId,
     date: DEMO_DATE,
-    hour: 8,
-    goodMin: 31,
-    tooCloseMin: 2,
+    hour,
+    goodMin: good,
+    tooCloseMin: tooClose,
     unmeasuredMin: 0,
-  })
-
-  const smartphoneTotals = isYuki ? [57, 57] : [55, 56]
-  smartphoneTotals.forEach((usedMin, index) => {
-    records.push({
-      profileId,
-      deviceId: 'smartphone',
-      date: DEMO_DATE,
-      hour: 15 + index,
-      goodMin: 26,
-      tooCloseMin: usedMin - 26,
-      unmeasuredMin: 0,
-    })
-  })
-
-  return records
+  }))
 }
 
 function createDistanceRecords() {
