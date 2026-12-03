@@ -43,7 +43,7 @@
   width: 100%;
   height: 40px;
   box-sizing: border-box;
-  padding-inline: 4px;
+  padding: 4px;
   overflow: hidden;
   border-radius: 20px;
   --lg-tab-height: 32px;
@@ -96,12 +96,6 @@
   justify-content: center;
   height: 32px;
   line-height: 1;
-}
-
-.periodSelector :global(.lg-tab-text) {
-  display: block;
-  text-box-trim: trim-both;
-  text-box-edge: ideographic;
 }
 
 .chart {
