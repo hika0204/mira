@@ -408,7 +408,7 @@ for (const viewport of viewports) {
       const medicationTop = await titleTop('目薬')
 
       await selectTab(page, '診察')
-      await expect.poll(themeColor).toBe('#010035')
+      await expect.poll(themeColor).toBe('#261e6e')
       await expect(page.locator('.mira-status-bar-glass')).toHaveAttribute('data-screen', 'consultation')
       const consultationTop = await titleTop('診察')
       expect(Math.abs(consultationTop - medicationTop), `診察 ${consultationTop} と 目薬 ${medicationTop} のタイトル上端`).toBeLessThanOrEqual(2)

@@ -185,3 +185,5 @@
   - Inter は Google Fonts から 500・600 しか読み込んでおらず、`--mira-weight-strong: 700` にしても 600 で表示されていた。700 を読み込むようにした。
   - 日本語の代替フォントは「Hiragino Sans」を「Hiragino Kaku Gothic ProN」より先にした。iPhone の ProN には W3・W6 しか無く、700 でも W6 になるため。Hiragino Sans では 700 に W7 が使われる。
   - Regular・Medium（500）は今までどおり W3。
+
+- 2026-12-03 Claude Code：診察タブのステータスバーの色を、ユーザーの指示で `#010035` から `#261E6E` に変更した。
