@@ -70,25 +70,37 @@ function ensureIpaGothicInstalled() {
   if (!/ipa\s*gothic/i.test(resolved)) throw new Error(`IPA Gothic font is unavailable (fc-match: ${resolved})`)
 }
 
-async function captureInk(page: Page, label: Locator, button: Locator, fontFamily: string, labelText: string, testInfo: TestInfo) {
-  const originalStyle = await label.evaluate((element, family) => {
-    const html = element as HTMLElement
-    const style = html.getAttribute('style') ?? ''
-    html.style.setProperty('font-family', family, 'important')
-    return style
-  }, fontFamily)
-  await label.evaluate(async (element) => {
+async function captureInk(page: Page, frame: Locator, fontFamily: string, labelText: string, testInfo: TestInfo) {
+  // 白い枠（記録期間）を基準に測る。同じ文字はタブの層とつまみ（lens）の層の2か所にあるので、両方を対象にする。
+  const setLabelStyle = (mode: 'font' | 'transparent' | 'restore') => frame.evaluate((root, { mode, family, text }) => {
+    const labels = [...root.querySelectorAll<HTMLElement>('.lg-tab-text')].filter((element) => element.textContent?.trim() === text)
+    const targets = labels.flatMap((element) => [element, ...element.querySelectorAll<HTMLElement>('*')])
+    for (const element of targets) {
+      if (mode === 'font') {
+        element.dataset.inkStyle = element.getAttribute('style') ?? ''
+        element.style.setProperty('font-family', family, 'important')
+      } else if (mode === 'transparent') {
+        element.style.setProperty('color', 'transparent', 'important')
+      } else {
+        const style = element.dataset.inkStyle ?? ''
+        if (style) element.setAttribute('style', style)
+        else element.removeAttribute('style')
+        delete element.dataset.inkStyle
+      }
+    }
+    return labels.length
+  }, { mode, family: fontFamily, text: labelText })
+
+  expect(await setLabelStyle('font'), `${labelText}: ラベルが見つかる`).toBeGreaterThan(0)
+  await page.evaluate(async () => {
     await document.fonts.ready
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
   })
 
-  const normal = await button.screenshot({ animations: 'disabled', scale: 'css' })
-  await label.evaluate((element) => (element as HTMLElement).style.setProperty('color', 'transparent', 'important'))
-  const transparent = await button.screenshot({ animations: 'disabled', scale: 'css' })
-  await label.evaluate((element, style) => {
-    if (style) (element as HTMLElement).setAttribute('style', style)
-    else (element as HTMLElement).removeAttribute('style')
-  }, originalStyle)
+  const normal = await frame.screenshot({ animations: 'disabled', scale: 'css' })
+  await setLabelStyle('transparent')
+  const transparent = await frame.screenshot({ animations: 'disabled', scale: 'css' })
+  await setLabelStyle('restore')
 
   await testInfo.attach(`ink-${fontFamily.replaceAll(' ', '-')}-${labelText}-normal.png`, { body: normal, contentType: 'image/png' })
   await testInfo.attach(`ink-${fontFamily.replaceAll(' ', '-')}-${labelText}-transparent.png`, { body: transparent, contentType: 'image/png' })
@@ -253,7 +265,7 @@ for (const viewport of viewports) {
       await testInfo.attach('T1-layout-gaps.json', { body: JSON.stringify(measurements, null, 2), contentType: 'application/json' })
     })
 
-    test('T2 記録期間の4ラベルで文字インクの上下余白差が1px以内（Noto / IPA）', async ({ page }, testInfo) => {
+    test('T2 記録期間の4ラベルが白い枠の中央（タブとつまみが揃い、枠から測ったインクの上下差1px以内・Noto / IPA）', async ({ page }, testInfo) => {
       await openFreshApp(page)
       await selectTab(page, '記録')
       const textBoxSupport = await page.evaluate(() => ({
@@ -261,11 +273,15 @@ for (const viewport of viewports) {
         ideographicEdge: CSS.supports('text-box-edge', 'ideographic'),
       }))
 
-      const radios = page.locator('[aria-label="記録期間"] [role="radio"]')
+      const frame = page.getByRole('radiogroup', { name: '記録期間' })
+      const radios = frame.locator('[role="radio"]')
       await expect(radios).toHaveCount(4)
       const fonts = ['Noto Sans CJK JP', 'IPAGothic']
+      const labels = ['日', '週', '月', '年']
+      const geometry: Array<{ viewport: string; selected: string; frameTop: number; thumbTop: number; thumbHeight: number; tabs: Array<{ label: string; top: number; height: number }> }> = []
       const metrics: Array<{
         viewport: string
+        selected: string
         font: string
         label: string
         width: number
@@ -277,22 +293,43 @@ for (const viewport of viewports) {
         difference: number
       }> = []
 
-      for (const font of fonts) {
-        await page.evaluate(async (family) => {
-          await document.fonts.load(`500 16px "${family}"`, '日週月年')
-        }, font)
+      for (const selected of labels) {
+        await radios.filter({ hasText: selected }).click()
+        await expect(radios.filter({ hasText: selected })).toHaveAttribute('aria-checked', 'true')
+        // 押した直後は、つまみの動き用の複製（aria-hidden）が重なる。消えてから測る。
+        await expect(page.locator('[aria-label="記録期間"][aria-hidden="true"]')).toHaveCount(0)
+        await page.waitForTimeout(300)
 
-        for (let index = 0; index < await radios.count(); index += 1) {
-          const button = radios.nth(index)
-          const label = button.locator('span').filter({ hasText: /\S/ }).last()
-          const labelText = (await label.textContent())?.trim() ?? ''
-          expect(labelText, `期間ラベル ${index + 1} のテキスト`).not.toBe('')
-          expect(await label.evaluate((element) => element.children.length), `${labelText}: 文字を持つleaf span`).toBe(0)
-          const ink = await captureInk(page, label, button, font, labelText, testInfo)
-          metrics.push({ viewport: viewport.name, font, label: labelText, ...ink })
+        const box = await frame.evaluate((root) => {
+          const rect = (element: Element | null) => element!.getBoundingClientRect()
+          const thumb = rect(root.querySelector('.lg-segmented-thumb'))
+          return {
+            frameTop: rect(root).top,
+            thumbTop: thumb.top,
+            thumbHeight: thumb.height,
+            tabs: [...root.querySelectorAll('.lg-tab')].map((tab) => ({ label: tab.textContent?.trim() ?? '', top: rect(tab).top, height: rect(tab).height })),
+          }
+        })
+        geometry.push({ viewport: viewport.name, selected, ...box })
+        expect(box.tabs, 'タブ4つ').toHaveLength(4)
+        for (const tab of box.tabs) {
+          expect(Math.abs(tab.top - box.thumbTop), `${selected}選択時 ${tab.label}: タブの top (${tab.top}) とつまみの top (${box.thumbTop})`).toBeLessThanOrEqual(0.5)
+          expect(Math.abs(tab.height - box.thumbHeight), `${selected}選択時 ${tab.label}: タブの高さ (${tab.height}) とつまみの高さ (${box.thumbHeight})`).toBeLessThanOrEqual(0.5)
+        }
+
+        for (const font of fonts) {
+          await page.evaluate(async (family) => {
+            await document.fonts.load(`500 16px "${family}"`, '日週月年')
+          }, font)
+          for (const label of labels) {
+            const ink = await captureInk(page, frame, font, label, testInfo)
+            metrics.push({ viewport: viewport.name, selected, font, label, ...ink })
+          }
         }
       }
 
+      console.log(`O-047 T2 geometry ${viewport.name} ${JSON.stringify(geometry)}`)
+      await testInfo.attach('T2-segment-geometry.json', { body: JSON.stringify(geometry, null, 2), contentType: 'application/json' })
       console.log(`O-043 T2 support ${viewport.name} ${JSON.stringify(textBoxSupport)}`)
       console.log(`O-043 T2 ${viewport.name} ${JSON.stringify(metrics)}`)
       await testInfo.attach('T2-segment-pixel-ink-margins.json', { body: JSON.stringify(metrics, null, 2), contentType: 'application/json' })
