@@ -266,6 +266,8 @@ for (const viewport of viewports) {
     })
 
     test('T2 記録期間の4ラベルが白い枠の中央（タブとつまみが揃い、枠から測ったインクの上下差1px以内・Noto / IPA）', async ({ page }, testInfo) => {
+      // 選択4状態 × フォント2種 × 4文字で、枠のスクショを 64 枚撮る。CI では 60 秒を超えることがある。
+      test.setTimeout(240_000)
       await openFreshApp(page)
       await selectTab(page, '記録')
       const textBoxSupport = await page.evaluate(() => ({
