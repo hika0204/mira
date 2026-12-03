@@ -41,7 +41,7 @@
   --mira-glass-card-shadow: 0 4px 30px rgb(0 0 0 / 25%);
 
   /* Inter first, then Adobe Fonts kit sza7xlm, then platform fallbacks. */
-  --mira-font-family-japanese: "Inter", "fot-udkakugo-large-pr6n", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --mira-font-family-japanese: "Inter", "fot-udkakugo-large-pr6n", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   --mira-font-family-latin: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
   --mira-font-family-display: "Inter", "fot-udkakugo-large-pr6n", "Helvetica Neue", Arial, sans-serif;
   --mira-weight-body: 500;

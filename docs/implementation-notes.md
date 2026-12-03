@@ -173,3 +173,15 @@
   - 表示はゆき 74%、あき 75% のまま。
 - デバイス別の今日の時間：ゆき mira 6時間0分・スマートフォン 1時間27分・タブレット 1時間0分。あき mira 6時間5分・スマートフォン 1時間22分・タブレット 1時間0分（16時の切り替えをゆき 16:15、あき 16:20 にずらし、プロフィールで値が変わるようにした）。
 - 記録タブの今日のログ（mira 16:10、スマートフォン 16:25、あき mira 15:20）と、各時刻に使っているデバイスが合うようにした。変更前は、16時台に mira の記録が無かった。
+
+## 2026-12-03 Claude Code：診察タブのステータスバー・余白・白い面・太字（ユーザー指示）
+
+- ステータスバー：診察タブ（`screen === 'consultation'`）だけ `#010035`。
+  - Safari のブラウザ表示：`meta[name="theme-color"]` を App.tsx で切り替える。既定は `#7565fb`。
+  - safe area がある表示：`.mira-status-bar-glass[data-screen='consultation']` を `#010035` にする。
+- タイトルの位置：診察だけ、ヘッダーを固定の 62px に置いていた。他のタブと同じく `--mira-status-bar-height + --mira-top-inset`（＝ safe area の高さ）にした。タイトル上端は目薬 23px・診察 24px（402×874・safe area 0 のとき）。変更前の診察は 86px。
+- 白い面（Figma 20:11289）：塗りを上から `FFFFFF 80%` → `bg_main2 100%（Fill）` の2層にした。不透明になるため、backdrop blur は外した（Figma の Effects も無し）。
+- 太字：
+  - Inter は Google Fonts から 500・600 しか読み込んでおらず、`--mira-weight-strong: 700` にしても 600 で表示されていた。700 を読み込むようにした。
+  - 日本語の代替フォントは「Hiragino Sans」を「Hiragino Kaku Gothic ProN」より先にした。iPhone の ProN には W3・W6 しか無く、700 でも W6 になるため。Hiragino Sans では 700 に W7 が使われる。
+  - Regular・Medium（500）は今までどおり W3。

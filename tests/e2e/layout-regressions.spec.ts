@@ -398,6 +398,35 @@ for (const viewport of viewports) {
       await testInfo.attach('T6-home-timeline.json', { body: JSON.stringify(results, null, 2), contentType: 'application/json' })
     })
 
+    test('T7 診察タブ：ステータスバーの色・タイトル位置・白い面の塗り', async ({ page }, testInfo) => {
+      await openFreshApp(page)
+      const themeColor = () => page.locator('meta[name="theme-color"]').getAttribute('content')
+      const titleTop = (name: string) => page.getByRole('heading', { level: 1, name, exact: true }).evaluate((element) => element.getBoundingClientRect().top)
+
+      await selectTab(page, '目薬')
+      await expect.poll(themeColor).toBe('#7565fb')
+      const medicationTop = await titleTop('目薬')
+
+      await selectTab(page, '診察')
+      await expect.poll(themeColor).toBe('#010035')
+      await expect(page.locator('.mira-status-bar-glass')).toHaveAttribute('data-screen', 'consultation')
+      const consultationTop = await titleTop('診察')
+      expect(Math.abs(consultationTop - medicationTop), `診察 ${consultationTop} と 目薬 ${medicationTop} のタイトル上端`).toBeLessThanOrEqual(2)
+
+      const sheet = await page.locator('[data-node-id="20:11305"]').evaluate((element) => {
+        const style = getComputedStyle(element, '::before')
+        return { backgroundImage: style.backgroundImage }
+      })
+      expect(sheet.backgroundImage, '白い面：FFFFFF 80% の下に bg_main2').toMatch(/linear-gradient\(rgba\(255, 255, 255, 0\.8\).*bg-main2\.jpg/)
+
+      await selectTab(page, 'ホーム')
+      await expect.poll(themeColor).toBe('#7565fb')
+
+      const result = { viewport: viewport.name, medicationTop, consultationTop, sheet }
+      console.log(`T7 ${JSON.stringify(result)}`)
+      await testInfo.attach('T7-consultation-status-bar.json', { body: JSON.stringify(result, null, 2), contentType: 'application/json' })
+    })
+
     test('T3 折りたたみ時に画面下端左側がシートに覆われる', async ({ page }, testInfo) => {
       await openFreshApp(page)
       const measurements: Array<{ viewport: string; tab: string; hit: string; x: number; navLeft: number }> = []

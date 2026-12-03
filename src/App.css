@@ -142,6 +142,12 @@ body {
   pointer-events: none;
 }
 
+/* 診察タブだけ、ステータスバーの背景を #010035 にする（ホーム画面に追加した表示など、safe area がある場合）。
+   Safari のブラウザ表示では index.html の theme-color を App.tsx で切り替える。 */
+.mira-status-bar-glass[data-screen='consultation'] {
+  background: #010035;
+}
+
 .homeScroll {
   position: absolute;
   z-index: 0;
